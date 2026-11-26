@@ -3,6 +3,9 @@
 *.txt
 *.zip
 *.bat
+!scripts/CactusOS_UltraLow_Toggle.bat
+_backup_cactus/
+scripts/_backup_cactus/
 *.exe
 Friend_Optimizer/
 OptimizerWinUI/
