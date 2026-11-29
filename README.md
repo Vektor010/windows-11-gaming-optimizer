@@ -1,4 +1,8 @@
-﻿<div align="center">
+﻿<p align="right">
+  <b>🇷🇺 Русский</b> &bull; <a href="README_EN.md"><b>🇺🇸 English</b></a>
+</p>
+
+<div align="center">
 
 <img src="./assets/banner.gif" width="100%" alt="Cyberpunk Purple Header">
 
@@ -13,6 +17,8 @@
 [![GPU](https://img.shields.io/badge/GPU-NVIDIA_%7C_AMD_%7C_Intel-76B900?logo=nvidia&logoColor=white)](#)
 [![Latency](https://img.shields.io/badge/DPC_Latency-%3C_1_ms-00FF00)](#)
 [![AI Debloat](https://img.shields.io/badge/AI_Debloat-Copilot_Killed-FF0000)](#)
+[![Release](https://img.shields.io/badge/Release-v3.1.0-9D00FF?logo=github&logoColor=white)](https://github.com/Vektor010/windows-optimizer/releases/latest)
+[![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC-26A5E4?logo=telegram&logoColor=white)](https://t.me/nexcorepc)
 
 <p align="center">
   <b>Агрессивная, но на 100% безопасная оптимизация Windows 11 для соревновательного гейминга на ЛЮБОМ железе.</b><br>
@@ -30,7 +36,7 @@
 
 > 📘 **Устанавливаете Windows с нуля?** Сначала откройте **[Пошаговый гайд для новичков](./docs/WINDOWS_INSTALL_GUIDE.md)** (где скачать чистый ISO, как сделать флешку, откуда качать официальные драйверы на чипсет, интернет LAN, видеокарту и как настроить систему).
 
-1. Перейдите на вкладку **[Releases](../../releases/latest)** и скачайте архив `NOVA_Optimizer_v3.0.zip`.
+1. Перейдите на вкладку **[Releases](../../releases/latest)** и скачайте архив `NOVA_Optimizer_v3.1.0.zip`.
 2. Распакуйте архив в удобное место.
 3. Нажмите **Правой Кнопкой Мыши** по файлу `NOVA.ps1` ➔ **Выполнить с помощью PowerShell**.
 4. Скрипт мгновенно считает ваше железо (CPU, GPU, RAM) и откроет главное меню.
@@ -120,6 +126,20 @@ Windows 11 перегружена фоновыми процессами нейр
 
 <div align="center">
   <br>
+
+### 📣 Telegram-канал — **NexCore PC**
+
+[![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC_%7C_@nexcorepc-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/nexcorepc)
+
+Гайды по оптимизации Windows, тесты DPC-латентности, драйверы и свежие релизы: **[https://t.me/nexcorepc](https://t.me/nexcorepc)**
+
+  <br>
   <i>Built for Speed. Built for Gamers. Worldwide.</i><br>
   <b>2026 © Vektor010</b>
 </div>
+
+---
+
+## 🏷️ Теги для поиска
+
+`windows-11-optimizer` `nova-core` `dpc-latency` `debloat-windows-11` `copilot-remover` `recall-disable` `cactusos` `nvidia-tweaks` `esports-windows` `nexcorepc` `vektor010`
