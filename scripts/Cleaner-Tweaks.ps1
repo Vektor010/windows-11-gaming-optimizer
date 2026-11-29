@@ -2,9 +2,10 @@
 # Gaming & System Optimizer - Обслуживание, очистка кэшей и временных файлов
 # ==============================================================================
 
-$ErrorActionPreference = "SilentlyContinue"
+$ErrorActionPreference = "Continue"
+$script:Sw = [System.Diagnostics.Stopwatch]::StartNew()
 
-Write-Host ">>> Запуск комплексной очистки кэшей шейдеров, логов и временных файлов..." -ForegroundColor Cyan
+Write-Host "[INFO   ] Запуск комплексной очистки кэшей шейдеров, логов и временных файлов..." -ForegroundColor Cyan
 
 # ─────────────────────────────────────────────
 # Название: Сброс локального кэша DNS-клиента (DNS Client Cache)
@@ -82,7 +83,12 @@ foreach ($dp in $doPaths) {
 # Источник: Gaming & System Optimizer: Maintenance & Cleanup
 # ─────────────────────────────────────────────
 Write-Host "[5/5] Очистка системных журналов событий Windows (Event Logs)..." -ForegroundColor Yellow
-wevtutil el | ForEach-Object { wevtutil cl "$_" 2>$null }
-Write-Host " [+] Все журналы событий Windows успешно очищены." -ForegroundColor Green
+$clearedLogs = 0
+foreach ($chan in (& wevtutil el 2>$null)) {
+    & wevtutil cl "$chan" 2>$null
+    if ($LASTEXITCODE -eq 0) { $clearedLogs++ }
+}
+Write-Host " [SUCCESS] Журналы событий Windows очищены ($clearedLogs каналов)." -ForegroundColor Green
 
-Write-Host "`n[✓] Комплексная очистка системы и кэшей шейдеров завершена успешно!" -ForegroundColor Green
+$script:Sw.Stop()
+Write-Host ("`n[SUCCESS] Комплексная очистка системы и кэшей шейдеров завершена ({0:N1} ms)!" -f $script:Sw.Elapsed.TotalMilliseconds) -ForegroundColor Green

@@ -25,16 +25,18 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
 
-$ErrorActionPreference = "SilentlyContinue"
+$ErrorActionPreference = "Continue"
 
 fltmc >$null 2>&1
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "[!] Ошибка: Требуются права Администратора!" -ForegroundColor Red
-    if (-not $NonInteractive) { pause }
+    Write-Host "[ERROR  ] Ошибка: Требуются права Администратора!" -ForegroundColor Red
+    if (-not $NonInteractive -and -not [Console]::IsInputRedirected) { pause }
     exit 1
 }
 
-try { $Host.UI.RawUI.WindowTitle = "Gaming & System Optimizer v2.1" } catch { $null = $_ }
+if (-not [Console]::IsOutputRedirected -and [Environment]::UserInteractive) {
+    try { $Host.UI.RawUI.WindowTitle = "Gaming & System Optimizer v2.1" } catch { Write-Verbose $_.Exception.Message }
+}
 $scriptsDir = Join-Path $PSScriptRoot "scripts"
 
 function Tag($cond, $onText="[ ВКЛ ]", $offText="[ ВЫКЛ ]") {
@@ -57,7 +59,7 @@ if (-not $global:HardwareCached) {
     $global:HardwareCached = $true
 }
   while ($true) {
-        Clear-Host
+        if (-not [Console]::IsOutputRedirected -and [Environment]::UserInteractive) { Clear-Host }
         Write-Host "==============================================================================" -ForegroundColor DarkCyan
         Write-Host "                 УДАЛЕНИЕ ИИ И UWP МУСОРА (AI & UWP DEBLOAT)                  " -ForegroundColor Cyan
         Write-Host "==============================================================================" -ForegroundColor DarkCyan
@@ -68,17 +70,19 @@ if (-not $global:HardwareCached) {
         $copilot = Get-ItemProperty "HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot" -ErrorAction SilentlyContinue
         $t2 = Tag ($copilot.TurnOffWindowsCopilot -eq 1) "[ ОТКЛЮЧЕН ]" "[ ВКЛЮЧЕН  ]"
         
-        $notepadUWP = Get-AppxPackage *Microsoft.WindowsNotepad*
-        $t3 = Tag ($null -eq $notepadUWP) "[ КЛАССИКА ]" "[ UWP (НОВЫЙ) ]"
+        # Single Appx query instead of 3 separate Get-AppxPackage calls per menu frame
+        $appxNames = @((Get-AppxPackage -ErrorAction SilentlyContinue).Name)
+        $notepadUWP = $appxNames -like "*Microsoft.WindowsNotepad*" | Select-Object -First 1
+        $t3 = Tag (-not $notepadUWP) "[ КЛАССИКА ]" "[ UWP (НОВЫЙ) ]"
         
-        $calcUWP = Get-AppxPackage *Microsoft.WindowsCalculator*
-        $t4 = Tag ($null -eq $calcUWP) "[ КЛАССИКА ]" "[ UWP (НОВЫЙ) ]"
+        $calcUWP = $appxNames -like "*Microsoft.WindowsCalculator*" | Select-Object -First 1
+        $t4 = Tag (-not $calcUWP) "[ КЛАССИКА ]" "[ UWP (НОВЫЙ) ]"
         
         $photoReg = Test-Path "HKCR:\Applications\photoviewer.dll\shell\open"
         $t5 = Tag $photoReg "[ ПРИМЕНЕН ]" "[ СТАНДАРТ ]"
 
-        $wmpUWP = Get-AppxPackage *Microsoft.ZuneVideo*
-        $t6 = Tag ($null -eq $wmpUWP) "[ КЛАССИКА ]" "[ UWP (НОВЫЙ) ]"
+        $wmpUWP = $appxNames -like "*Microsoft.ZuneVideo*" | Select-Object -First 1
+        $t6 = Tag (-not $wmpUWP) "[ КЛАССИКА ]" "[ UWP (НОВЫЙ) ]"
 
         Write-Host " [1]   🧠    " -NoNewline; Write-Host $t1.Text -ForegroundColor $t1.Color -NoNewline; Write-Host "   Отключить AI Data Analysis и Recall (Windows 11)"
         Write-Host " [2]   🤖    " -NoNewline; Write-Host $t2.Text -ForegroundColor $t2.Color -NoNewline; Write-Host "   Отключить Windows Copilot и удалить провайдер"

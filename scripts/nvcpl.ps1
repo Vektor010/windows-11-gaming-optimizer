@@ -44,7 +44,7 @@ if ($Create)  { $Action = "Create" }
 if ($Restore) { $Action = "Restore" }
 if ($Status)  { $Action = "Status" }
 
-$ErrorActionPreference = "SilentlyContinue"
+$ErrorActionPreference = "Continue"
 
 function Write-NVLog {
     param(
@@ -88,54 +88,35 @@ function Find-NvcplExecutable {
         $pkg = Get-AppxPackage -Name "*NVIDIAControlPanel*" -ErrorAction SilentlyContinue | Select-Object -First 1
         if ($pkg -and $pkg.InstallLocation) {
             $candidate = Join-Path $pkg.InstallLocation "nvcplui.exe"
-            if (Test-Path $candidate) { return $candidate }
+            if (Test-Path -LiteralPath $candidate) { return $candidate }
         }
-    } catch {}
+    } catch {
+        Write-Verbose "DCH AppxPackage lookup skipped: $($_.Exception.Message)"
+    }
 
     # 3. Поиск по каталогу WindowsApps
     $waDirs = Get-ChildItem -Path "C:\Program Files\WindowsApps" -Filter "NVIDIACorp.NVIDIAControlPanel_*" -Directory -ErrorAction SilentlyContinue
     foreach ($wa in $waDirs) {
         $candidate = Join-Path $wa.FullName "nvcplui.exe"
-        if (Test-Path $candidate) { return $candidate }
+        if (Test-Path -LiteralPath $candidate) { return $candidate }
     }
 
     # 4. Каталог System32
     $sys32Path = "C:\Windows\System32\nvcplui.exe"
-    if (Test-Path $sys32Path) { return $sys32Path }
+    if (Test-Path -LiteralPath $sys32Path) { return $sys32Path }
 
     # 5. Локальный кэш Optimizer
     $cached = Join-Path $env:LOCALAPPDATA "Optimizer\nvcplui.exe"
-    if (Test-Path $cached) { return $cached }
-
-    # 6. Fallback загрузка официального клиента при отсутствии локального
-    $nvlocal = Join-Path $env:LOCALAPPDATA "Optimizer"
-    if (-not (Test-Path $nvlocal)) {
-        New-Item -ItemType Directory -Path $nvlocal -Force | Out-Null
-    }
-    try {
-        Write-NVLog "[~]" "Загрузка вспомогательного модуля nvcplui.exe с репозитория..." -PrefixColor Yellow
-        Invoke-WebRequest -Uri "https://github.com/system-optimizer" -OutFile $cached -TimeoutSec 10 -ErrorAction SilentlyContinue | Out-Null
-        if (Test-Path $cached) { return $cached }
-    } catch {}
+    if (Test-Path -LiteralPath $cached) { return $cached }
 
     return $null
 }
 
 function Find-NvcplIcon {
     $cachedIcon = Join-Path $env:LOCALAPPDATA "Optimizer\Nvcpl.ico"
-    if (Test-Path $cachedIcon) { return $cachedIcon }
+    if (Test-Path -LiteralPath $cachedIcon) { return $cachedIcon }
 
-    $nvlocal = Join-Path $env:LOCALAPPDATA "Optimizer"
-    if (-not (Test-Path $nvlocal)) {
-        New-Item -ItemType Directory -Path $nvlocal -Force | Out-Null
-    }
-
-    try {
-        Invoke-WebRequest -Uri "https://github.com/system-optimizer" -OutFile $cachedIcon -TimeoutSec 5 -ErrorAction SilentlyContinue | Out-Null
-        if (Test-Path $cachedIcon) { return $cachedIcon }
-    } catch {}
-
-    if (Test-Path "C:\Windows\System32\nvcpl.dll") {
+    if (Test-Path -LiteralPath "C:\Windows\System32\nvcpl.dll") {
         return "C:\Windows\System32\nvcpl.dll,0"
     }
 
@@ -176,7 +157,7 @@ function Invoke-NvcplCreate {
     if (-not $srvListString) { $srvListString = "'NVDisplay.ContainerLocalSystem', 'NvContainerLocalSystem'" }
 
     $launcherScript = @"
-`$ErrorActionPreference = "SilentlyContinue"
+`$ErrorActionPreference = "Continue"
 `$services = @($srvListString)
 
 foreach (`$s in `$services) {

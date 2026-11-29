@@ -305,10 +305,15 @@ if ($RemoveCEFKiller) {
         if ($p) {
             if (-not $Quiet) { Write-Host " Закрытие процессов Steam для замены библиотеки..." -ForegroundColor DarkGray }
             $p | Stop-Process -Force -ErrorAction SilentlyContinue
-            Start-Sleep -Seconds 2
+            $waitSw = [System.Diagnostics.Stopwatch]::StartNew()
+            while ($waitSw.ElapsedMilliseconds -lt 5000 -and (Get-Process steam* -ErrorAction SilentlyContinue)) {
+                Start-Sleep -Milliseconds 100
+            }
+            $waitSw.Stop()
         }
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $url = "https://github.com/Aetopia/NoSteamWebHelper/releases/download/v5.0.2/umpdc.dll"
-        Invoke-WebRequest -Uri $url -OutFile $umpdcPath -Headers @{"User-Agent"="PowerShell"} -UseBasicParsing
+        Invoke-WebRequest -Uri $url -OutFile $umpdcPath -Headers @{"User-Agent"="PowerShell"} -UseBasicParsing -TimeoutSec 20
         if (-not $Quiet) {
             Write-Host " [+] umpdc.dll успешно установлена в каталог Steam!" -ForegroundColor Green
             Write-Host "     При запуске любой игры процессы steamwebhelper.exe будут автоматически выгружаться." -ForegroundColor Cyan

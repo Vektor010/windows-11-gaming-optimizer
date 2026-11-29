@@ -188,7 +188,9 @@ function Get-FortniteInstallPath {
                         return $json.InstallLocation
                     }
                 }
-            } catch {}
+            } catch {
+                Write-Verbose "Skipped unreadable Epic manifest '$($file.Name)': $($_.Exception.Message)"
+            }
         }
     }
 
@@ -238,7 +240,9 @@ function Get-FortniteCatalogItemId {
                         return $json.CatalogItemId
                     }
                 }
-            } catch {}
+            } catch {
+                Write-Verbose "Skipped unreadable manifest '$($file.Name)': $($_.Exception.Message)"
+            }
         }
     }
     return "4fe75bbc5a674f4f9b356b5c90567da5" # Стандартный fallback CatalogItemId
@@ -628,9 +632,12 @@ function Invoke-FortniteDebloat {
         try {
             $splashPng = Join-Path $eacDir "Optimizer.png"
             if (-not (Test-Path $splashPng)) {
-                Invoke-WebRequest -Uri "https://github.com/5Noxi/Files/releases/download/Fortnite/Optimizer.png" -OutFile $splashPng -TimeoutSec 3 -ErrorAction SilentlyContinue
+                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+                Invoke-WebRequest -Uri "https://github.com/5Noxi/Files/releases/download/Fortnite/Optimizer.png" -OutFile $splashPng -UseBasicParsing -TimeoutSec 5 -ErrorAction Stop | Out-Null
             }
-        } catch {}
+        } catch {
+            Write-Verbose "Optional splash logo download skipped: $($_.Exception.Message)"
+        }
     }
 
     # Опциональное удаление тяжелых текстур

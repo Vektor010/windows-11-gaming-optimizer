@@ -32,12 +32,16 @@ param(
     [switch]$Detailed
 )
 
-$ErrorActionPreference = "SilentlyContinue"
+$ErrorActionPreference = "Continue"
 $ProgressPreference = "SilentlyContinue"
 
-try {
-    $Host.UI.RawUI.WindowTitle = "NVFetch - System Information"
-} catch {}
+if (-not [Console]::IsOutputRedirected -and [Environment]::UserInteractive) {
+    try {
+        $Host.UI.RawUI.WindowTitle = "NVFetch - System Information"
+    } catch {
+        Write-Verbose "RawUI title unavailable: $($_.Exception.Message)"
+    }
+}
 
 function Get-EdidText {
     param([byte[]]$Bytes)
@@ -177,7 +181,9 @@ function Invoke-NVFetch {
                 $gCoreClock = "$($p[6])MHz"
                 $gpuText = "$gName @ $gCoreClock, $gMemClock ($gVram, $bpp BPP, State $pStateFormatted)"
             }
-        } catch {}
+        } catch {
+            Write-Verbose "nvidia-smi query skipped: $($_.Exception.Message)"
+        }
     }
     if ($gpuText -eq "N/A") {
         if ($vc) {
@@ -271,7 +277,9 @@ function Invoke-NVFetch {
                     Write-NVLine '                                  ' '' '' $lbl ($u.Trim())
                 }
             }
-        } catch {}
+        } catch {
+            Write-Verbose "nvidia-smi UUID query skipped: $($_.Exception.Message)"
+        }
     }
 
     Write-Host ""

@@ -192,7 +192,9 @@ function Get-MarvelInstallPath {
                         return $json.InstallLocation
                     }
                 }
-            } catch {}
+            } catch {
+                Write-Verbose "Skipped unreadable Marvel manifest '$($file.Name)': $($_.Exception.Message)"
+            }
         }
     }
 
