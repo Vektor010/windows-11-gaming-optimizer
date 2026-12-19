@@ -1188,7 +1188,14 @@ function Invoke-UwpDebloat {
         'MSTeams'
     )
 
-    if (Test-Path -LiteralPath (Join-Path $env:SystemRoot 'System32\notepad.exe') -PathType Leaf) {
+    $hasClassicNotepadCap = $false
+    if (Get-Command Get-WindowsCapability -ErrorAction SilentlyContinue) {
+        try {
+            $cap = Get-WindowsCapability -Online -Name 'Microsoft.Windows.Notepad.System*' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($cap -and $cap.State -eq 'Installed') { $hasClassicNotepadCap = $true }
+        } catch {}
+    }
+    if ($hasClassicNotepadCap -and (Test-Path -LiteralPath (Join-Path $env:SystemRoot 'System32\notepad.exe') -PathType Leaf)) {
         $bloatList += 'Microsoft.WindowsNotepad'
     }
 
