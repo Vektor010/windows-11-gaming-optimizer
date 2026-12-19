@@ -26,8 +26,17 @@ param(
 
     [switch]$NoPause,
 
+    [ValidateSet('Auto', 'RU', 'EN')]
+    [string]$Lang = 'Auto',
+
     [string]$BackupFile
 )
+
+$script:IsEn = switch ($Lang) {
+    'EN' { $true }
+    'RU' { $false }
+    default { [System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -ine 'ru' }
+}
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -76,19 +85,72 @@ function Write-Log {
     } elseif ($t -match '^\[NOT APPLICABLE\]|^\[NOT TESTABLE\]|^\[SKIP\]|^\[ПРОПУЩЕНО\]') {
         $script:QaStats.NotTestable++
     }
-    $ruMsg = $Message `
-        -replace '\[PASS\]\[REBOOT REQUIRED\]', '[ПРИМЕНЕНО][НУЖНА ПЕРЕЗАГРУЗКА]' `
-        -replace '\[PASS\]', '[ПРИМЕНЕНО]' `
-        -replace '\[SET\]', '[ПРИМЕНЕНО]' `
-        -replace '\[SKIPPED\]', '[УЖЕ НАСТРОЕНО]' `
-        -replace '\[OK\]', '[УЖЕ НАСТРОЕНО]' `
-        -replace '\[AUDIT\]', '[ПРОВЕРКА]' `
-        -replace '\[WARN\]|\[WARNING\]', '[ВНИМАНИЕ]' `
-        -replace '\[FAIL\]|\[ERROR\]', '[ОШИБКА]' `
-        -replace '\[NOT APPLICABLE\]|\[NOT TESTABLE\]|\[SKIP\]', '[ПРОПУЩЕНО]' `
-        -replace '\[INFO\]', '[ИНФО]' `
-        -replace '\[RESTORE\]', '[ВОССТАНОВЛЕНО]'
-    $line = "[{0:HH:mm:ss}] {1}" -f (Get-Date), $ruMsg
+    if ($script:IsEn) {
+        $enMsg = $Message `
+            -replace '\[PASS\]\[REBOOT REQUIRED\]', '[APPLIED][REBOOT REQUIRED]' `
+            -replace '\[PASS\]|\[SET\]', '[APPLIED]' `
+            -replace '\[SKIPPED\]|\[OK\]', '[VALID]' `
+            -replace '\[AUDIT\]', '[CHECK]' `
+            -replace '\[WARN\]|\[WARNING\]', '[WARNING]' `
+            -replace '\[FAIL\]|\[ERROR\]', '[ERROR]' `
+            -replace '\[NOT APPLICABLE\]|\[NOT TESTABLE\]|\[SKIP\]', '[SKIPPED]' `
+            -replace '\[RESTORE\]', '[RESTORED]' `
+            -replace 'уже = ', 'already = ' `
+            -replace 'отсутствует', 'absent' `
+            -replace 'Будет удалён ', 'Will remove ' `
+            -replace 'Будет установлен/обновлён ', 'Will install/update ' `
+            -replace 'Будет отключён ', 'Will disable ' `
+            -replace 'уже установлен и актуален', 'already installed and up to date' `
+            -replace 'уже установлен', 'already installed' `
+            -replace 'уже настроены', 'already configured' `
+            -replace 'уже актуален', 'already up to date' `
+            -replace 'уже отключён', 'already disabled' `
+            -replace 'уже отключено', 'already disabled' `
+            -replace 'уже включена', 'already enabled' `
+            -replace 'уже включён', 'already enabled' `
+            -replace 'уже отсутствует в системе', 'already absent' `
+            -replace 'уже \(', 'already (' `
+            -replace 'Служба ', 'Service ' `
+            -replace ' уже Stopped и Disabled\.', ' already Stopped and Disabled.' `
+            -replace ' уже Stopped и Manual\.', ' already Stopped and Manual.' `
+            -replace 'отсутствует в системе\.', 'not present on this OS.' `
+            -replace 'Задача ', 'Task ' `
+            -replace 'уже Disabled\.', 'already Disabled.' `
+            -replace 'Часовой пояс уже = ', 'Timezone already = ' `
+            -replace 'Системное время уже точно: расхождение ', 'System time accurate: offset ' `
+            -replace ' сек ', ' s ' `
+            -replace ' мс\)', ' ms)' `
+            -replace 'Целевой UWP-хлам уже отсутствует в системе\.', 'Target UWP bloatware already absent.' `
+            -replace 'Лишний автозапуск \(OneDrive / MicrosoftEdgeAutoLaunch\) отсутствует\.', 'Extra startup entries (OneDrive / EdgeAutoLaunch) absent.' `
+            -replace 'Глобальный Segment Heap\\Enabled отсутствует \(штатный режим по стандарту оптимизации\)\.', 'Global Segment Heap\Enabled absent (default mode).' `
+            -replace 'MPO уже включён \(OverlayTestMode отсутствует\)\.', 'MPO already enabled (OverlayTestMode absent).' `
+            -replace 'Защита от подделки \(Tamper Protection\)', 'Tamper Protection' `
+            -replace 'не найден \(', 'not found (' `
+            -replace 'пропущено, чтобы не создавать мёртвые ключи\.', 'skipped cleanly.' `
+            -replace 'Профиль ', 'Profile ' `
+            -replace 'уже применено \(хеш совпадает\)\.', 'already applied (hash match).' `
+            -replace 'Мастер настройка и профили питания\.\.\.', 'Power plan & hibernation...' `
+            -replace 'Политики реестра \(UWP, GameDVR, Анимации, Подсказки, Телеметрия\)\.\.\.', 'Registry policies (UWP, GameDVR, Animations, Privacy, Telemetry)...' `
+            -replace 'Проверка MemoryCompression\.\.\.', 'Checking MemoryCompression...' `
+            -replace 'Проверка задач планировщика и служб\.\.\.', 'Checking scheduled tasks & services...' `
+            -replace 'Проверка Steam\.\.\.', 'Checking Steam...' `
+            -replace 'Проверка Windows Photo Viewer \(PhotoViewer\.dll\)\.\.\.', 'Checking Windows Photo Viewer (PhotoViewer.dll)...'
+        $line = "[{0:HH:mm:ss}] {1}" -f (Get-Date), $enMsg
+    } else {
+        $ruMsg = $Message `
+            -replace '\[PASS\]\[REBOOT REQUIRED\]', '[ПРИМЕНЕНО][НУЖНА ПЕРЕЗАГРУЗКА]' `
+            -replace '\[PASS\]', '[ПРИМЕНЕНО]' `
+            -replace '\[SET\]', '[ПРИМЕНЕНО]' `
+            -replace '\[SKIPPED\]', '[УЖЕ НАСТРОЕНО]' `
+            -replace '\[OK\]', '[УЖЕ НАСТРОЕНО]' `
+            -replace '\[AUDIT\]', '[ПРОВЕРКА]' `
+            -replace '\[WARN\]|\[WARNING\]', '[ВНИМАНИЕ]' `
+            -replace '\[FAIL\]|\[ERROR\]', '[ОШИБКА]' `
+            -replace '\[NOT APPLICABLE\]|\[NOT TESTABLE\]|\[SKIP\]', '[ПРОПУЩЕНО]' `
+            -replace '\[INFO\]', '[ИНФО]' `
+            -replace '\[RESTORE\]', '[ВОССТАНОВЛЕНО]'
+        $line = "[{0:HH:mm:ss}] {1}" -f (Get-Date), $ruMsg
+    }
     Write-Host $line -ForegroundColor $Color
 }
 
@@ -99,7 +161,7 @@ function Write-SectionBanner {
         [string]$Title
     )
     $pct = [math]::Min(100, [math]::Round(($Step / $Total) * 100))
-    Write-Progress -Activity "WinConfig-Reconstruct ($Mode)" -Status "[$Step/$Total] $Title" -PercentComplete $pct
+    Write-Progress -Activity "Win11-System-Optimizer ($Mode)" -Status "[$Step/$Total] $Title" -PercentComplete $pct
     Write-Host ''
     Write-Host ('--------------------------------------------------------------------') -ForegroundColor DarkCyan
     Write-Log ("[{0}/{1}] {2}" -f $Step, $Total, $Title) Cyan
@@ -2661,14 +2723,16 @@ public static class WinOptUiNotify {
     $dRunSvc    = $snapAfter.RunningSvcs - $snapBefore.RunningSvcs
     $dDisSvc    = $snapAfter.DisabledSvcs - $snapBefore.DisabledSvcs
     $dProc      = $snapAfter.Processes - $snapBefore.Processes
-    $mcBefore   = if ($null -eq $snapBefore.MemComp) { 'Н/Д' } elseif ($snapBefore.MemComp) { 'Включено' } else { 'Выключено' }
-    $mcAfter    = if ($null -eq $snapAfter.MemComp) { 'Н/Д' } elseif ($snapAfter.MemComp) { 'Включено' } else { 'Выключено' }
+    $mcBefore   = if ($null -eq $snapBefore.MemComp) { if ($script:IsEn) { 'N/A' } else { 'Н/Д' } } elseif ($snapBefore.MemComp) { if ($script:IsEn) { 'Enabled' } else { 'Включено' } } else { if ($script:IsEn) { 'Disabled' } else { 'Выключено' } }
+    $mcAfter    = if ($null -eq $snapAfter.MemComp)  { if ($script:IsEn) { 'N/A' } else { 'Н/Д' } } elseif ($snapAfter.MemComp)  { if ($script:IsEn) { 'Enabled' } else { 'Включено' } } else { if ($script:IsEn) { 'Disabled' } else { 'Выключено' } }
     $mcText     = if ($mcBefore -eq $mcAfter) { $mcAfter } else { "$mcBefore -> $mcAfter" }
-    $runSvcNote = if ($dRunSvc -eq 0) { 'без изменений' } else { $dRunSvc.ToString('+#;-#;0', $ic) }
-    $disSvcNote = if ($dDisSvc -eq 0) { 'без изменений' } else { ($dDisSvc.ToString('+#;-#;0', $ic) + ' откл.') }
-    $procNote   = if ($dProc -eq 0)   { 'без изменений' } else { $dProc.ToString('+#;-#;0', $ic) }
+    $unchanged  = if ($script:IsEn) { 'unchanged' } else { 'без изменений' }
+    $runSvcNote = if ($dRunSvc -eq 0) { $unchanged } else { $dRunSvc.ToString('+#;-#;0', $ic) }
+    $disSvcNote = if ($dDisSvc -eq 0) { $unchanged } else { ($dDisSvc.ToString('+#;-#;0', $ic) + $(if ($script:IsEn) { ' disabled' } else { ' откл.' })) }
+    $procNote   = if ($dProc -eq 0)   { $unchanged } else { $dProc.ToString('+#;-#;0', $ic) }
     $uwpStr     = if ($null -ne $snapBefore.AppxCount -and $null -ne $snapAfter.AppxCount) {
-        "{0} / {1} / {2} (пакетов в ОС: {3} -> {4})" -f $script:QaStats.UwpFound, $script:QaStats.UwpRemoved, $script:QaStats.UwpRemaining, $snapBefore.AppxCount, $snapAfter.AppxCount
+        if ($script:IsEn) { "{0} / {1} / {2} (OS packages: {3} -> {4})" -f $script:QaStats.UwpFound, $script:QaStats.UwpRemoved, $script:QaStats.UwpRemaining, $snapBefore.AppxCount, $snapAfter.AppxCount }
+        else { "{0} / {1} / {2} (пакетов в ОС: {3} -> {4})" -f $script:QaStats.UwpFound, $script:QaStats.UwpRemoved, $script:QaStats.UwpRemaining, $snapBefore.AppxCount, $snapAfter.AppxCount }
     } else {
         "{0} / {1} / {2}" -f $script:QaStats.UwpFound, $script:QaStats.UwpRemoved, $script:QaStats.UwpRemaining
     }
@@ -2677,20 +2741,21 @@ public static class WinOptUiNotify {
     $schemeDisplay   = if ($schemeBeforeStr -eq $schemeAfterStr) { $schemeAfterStr } else { "$($snapBefore.SchemeName) -> $schemeAfterStr" }
 
     $optRows = @(
-        [pscustomobject]@{ Label = 'ОЗУ занято';                    Value = ("{0} MB -> {1} MB ({2} MB, {3}%)" -f $snapBefore.UsedMB.ToString('0.0', $ic), $snapAfter.UsedMB.ToString('0.0', $ic), $dUsedMB.ToString('+0.0;-0.0;0.0', $ic), $dUsedPct.ToString('+0.0;-0.0;0.0', $ic)); Color = 'Green' },
-        [pscustomobject]@{ Label = 'ОЗУ свободно';                  Value = ("{0} MB -> {1} MB ({2} MB, {3}%)" -f $snapBefore.FreeMB.ToString('0.0', $ic), $snapAfter.FreeMB.ToString('0.0', $ic), $dFreeMB.ToString('+0.0;-0.0;0.0', $ic), $dFreePct.ToString('+0.0;-0.0;0.0', $ic)); Color = 'White' },
-        [pscustomobject]@{ Label = 'Процессы';                      Value = ("{0} -> {1} ({2})" -f $snapBefore.Processes, $snapAfter.Processes, $procNote); Color = 'White' },
-        [pscustomobject]@{ Label = 'Службы (работают)';             Value = ("{0} -> {1} ({2})" -f $snapBefore.RunningSvcs, $snapAfter.RunningSvcs, $runSvcNote); Color = 'White' },
-        [pscustomobject]@{ Label = 'Службы (отключены)';            Value = ("{0} -> {1} ({2})" -f $snapBefore.DisabledSvcs, $snapAfter.DisabledSvcs, $disSvcNote); Color = 'Green' },
-        [pscustomobject]@{ Label = 'Сжатие памяти (CPU)';           Value = $mcText; Color = 'White' },
-        [pscustomobject]@{ Label = 'UWP (найдено/удалено/ост.)';    Value = $uwpStr; Color = 'White' },
-        [pscustomobject]@{ Label = 'План питания';                  Value = $schemeDisplay; Color = 'White' },
-        [pscustomobject]@{ Label = 'Реально изменено параметров';   Value = "$($script:QaStats.Applied)"; Color = 'Cyan' }
+        [pscustomobject]@{ Label = $(if ($script:IsEn) { 'RAM Used' } else { 'ОЗУ занято' });                    Value = ("{0} MB -> {1} MB ({2} MB, {3}%)" -f $snapBefore.UsedMB.ToString('0.0', $ic), $snapAfter.UsedMB.ToString('0.0', $ic), $dUsedMB.ToString('+0.0;-0.0;0.0', $ic), $dUsedPct.ToString('+0.0;-0.0;0.0', $ic)); Color = 'Green' },
+        [pscustomobject]@{ Label = $(if ($script:IsEn) { 'RAM Free' } else { 'ОЗУ свободно' });                  Value = ("{0} MB -> {1} MB ({2} MB, {3}%)" -f $snapBefore.FreeMB.ToString('0.0', $ic), $snapAfter.FreeMB.ToString('0.0', $ic), $dFreeMB.ToString('+0.0;-0.0;0.0', $ic), $dFreePct.ToString('+0.0;-0.0;0.0', $ic)); Color = 'White' },
+        [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Processes' } else { 'Процессы' });                     Value = ("{0} -> {1} ({2})" -f $snapBefore.Processes, $snapAfter.Processes, $procNote); Color = 'White' },
+        [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Services (running)' } else { 'Службы (работают)' });   Value = ("{0} -> {1} ({2})" -f $snapBefore.RunningSvcs, $snapAfter.RunningSvcs, $runSvcNote); Color = 'White' },
+        [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Services (disabled)' } else { 'Службы (отключены)' }); Value = ("{0} -> {1} ({2})" -f $snapBefore.DisabledSvcs, $snapAfter.DisabledSvcs, $disSvcNote); Color = 'Green' },
+        [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Memory Compression (CPU)' } else { 'Сжатие памяти (CPU)' }); Value = $mcText; Color = 'White' },
+        [pscustomobject]@{ Label = $(if ($script:IsEn) { 'UWP (found/removed/left)' } else { 'UWP (найдено/удалено/ост.)' }); Value = $uwpStr; Color = 'White' },
+        [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Power Plan' } else { 'План питания' });                Value = $schemeDisplay; Color = 'White' },
+        [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Parameters Changed' } else { 'Реально изменено параметров' }); Value = "$($script:QaStats.Applied)"; Color = 'Cyan' }
     )
-    Write-StatSection -Title 'РЕЗУЛЬТАТ ОПТИМИЗАЦИИ (БЫЛО ДО -> СТАЛО ПОСЛЕ)' -Rows $optRows -LabelWidth 33 -LineWidth 82
+    $optTitle = if ($script:IsEn) { 'OPTIMIZATION SUMMARY (BEFORE -> AFTER)' } else { 'РЕЗУЛЬТАТ ОПТИМИЗАЦИИ (БЫЛО ДО -> СТАЛО ПОСЛЕ)' }
+    Write-StatSection -Title $optTitle -Rows $optRows -LabelWidth 33 -LineWidth 82
 }
 
-Write-Progress -Activity "WinConfig-Reconstruct ($Mode)" -Completed
+Write-Progress -Activity "Win11-System-Optimizer ($Mode)" -Completed
 $scriptSw.Stop()
 $icGlobal       = [System.Globalization.CultureInfo]::InvariantCulture
 $elapsedSec     = [math]::Round($scriptSw.Elapsed.TotalSeconds, 1)
@@ -2702,37 +2767,44 @@ $passPct = if ($Mode -eq 'Audit') {
 } else {
     [math]::Round((($script:QaStats.Applied + $script:QaStats.AlreadyValid) / $applicableCnt) * 100, 1)
 }
-$rebootText = if ($script:QaStats.RebootRequired) { 'Да (рекомендуется)' } else { 'Нет' }
+$rebootText = if ($script:QaStats.RebootRequired) { if ($script:IsEn) { 'Yes (recommended)' } else { 'Да (рекомендуется)' } } else { if ($script:IsEn) { 'No' } else { 'Нет' } }
 $finalVerdict = if ($script:QaStats.Errors -gt 0 -or ($Mode -ne 'Audit' -and $script:QaStats.NotApplied -gt 0)) {
-    'С ОШИБКАМИ / НЕ ВСЁ ПРИМЕНЕНО'
+    if ($script:IsEn) { 'FAILED / INCOMPLETE' } else { 'С ОШИБКАМИ / НЕ ВСЁ ПРИМЕНЕНО' }
 } elseif ($script:QaStats.Warnings -gt 0) {
-    'ВЫПОЛНЕНО С ПРЕДУПРЕЖДЕНИЯМИ'
+    if ($script:IsEn) { 'COMPLETED WITH WARNINGS' } else { 'ВЫПОЛНЕНО С ПРЕДУПРЕЖДЕНИЯМИ' }
 } elseif ($script:QaStats.RebootRequired) {
-    'УСПЕШНО (ТРЕБУЕТСЯ ПЕРЕЗАГРУЗКА)'
+    if ($script:IsEn) { 'SUCCESS (REBOOT REQUIRED)' } else { 'УСПЕШНО (ТРЕБУЕТСЯ ПЕРЕЗАГРУЗКА)' }
 } else {
-    'УСПЕШНО'
+    if ($script:IsEn) { 'SUCCESS' } else { 'УСПЕШНО' }
 }
 $verdictColor = if ($script:QaStats.Errors -gt 0 -or ($Mode -ne 'Audit' -and $script:QaStats.NotApplied -gt 0)) { 'Red' } elseif ($script:QaStats.Warnings -gt 0) { 'Yellow' } else { 'Green' }
-$modeRu = switch ($Mode) { 'Apply' { 'ПРИМЕНЕНИЕ' } 'Audit' { 'ПРОВЕРКА' } 'Rollback' { 'ОТКАТ' } default { $Mode } }
-$pctLabel = if ($Mode -eq 'Audit') { 'Соответствует (из применимых)' } else { 'Подтверждено (из применимых)' }
+$modeDisp = if ($script:IsEn) { $Mode.ToUpper() } else { switch ($Mode) { 'Apply' { 'ПРИМЕНЕНИЕ' } 'Audit' { 'ПРОВЕРКА' } 'Rollback' { 'ОТКАТ' } default { $Mode } } }
+$pctLabel = if ($script:IsEn) {
+    if ($Mode -eq 'Audit') { 'Compliance (applicable)' } else { 'Verified (applicable)' }
+} else {
+    if ($Mode -eq 'Audit') { 'Соответствует (из применимых)' } else { 'Подтверждено (из применимых)' }
+}
+$timeUnit = if ($script:IsEn) { 's' } else { 'сек' }
+$timeWord = if ($script:IsEn) { 'Time' } else { 'Время' }
 
 $qaRows = New-Object System.Collections.Generic.List[object]
-$qaRows.Add([pscustomobject]@{ Label = 'Всего проверок';                 Value = "$totalChecked"; Color = 'White' })
-$qaRows.Add([pscustomobject]@{ Label = 'Изменено и подтверждено';        Value = "$($script:QaStats.Applied)"; Color = 'Green' })
-$qaRows.Add([pscustomobject]@{ Label = 'Уже было настроено';             Value = "$($script:QaStats.AlreadyValid)"; Color = 'Gray' })
-$qaRows.Add([pscustomobject]@{ Label = $(if ($Mode -eq 'Audit') { 'Ожидает применения' } else { 'Не применено' }); Value = "$notAppliedVal"; Color = $(if ($notAppliedVal -gt 0) { 'Yellow' } else { 'Gray' }) })
-$qaRows.Add([pscustomobject]@{ Label = 'Пропущено (не применимо)';       Value = "$($script:QaStats.NotTestable)"; Color = 'DarkGray' })
-$qaRows.Add([pscustomobject]@{ Label = 'Ошибки';                         Value = "$($script:QaStats.Errors)"; Color = $(if ($script:QaStats.Errors -gt 0) { 'Red' } else { 'Green' }) })
-$qaRows.Add([pscustomobject]@{ Label = 'Предупреждения';                 Value = "$($script:QaStats.Warnings)"; Color = $(if ($script:QaStats.Warnings -gt 0) { 'Yellow' } else { 'Gray' }) })
-$qaRows.Add([pscustomobject]@{ Label = $pctLabel;                        Value = ("{0}% | Время: {1} сек" -f $passPct.ToString('0.#', $icGlobal), $elapsedSec.ToString('0.0', $icGlobal)); Color = 'Cyan' })
-$qaRows.Add([pscustomobject]@{ Label = 'Требуется перезагрузка';         Value = $rebootText; Color = $(if ($script:QaStats.RebootRequired) { 'Yellow' } else { 'Gray' }) })
-$qaRows.Add([pscustomobject]@{ Label = 'Итоговый статус';                Value = $finalVerdict; Color = $verdictColor })
-Write-StatSection -Title ("ПРОВЕРКА ПРИМЕНЕНИЯ ({0})" -f $modeRu) -Rows $qaRows -LabelWidth 33 -LineWidth 82
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Total Checks' } else { 'Всего проверок' });                     Value = "$totalChecked"; Color = 'White' })
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Applied & Verified' } else { 'Изменено и подтверждено' });    Value = "$($script:QaStats.Applied)"; Color = 'Green' })
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Already Configured' } else { 'Уже было настроено' });         Value = "$($script:QaStats.AlreadyValid)"; Color = 'Gray' })
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { if ($Mode -eq 'Audit') { 'Pending Apply' } else { 'Not Applied' } } else { if ($Mode -eq 'Audit') { 'Ожидает применения' } else { 'Не применено' } }); Value = "$notAppliedVal"; Color = $(if ($notAppliedVal -gt 0) { 'Yellow' } else { 'Gray' }) })
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Skipped (N/A)' } else { 'Пропущено (не применимо)' });        Value = "$($script:QaStats.NotTestable)"; Color = 'DarkGray' })
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Errors' } else { 'Ошибки' });                                 Value = "$($script:QaStats.Errors)"; Color = $(if ($script:QaStats.Errors -gt 0) { 'Red' } else { 'Green' }) })
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Warnings' } else { 'Предупреждения' });                       Value = "$($script:QaStats.Warnings)"; Color = $(if ($script:QaStats.Warnings -gt 0) { 'Yellow' } else { 'Gray' }) })
+$qaRows.Add([pscustomobject]@{ Label = $pctLabel;                                                                           Value = ("{0}% | {1}: {2} {3}" -f $passPct.ToString('0.#', $icGlobal), $timeWord, $elapsedSec.ToString('0.0', $icGlobal), $timeUnit); Color = 'Cyan' })
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Reboot Required' } else { 'Требуется перезагрузка' });        Value = $rebootText; Color = $(if ($script:QaStats.RebootRequired) { 'Yellow' } else { 'Gray' }) })
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Final Status' } else { 'Итоговый статус' });                  Value = $finalVerdict; Color = $verdictColor })
+$qaTitle = if ($script:IsEn) { "VERIFICATION SUMMARY ({0})" -f $modeDisp } else { "ПРОВЕРКА ПРИМЕНЕНИЯ ({0})" -f $modeDisp }
+Write-StatSection -Title $qaTitle -Rows $qaRows -LabelWidth 33 -LineWidth 82
 Write-Host ''
 
-Write-Log "=== Завершено ($modeRu) ===" Green
+Write-Log $(if ($script:IsEn) { "=== Completed ($modeDisp) ===" } else { "=== Завершено ($modeDisp) ===" }) Green
 if (-not $NoPause -and [Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
-    Write-Host 'Нажмите Enter или Пробел, чтобы закрыть окно...' -ForegroundColor Cyan
+    Write-Host $(if ($script:IsEn) { 'Press Enter or Space to close...' } else { 'Нажмите Enter или Пробел, чтобы закрыть окно...' }) -ForegroundColor Cyan
     try {
         do {
             $key = [Console]::ReadKey($true)

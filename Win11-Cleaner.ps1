@@ -6,8 +6,16 @@ param(
     [switch]$DryRun,
     [switch]$KeepShaders,
     [switch]$IncludeRecycleBin,
-    [switch]$NoPause
+    [switch]$NoPause,
+    [ValidateSet('Auto', 'RU', 'EN')]
+    [string]$Lang = 'Auto'
 )
+
+$script:IsEn = switch ($Lang) {
+    'EN' { $true }
+    'RU' { $false }
+    default { [System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -ine 'ru' }
+}
 
 $ErrorActionPreference = 'Continue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -250,23 +258,24 @@ $freeBeforeGb = ([math]::Round($freeBeforeBytes / 1GB, 2)).ToString('0.00', $ic)
 $freeAfterGb  = ([math]::Round($freeAfterBytes / 1GB, 2)).ToString('0.00', $ic)
 
 $clRows = @(
-    [pscustomobject]@{ Label = 'Локальный кэш DNS';            Value = $dnsState; Color = 'Green' },
-    [pscustomobject]@{ Label = 'Шейдеры DirectX / NVIDIA';     Value = ("{0} кат. | {1}" -f $resShaders.Dirs, (Format-MB $resShaders.Bytes $ic)); Color = 'Green' },
-    [pscustomobject]@{ Label = 'Временные файлы + эскизы';     Value = ("{0} кат. | {1}" -f ($resTemp.Dirs + $resThumbs.Dirs), (Format-MB ($resTemp.Bytes + $resThumbs.Bytes) $ic)); Color = 'Green' },
-    [pscustomobject]@{ Label = 'Windows Update / DO';          Value = ("{0} кат. | {1}" -f $resWu.Dirs, (Format-MB $resWu.Bytes $ic)); Color = 'Green' },
-    [pscustomobject]@{ Label = 'Дампы / WER / Логи ОС';        Value = ("{0} кат. | {1}" -f $resDumps.Dirs, (Format-MB $resDumps.Bytes $ic)); Color = 'Green' },
-    [pscustomobject]@{ Label = 'Кэши Steam / Edge / Discord';  Value = ("{0} кат. | {1}" -f $resApps.Dirs, (Format-MB $resApps.Bytes $ic)); Color = 'Green' },
-    [pscustomobject]@{ Label = 'Журналы событий (каналов)';    Value = "$clearedLogs"; Color = 'Green' },
-    [pscustomobject]@{ Label = 'Всего освобождено (по оценке)';Value = (Format-MB $totalFreedBytes $ic); Color = 'Cyan' },
-    [pscustomobject]@{ Label = 'Свободно на диске C:';         Value = ("{0} ГБ -> {1} ГБ" -f $freeBeforeGb, $freeAfterGb); Color = 'White' },
-    [pscustomobject]@{ Label = 'Время выполнения';             Value = ("{0} сек" -f $elapsedCl); Color = 'Cyan' },
-    [pscustomobject]@{ Label = 'Итоговый статус';              Value = $(if ($DryRun) { 'ПРОВЕРКА ЗАВЕРШЕНА' } else { 'УСПЕШНО' }); Color = 'Green' }
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'DNS Client Cache' } else { 'Локальный кэш DNS' });                       Value = $(if ($script:IsEn) { if ($DryRun) { 'Pending Flush' } elseif ($dnsState -eq 'Сброшен') { 'Flushed' } else { 'Error' } } else { $dnsState }); Color = 'Green' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'DirectX / GPU Shaders' } else { 'Шейдеры DirectX / GPU' });            Value = ("{0} {1} | {2}" -f $resShaders.Dirs, $(if ($script:IsEn) { 'dirs' } else { 'кат.' }), (Format-MB $resShaders.Bytes $ic)); Color = 'Green' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Temp Files + Thumbnails' } else { 'Временные файлы + эскизы' });       Value = ("{0} {1} | {2}" -f ($resTemp.Dirs + $resThumbs.Dirs), $(if ($script:IsEn) { 'dirs' } else { 'кат.' }), (Format-MB ($resTemp.Bytes + $resThumbs.Bytes) $ic)); Color = 'Green' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Windows Update / DO' } else { 'Windows Update / DO' });                Value = ("{0} {1} | {2}" -f $resWu.Dirs, $(if ($script:IsEn) { 'dirs' } else { 'кат.' }), (Format-MB $resWu.Bytes $ic)); Color = 'Green' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'CrashDumps / WER / OS Logs' } else { 'Дампы / WER / Логи ОС' });       Value = ("{0} {1} | {2}" -f $resDumps.Dirs, $(if ($script:IsEn) { 'dirs' } else { 'кат.' }), (Format-MB $resDumps.Bytes $ic)); Color = 'Green' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Steam / Edge / Discord Cache' } else { 'Кэши Steam / Edge / Discord' }); Value = ("{0} {1} | {2}" -f $resApps.Dirs, $(if ($script:IsEn) { 'dirs' } else { 'кат.' }), (Format-MB $resApps.Bytes $ic)); Color = 'Green' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Event Logs (channels)' } else { 'Журналы событий (каналов)' });        Value = "$clearedLogs"; Color = 'Green' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Total Space Freed (est.)' } else { 'Всего освобождено (по оценке)' }); Value = (Format-MB $totalFreedBytes $ic); Color = 'Cyan' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Free Space on Drive C:' } else { 'Свободно на диске C:' });            Value = ("{0} GB -> {1} GB" -f $freeBeforeGb, $freeAfterGb); Color = 'White' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Elapsed Time' } else { 'Время выполнения' });                          Value = ("{0} {1}" -f $elapsedCl, $(if ($script:IsEn) { 's' } else { 'сек' })); Color = 'Cyan' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Final Status' } else { 'Итоговый статус' });                           Value = $(if ($script:IsEn) { if ($DryRun) { 'AUDIT COMPLETED' } else { 'SUCCESS' } } else { if ($DryRun) { 'ПРОВЕРКА ЗАВЕРШЕНА' } else { 'УСПЕШНО' } }); Color = 'Green' }
 )
-Write-StatSection -Title ("ИТОГОВАЯ СТАТИСТИКА ОЧИСТКИ ({0})" -f $modeTag) -Rows $clRows -LabelWidth 32 -LineWidth 80
+$clTitle = if ($script:IsEn) { "CLEANUP SUMMARY ({0})" -f $(if ($DryRun) { 'AUDIT' } else { 'CLEAN' }) } else { "ИТОГОВАЯ СТАТИСТИКА ОЧИСТКИ ({0})" -f $modeTag }
+Write-StatSection -Title $clTitle -Rows $clRows -LabelWidth 32 -LineWidth 80
 Write-Host ''
 
 if (-not $NoPause -and [Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
-    Write-Host 'Нажмите Enter или Пробел, чтобы закрыть окно...' -ForegroundColor Cyan
+    Write-Host $(if ($script:IsEn) { 'Press Enter or Space to close...' } else { 'Нажмите Enter или Пробел, чтобы закрыть окно...' }) -ForegroundColor Cyan
     try {
         do {
             $key = [Console]::ReadKey($true)
