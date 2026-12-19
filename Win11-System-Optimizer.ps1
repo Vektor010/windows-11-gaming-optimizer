@@ -1795,6 +1795,8 @@ $regEntries = @(
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'; Name = 'AllowTemporaryEnterpriseFeatureControl'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'; Name = 'ManagePreviewBuildsPolicyValue'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'; Name = 'AUOptions'; Value = 2; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'; Name = 'NoAutoUpdate'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'; Name = 'AutomaticMaintenanceEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'; Name = 'NoAutoRebootWithLoggedOnUsers'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     # power/docs/energy-estimation.md & hibernation.md (Fast Startup)
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'EnergyEstimationEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
@@ -1896,6 +1898,14 @@ $regEntries = @(
 
 foreach ($entry in $regEntries) {
     Set-RegVerified -Path $entry.Path -Name $entry.Name -Value $entry.Value -Kind $entry.Kind -BackupList $backupItems -DryRun:$isDryRun
+}
+
+# Pin current Windows 11 release version (prevents forced feature upgrades while keeping Microsoft Store functional)
+$winDisplayVer = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'DisplayVersion' -ErrorAction SilentlyContinue).DisplayVersion
+if (-not [string]::IsNullOrWhiteSpace($winDisplayVer)) {
+    Set-RegVerified -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'TargetReleaseVersion' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
+    Set-RegVerified -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'ProductVersion' -Value 'Windows 11' -Kind String -BackupList $backupItems -DryRun:$isDryRun
+    Set-RegVerified -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'TargetReleaseVersionInfo' -Value $winDisplayVer -Kind String -BackupList $backupItems -DryRun:$isDryRun
 }
 
 # Page Combining: по стандарту оптимизации отключаем только при достаточном объёме ОЗУ (>= 32 ГБ)
@@ -2249,7 +2259,7 @@ if ($allTasks.Count -eq 0) {
     }
 }
 
-foreach ($svcName in @('WSearch', 'DiagTrack', 'dmwappushservice', 'WerSvc', 'SysMain', 'MapsBroker', 'RetailDemo', 'RemoteRegistry', 'Fax', 'wisvc', 'lfsvc', 'WbioSrvc', 'TrkWks', 'edgeupdate', 'WMPNetworkSvc', 'diagnosticshub.standardcollector.service', 'InventorySvc', 'ADPSvc', 'whesvc', 'wuqisvc', 'PushToInstall', 'CscService', 'fhsvc', 'WpcMonSvc', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc', 'XboxGipSvc')) {
+foreach ($svcName in @('WSearch', 'DiagTrack', 'dmwappushservice', 'WerSvc', 'SysMain', 'MapsBroker', 'RetailDemo', 'RemoteRegistry', 'Fax', 'wisvc', 'lfsvc', 'WbioSrvc', 'TrkWks', 'edgeupdate', 'WMPNetworkSvc', 'diagnosticshub.standardcollector.service', 'InventorySvc', 'ADPSvc', 'whesvc', 'wuqisvc', 'uhssvc', 'PushToInstall', 'CscService', 'fhsvc', 'WpcMonSvc', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc', 'XboxGipSvc')) {
     $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
     if (-not $svc) {
         Write-Log "  [SKIP] Служба $svcName отсутствует в системе." Yellow
