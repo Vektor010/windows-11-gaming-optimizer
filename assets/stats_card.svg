@@ -23,5 +23,5 @@
 
   <rect x="910" y="10" width="280" height="110" rx="10" fill="#0D1326" stroke="#F59E0B" stroke-width="1.5"/>
   <text x="932" y="58" class="num" fill="#F59E0B">0% Bloat</text>
-  <text x="932" y="88" class="lbl">VPN, DNS &amp; Store preserved</text>
+  <text x="932" y="88" class="lbl">Firewall &amp; Store preserved</text>
 </svg>

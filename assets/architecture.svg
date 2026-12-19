@@ -51,7 +51,7 @@
   <text x="365" y="150" class="title">Write &amp; Verify</text>
   <text x="365" y="178" class="sub">Read-Back Check</text>
   <text x="365" y="200" class="sub">GPU / Network / UWP</text>
-  <text x="365" y="222" class="sub">VPN &amp; Store Intact</text>
+  <text x="365" y="222" class="sub">Firewall &amp; Store Intact</text>
 
   <!-- Beam 2 -->
   <use href="#p2" fill="none" stroke="#8B5CF6" stroke-width="2.5" class="beam" filter="url(#neon)"/>

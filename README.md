@@ -39,14 +39,14 @@
 ## 🎯 Why Use This Optimizer
 
 > [!TIP]
-> Built for **stock Windows 11 (24H2 / 25H2)** and **custom stripped builds**—automatically detects altered registry keys, enforces verified gaming defaults, and keeps your **VPN, DNS, Firewall, Bluetooth, Wi-Fi, and Microsoft Store** working.
+> Built for **stock Windows 11 (24H2 / 25H2 / 26H2)** and **custom stripped builds**—automatically detects altered registry keys, enforces verified gaming defaults, and keeps **Firewall, Bluetooth, Wi-Fi, Anti-Cheats, and Microsoft Store** working.
 
 | Feature | Win11 Gaming Optimizer | Generic Tweakers |
 | :--- | :---: | :---: |
 | **Pure PowerShell 5.1 (100% Open Source)** | ✅ Yes | ❌ Closed EXE |
 | **Read-Back Verification (`Audit` / `Apply`)** | ✅ 390+ Live Checks | ❌ Blind Writes |
 | **Single Initial Snapshot (`backup_initial.json`)** | ✅ Never Overwritten | ❌ Partial |
-| **VPN, DNS, Anti-Cheats & Store Safe** | ✅ Preserved | ❌ Often Broken |
+| **Firewall, Anti-Cheats & Store Safe** | ✅ Preserved | ❌ Often Broken |
 
 <br/>
 
@@ -107,7 +107,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 | Script | Primary Goal | Key Capability |
 | :--- | :--- | :--- |
 | **[`Win11-System-Optimizer.ps1`](Win11-System-Optimizer.ps1)** | Core Windows 11 tuning | GPU/CPU scheduling, privacy, debloat, Steam, classic UX, rollback |
-| **[`Win11-Network-Optimizer.ps1`](Win11-Network-Optimizer.ps1)** | Lower ping & jitter | TCP/IP & NIC offload tuning without touching DNS or Firewall |
+| **[`Win11-Network-Optimizer.ps1`](Win11-Network-Optimizer.ps1)** | Lower ping & jitter | TCP/IP & NIC offload tuning while keeping Firewall active |
 | **[`Win11-Nvidia-Debloater.ps1`](Win11-Nvidia-Debloater.ps1)** | Clean NVIDIA driver | Strips NVIDIA telemetry & imports `.nip` gaming profiles |
 | **[`Win11-Cleaner.ps1`](Win11-Cleaner.ps1)** | Deep cache & dump cleaner | Cleans shaders, `%TEMP%`, WER, CrashDumps & app caches (`-DryRun`) |
 | **[`Win11-StartAllBack-Config.ps1`](Win11-StartAllBack-Config.ps1)** | Classic desktop shell | Fast StartAllBack taskbar/Explorer config with `.reg` backup |
@@ -135,7 +135,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 
 | Area | Applied Configuration | Why It Matters |
 | :--- | :--- | :--- |
-| **Network Stack & NIC** | Disables NIC energy saving (`EEE`), NetBIOS, LLMNR, WPAD; tunes buffers & interrupts | Reduces micro-jitter while keeping VPNs, DPI tools & DNS untouched |
+| **Network Stack & NIC** | Disables NIC energy saving (`EEE`), NetBIOS, LLMNR, WPAD; tunes buffers & interrupts | Reduces micro-jitter and packet delay with Firewall intact |
 | **NVIDIA Driver & Profiles** | Clean install without telemetry services + `NV-Global-Gaming.nip` / `NV-Compatible.nip` | Removes background NVIDIA containers and enforces clean 3D defaults |
 
 <div align="center">
