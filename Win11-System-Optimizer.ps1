@@ -1251,7 +1251,7 @@ function Invoke-UwpDebloat {
             $script:QaStats.UwpFound = $installed.Count + $provisioned.Count
             $removedCount = 0
             $failedCount  = 0
-            $runningInsideWt = (-not [string]::IsNullOrWhiteSpace($env:WT_SESSION))
+            $runningInsideWt = (-not [string]::IsNullOrWhiteSpace($env:WT_SESSION)) -or ($null -ne (Get-Process -Name 'WindowsTerminal', 'OpenConsole' -ErrorAction SilentlyContinue))
             if (-not $runningInsideWt) {
                 try {
                     $curPid = $PID
