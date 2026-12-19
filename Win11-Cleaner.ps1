@@ -98,7 +98,11 @@ function Clear-CleanTargets {
         }
         try {
             if ($Filter -eq '*') {
-                Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+                $scriptRootNorm = $PSScriptRoot.TrimEnd('\')
+                Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue | Where-Object {
+                    $itemFull = $_.FullName.TrimEnd('\')
+                    -not ($scriptRootNorm -eq $itemFull -or $scriptRootNorm.StartsWith($itemFull + '\', [System.StringComparison]::OrdinalIgnoreCase))
+                } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
             } else {
                 Get-ChildItem -LiteralPath $p -Filter $Filter -Recurse -File -Force -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
             }

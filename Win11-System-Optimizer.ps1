@@ -1269,19 +1269,21 @@ function Invoke-UwpDebloat {
             }
             foreach ($pkg in $installed) {
                 if ($pkg.Name -like 'Microsoft.WindowsTerminal*') {
-                    $runningInsideWt = $false
-                    try {
-                        $curPid = $PID
-                        for ($hop = 0; $hop -lt 8 -and $curPid -gt 4; $hop++) {
-                            $procInfo = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId=$curPid" -ErrorAction SilentlyContinue
-                            if (-not $procInfo) { break }
-                            if ($procInfo.Name -match '^(WindowsTerminal|OpenConsole)\.exe$') {
-                                $runningInsideWt = $true
-                                break
+                    $runningInsideWt = (-not [string]::IsNullOrWhiteSpace($env:WT_SESSION))
+                    if (-not $runningInsideWt) {
+                        try {
+                            $curPid = $PID
+                            for ($hop = 0; $hop -lt 8 -and $curPid -gt 4; $hop++) {
+                                $procInfo = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId=$curPid" -ErrorAction SilentlyContinue
+                                if (-not $procInfo) { break }
+                                if ($procInfo.Name -match '^(WindowsTerminal|OpenConsole)\.exe$') {
+                                    $runningInsideWt = $true
+                                    break
+                                }
+                                $curPid = [int]$procInfo.ParentProcessId
                             }
-                            $curPid = [int]$procInfo.ParentProcessId
-                        }
-                    } catch {}
+                        } catch {}
+                    }
                     if ($runningInsideWt) {
                         Write-Log "  [WARN] Скрипт запущен внутри Windows Terminal — удаление $($pkg.Name) отложено (запустите через классический powershell.exe, чтобы не прерывать сессию)." Yellow
                         $script:QaStats.NotApplied++
