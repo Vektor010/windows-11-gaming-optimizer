@@ -1251,8 +1251,28 @@ function Invoke-UwpDebloat {
             $script:QaStats.UwpFound = $installed.Count + $provisioned.Count
             $removedCount = 0
             $failedCount  = 0
+            $runningInsideWt = (-not [string]::IsNullOrWhiteSpace($env:WT_SESSION))
+            if (-not $runningInsideWt) {
+                try {
+                    $curPid = $PID
+                    for ($hop = 0; $hop -lt 8 -and $curPid -gt 4; $hop++) {
+                        $procInfo = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId=$curPid" -ErrorAction SilentlyContinue
+                        if (-not $procInfo) { break }
+                        if ($procInfo.Name -match '^(WindowsTerminal|OpenConsole)\.exe$') {
+                            $runningInsideWt = $true
+                            break
+                        }
+                        $curPid = [int]$procInfo.ParentProcessId
+                    }
+                } catch {}
+            }
             # Сначала удаляем Provisioned-образы, пока каталог пакета ещё на месте
             foreach ($prov in $provisioned) {
+                if ($runningInsideWt -and $prov.DisplayName -like 'Microsoft.WindowsTerminal*') {
+                    Write-Log "  [WARN] Скрипт запущен внутри Windows Terminal — удаление Provisioned $($prov.DisplayName) отложено." Yellow
+                    $script:QaStats.NotApplied++
+                    continue
+                }
                 try {
                     Remove-AppxProvisionedPackage -Online -PackageName $prov.PackageName -ErrorAction Stop | Out-Null
                     Write-Log "  [PASS] Удалён Provisioned UWP-пакет: $($prov.DisplayName)" Green
@@ -1269,21 +1289,6 @@ function Invoke-UwpDebloat {
             }
             foreach ($pkg in $installed) {
                 if ($pkg.Name -like 'Microsoft.WindowsTerminal*') {
-                    $runningInsideWt = (-not [string]::IsNullOrWhiteSpace($env:WT_SESSION))
-                    if (-not $runningInsideWt) {
-                        try {
-                            $curPid = $PID
-                            for ($hop = 0; $hop -lt 8 -and $curPid -gt 4; $hop++) {
-                                $procInfo = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId=$curPid" -ErrorAction SilentlyContinue
-                                if (-not $procInfo) { break }
-                                if ($procInfo.Name -match '^(WindowsTerminal|OpenConsole)\.exe$') {
-                                    $runningInsideWt = $true
-                                    break
-                                }
-                                $curPid = [int]$procInfo.ParentProcessId
-                            }
-                        } catch {}
-                    }
                     if ($runningInsideWt) {
                         Write-Log "  [WARN] Скрипт запущен внутри Windows Terminal — удаление $($pkg.Name) отложено (запустите через классический powershell.exe, чтобы не прерывать сессию)." Yellow
                         $script:QaStats.NotApplied++
