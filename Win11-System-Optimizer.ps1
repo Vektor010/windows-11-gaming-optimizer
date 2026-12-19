@@ -2747,6 +2747,7 @@ public static class WinOptUiNotify {
             [void][WinOptUiNotify]::SystemParametersInfo(0x1043, 0, [IntPtr]::Zero, 2) # SPI_SETCLIENTAREAANIMATION = 0
             [void][WinOptUiNotify]::SystemParametersInfo(0x0025, 1, [IntPtr]::Zero, 2) # SPI_SETDRAGFULLWINDOWS = 1
             [void][WinOptUiNotify]::SystemParametersInfo(0x004B, 1, [IntPtr]::Zero, 2) # SPI_SETFONTSMOOTHING = 1
+            [void][WinOptUiNotify]::SystemParametersInfo(0x0083, 0, [IntPtr]::Zero, 3) # SPI_SETWINARRANGING = 0 (Snap windows Off)
             $darkThemePath = Join-Path $env:WINDIR 'Resources\Themes\dark.theme'
             if (Test-Path -LiteralPath $darkThemePath -PathType Leaf) {
                 $curTheme = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes' -Name 'CurrentTheme' -ErrorAction SilentlyContinue).CurrentTheme
