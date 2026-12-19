@@ -1768,7 +1768,6 @@ $regEntries = @(
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors'; Name = 'DisableLocationScripting'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     # security/docs/password-reveal.md, remote-desktop, mrt/insider, gamebar, hibernation
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CredUI'; Name = 'DisablePasswordReveal'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
-    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'; Name = 'fDenyTSConnections'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Remote Assistance'; Name = 'fAllowToGetHelp'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'; Name = 'fAllowToGetHelp'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services'; Name = 'fAllowUnsolicited'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
@@ -1906,6 +1905,12 @@ if (-not [string]::IsNullOrWhiteSpace($winDisplayVer)) {
     Set-RegVerified -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'TargetReleaseVersion' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
     Set-RegVerified -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'ProductVersion' -Value 'Windows 11' -Kind String -BackupList $backupItems -DryRun:$isDryRun
     Set-RegVerified -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' -Name 'TargetReleaseVersionInfo' -Value $winDisplayVer -Kind String -BackupList $backupItems -DryRun:$isDryRun
+}
+
+if ($env:SESSIONNAME -like 'RDP-*') {
+    Write-Log '  [SKIPPED] Active RDP session detected — skipping fDenyTSConnections=1 to preserve connection.' DarkGray
+} else {
+    Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name 'fDenyTSConnections' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
 }
 
 # Page Combining: по стандарту оптимизации отключаем только при достаточном объёме ОЗУ (>= 32 ГБ)
