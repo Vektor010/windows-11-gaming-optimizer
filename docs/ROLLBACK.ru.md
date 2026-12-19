@@ -1,6 +1,20 @@
-# Архитектура единого бэкапа и отката
+<div align="center">
 
-[English](ROLLBACK.md) · **Русский** · [Назад к README.ru.md](../README.ru.md)
+# 🔄 Архитектура единого бэкапа и отката
+
+[![Русский](https://img.shields.io/badge/Язык-Русский-00F0FF?style=for-the-badge&labelColor=0A0F1A)](ROLLBACK.ru.md)
+[![English](https://img.shields.io/badge/Language-English-8B5CF6?style=for-the-badge&labelColor=0A0F1A)](ROLLBACK.md)
+[![Back](https://img.shields.io/badge/Назад-README-10B981?style=for-the-badge&labelColor=0A0F1A)](../README.ru.md)
+
+<br/>
+
+<img src="../assets/rollback_nvme_v2.gif" width="100%" alt="Синхронизация снимка на NVMe — 3D визуализация"/>
+
+<br/>
+
+<img src="../assets/architecture.ru.svg" width="100%" alt="Архитектура: Аудит, Снимок, Применение, Проверка, Откат"/>
+
+</div>
 
 ## Как работает `backup_initial.json`
 

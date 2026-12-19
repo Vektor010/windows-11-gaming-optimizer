@@ -1,6 +1,16 @@
-# Detailed Tweaks & Architecture Reference
+<div align="center">
 
-**English** · [Русский](TWEAKS.ru.md) · [Back to README](../README.md)
+# 🛠️ Detailed Tweaks & Architecture Reference
+
+[![English](https://img.shields.io/badge/Language-English-00F0FF?style=for-the-badge&labelColor=0A0F1A)](TWEAKS.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6?style=for-the-badge&labelColor=0A0F1A)](TWEAKS.ru.md)
+[![Back](https://img.shields.io/badge/Back-README-10B981?style=for-the-badge&labelColor=0A0F1A)](../README.md)
+
+<br/>
+
+<img src="../assets/divider.svg" width="100%" alt=""/>
+
+</div>
 
 ## 1. `Win11-System-Optimizer.ps1` (390+ Live Checks)
 

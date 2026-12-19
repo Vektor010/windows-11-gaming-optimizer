@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — Futuristic 3D Dashboard"/>
+<img src="assets/hero_banner_v2.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — Futuristic 3D Dashboard"/>
 
 <br/>
 
@@ -102,11 +102,11 @@ Instead of installing opaque `.exe` "boosters" that blindly edit your registry, 
 <tr>
 <td width="50%" align="center">
   <b>🔴 BEFORE · Stock / Overloaded Build</b><br/><br/>
-  <img src="assets/before_bloat.jpg" width="100%" alt="Before Windows 11 Optimization"/>
+  <img src="assets/before_telemetry_v2.jpg" width="100%" alt="Before Windows 11 Optimization"/>
 </td>
 <td width="50%" align="center">
   <b>🟢 AFTER · Verified Gaming Baseline</b><br/><br/>
-  <img src="assets/after_optimized.jpg" width="100%" alt="After Windows 11 Optimization"/>
+  <img src="assets/after_telemetry_v2.jpg" width="100%" alt="After Windows 11 Optimization"/>
 </td>
 </tr>
 </table>
@@ -139,7 +139,7 @@ Each of the 5 modules is independent—you only run what you need.
 ### Module 1 · System, Kernel, Gaming & Privacy (`Win11-System-Optimizer.ps1`)
 
 <div align="center">
-  <img src="assets/system_optimization.gif" width="100%" alt="System Optimization 3D Hardware Visualization"/>
+  <img src="assets/system_hardware_v2.gif" width="100%" alt="System Optimization 3D Hardware Visualization"/>
 </div>
 
 - **What is it?** The primary Windows 11 tuning engine with 390+ live checks covering CPU/GPU scheduling, memory, privacy, services, Steam, and classic desktop responsiveness.
@@ -154,9 +154,9 @@ Each of the 5 modules is independent—you only run what you need.
 <summary><b>🎮 See Gaming Frame Pacing & Privacy Visuals</b></summary>
 <br/>
 <div align="center">
-  <img src="assets/gaming_performance.gif" width="100%" alt="Gaming Performance 3D Hardware Visualization"/>
+  <img src="assets/gaming_rig_v2.gif" width="100%" alt="Gaming Performance 3D Hardware Visualization"/>
   <br/><br/>
-  <img src="assets/privacy_security.gif" width="100%" alt="Privacy and Hardware Security 3D Visualization"/>
+  <img src="assets/security_tpm_v2.gif" width="100%" alt="Privacy and Hardware Security 3D Visualization"/>
 </div>
 </details>
 
@@ -165,7 +165,7 @@ Each of the 5 modules is independent—you only run what you need.
 ### Module 2 · Network & Latency (`Win11-Network-Optimizer.ps1`)
 
 <div align="center">
-  <img src="assets/network_latency.gif" width="100%" alt="Network and Latency 3D Hardware Visualization"/>
+  <img src="assets/network_nic_v2.gif" width="100%" alt="Network and Latency 3D Hardware Visualization"/>
 </div>
 
 - **What is it?** An idempotent network adapter and protocol optimizer.
@@ -181,7 +181,7 @@ Each of the 5 modules is independent—you only run what you need.
 ### Module 3 · NVIDIA Clean Driver & Profile (`Win11-Nvidia-Debloater.ps1`)
 
 <div align="center">
-  <img src="assets/nvidia_optimization.gif" width="100%" alt="NVIDIA Optimization 3D GPU Visualization"/>
+  <img src="assets/nvidia_gpu_v2.gif" width="100%" alt="NVIDIA Optimization 3D GPU Visualization"/>
 </div>
 
 - **What is it?** An automated helper that installs a clean NVIDIA driver package without telemetry bloat and imports [`nvidia-profiles/NV-Global-Gaming.nip`](nvidia-profiles/NV-Global-Gaming.nip).
@@ -303,6 +303,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 <a id="-12-verifying-applied-changes"></a>
 ## 12. Verifying Applied Changes
 
+<div align="center">
+  <img src="assets/audit_hud.svg" width="100%" alt="PowerShell Audit HUD Verification Output"/>
+</div>
+
 Every write in `Win11-System-Optimizer.ps1` is immediately followed by a **read-back check**—it never assumes a registry write succeeded. After applying tweaks and rebooting, run:
 
 ```powershell
@@ -317,7 +321,7 @@ You will receive a column-aligned summary showing `AlreadyValid`, `Applied`, `Pe
 ## 13. Restoring Original Settings (Rollback)
 
 <div align="center">
-  <img src="assets/backup_rollback.gif" width="100%" alt="Backup and Rollback NVMe 3D Visualization"/>
+  <img src="assets/rollback_nvme_v2.gif" width="100%" alt="Backup and Rollback NVMe 3D Visualization"/>
 </div>
 
 To restore every value captured in `backups\backup_initial.json`:

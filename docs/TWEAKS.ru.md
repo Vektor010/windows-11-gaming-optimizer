@@ -1,6 +1,16 @@
-# Подробный справочник твиков и архитектуры
+<div align="center">
 
-[English](TWEAKS.md) · **Русский** · [Назад к README.ru.md](../README.ru.md)
+# 🛠️ Подробный справочник твиков и архитектуры
+
+[![Русский](https://img.shields.io/badge/Язык-Русский-00F0FF?style=for-the-badge&labelColor=0A0F1A)](TWEAKS.ru.md)
+[![English](https://img.shields.io/badge/Language-English-8B5CF6?style=for-the-badge&labelColor=0A0F1A)](TWEAKS.md)
+[![Back](https://img.shields.io/badge/Назад-README-10B981?style=for-the-badge&labelColor=0A0F1A)](../README.ru.md)
+
+<br/>
+
+<img src="../assets/divider.svg" width="100%" alt=""/>
+
+</div>
 
 ## 1. `Win11-System-Optimizer.ps1` (390+ живых проверок)
 

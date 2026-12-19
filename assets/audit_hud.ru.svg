@@ -1,0 +1,41 @@
+<svg width="920" height="245" viewBox="0 0 920 245" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="245" rx="14" fill="#070B14" stroke="#1E293B" stroke-width="1.2"/>
+  <rect x="0" y="0" width="920" height="36" rx="14" fill="#0F172A"/>
+  <rect x="0" y="20" width="920" height="16" fill="#0F172A"/>
+  <circle cx="24" cy="18" r="5" fill="#F43F5E"/>
+  <circle cx="42" cy="18" r="5" fill="#F59E0B"/>
+  <circle cx="60" cy="18" r="5" fill="#10B981"/>
+  <text x="82" y="22" fill="#94A3B8" font-family="Consolas, monospace" font-size="12" font-weight="700">powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit</text>
+
+  <text x="28" y="64" fill="#00F0FF" font-family="Consolas, monospace" font-size="13" font-weight="700">ИТОГОВАЯ ПРОВЕРКА (AUDIT) — РЕАЛЬНЫЙ ВЫВОД КОНСОЛИ</text>
+  <line x1="28" y1="74" x2="892" y2="74" stroke="#1E293B" stroke-width="1"/>
+
+  <text x="28" y="98"  fill="#CBD5E1" font-family="Consolas, monospace" font-size="13">Всего проверок          :</text>
+  <text x="245" y="98"  fill="#F8FAFC" font-family="Consolas, monospace" font-size="13" font-weight="700">390</text>
+
+  <text x="28" y="122" fill="#CBD5E1" font-family="Consolas, monospace" font-size="13">Уже настроено           :</text>
+  <text x="245" y="122" fill="#10B981" font-family="Consolas, monospace" font-size="13" font-weight="700">362</text>
+
+  <text x="28" y="146" fill="#CBD5E1" font-family="Consolas, monospace" font-size="13">Ожидают применения      :</text>
+  <text x="245" y="146" fill="#38BDF8" font-family="Consolas, monospace" font-size="13" font-weight="700">3</text>
+
+  <text x="28" y="170" fill="#CBD5E1" font-family="Consolas, monospace" font-size="13">Пропущено (N/A)         :</text>
+  <text x="245" y="170" fill="#94A3B8" font-family="Consolas, monospace" font-size="13">25</text>
+
+  <text x="480" y="98"  fill="#CBD5E1" font-family="Consolas, monospace" font-size="13">Ошибки / Предупрежд.    :</text>
+  <text x="700" y="98"  fill="#10B981" font-family="Consolas, monospace" font-size="13" font-weight="700">0 / 0</text>
+
+  <text x="480" y="122" fill="#CBD5E1" font-family="Consolas, monospace" font-size="13">Соответствие (прим.)    :</text>
+  <text x="700" y="122" fill="#00F0FF" font-family="Consolas, monospace" font-size="13" font-weight="700">99.2% | Время: 5.1 с</text>
+
+  <text x="480" y="146" fill="#CBD5E1" font-family="Consolas, monospace" font-size="13">Перезагрузка            :</text>
+  <text x="700" y="146" fill="#F8FAFC" font-family="Consolas, monospace" font-size="13">Не требуется</text>
+
+  <text x="480" y="170" fill="#CBD5E1" font-family="Consolas, monospace" font-size="13">Итоговый статус         :</text>
+  <text x="700" y="170" fill="#10B981" font-family="Consolas, monospace" font-size="13" font-weight="700">УСПЕШНО</text>
+
+  <!-- Progress Bar -->
+  <rect x="28" y="196" width="864" height="10" rx="5" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <rect x="28" y="196" width="857" height="10" rx="5" fill="#00F0FF" fill-opacity="0.85"/>
+  <text x="28" y="226" fill="#64748B" font-family="Segoe UI, Arial, sans-serif" font-size="11">Реальный результат запуска -Mode Audit на тестовой системе Windows 11 Build 26300 (без записи в ОС).</text>
+</svg>

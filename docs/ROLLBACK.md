@@ -1,6 +1,20 @@
-# Single-Snapshot Backup & Rollback Guide
+<div align="center">
 
-**English** · [Русский](ROLLBACK.ru.md) · [Back to README](../README.md)
+# 🔄 Single-Snapshot Backup & Rollback Guide
+
+[![English](https://img.shields.io/badge/Language-English-00F0FF?style=for-the-badge&labelColor=0A0F1A)](ROLLBACK.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6?style=for-the-badge&labelColor=0A0F1A)](ROLLBACK.ru.md)
+[![Back](https://img.shields.io/badge/Back-README-10B981?style=for-the-badge&labelColor=0A0F1A)](../README.md)
+
+<br/>
+
+<img src="../assets/rollback_nvme_v2.gif" width="100%" alt="Twin NVMe Snapshot Sync 3D Hardware Visualization"/>
+
+<br/>
+
+<img src="../assets/architecture.svg" width="100%" alt="Audit Snapshot Apply Verify Rollback Pipeline"/>
+
+</div>
 
 ## How `backup_initial.json` Works
 
