@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/dashboard_hero.ru.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — 1920px Аналитическая панель конфигурации Windows"/>
+<img src="assets/hero_banner_v2.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — Футуристичный 3D-дашборд"/>
 
 <br/>
 
@@ -98,11 +98,20 @@
 | **Store, Firewall и античиты** | ✅ Принудительно сохраняются | ❌ Часто ломаются |
 | **Язык интерфейса** | ✅ Авто RU / EN (`-Lang`) | ❌ Один язык |
 
-<div align="center">
-  <img src="assets/dashboard_before_after.ru.gif" width="100%" alt="Сравнение конфигурации Windows 11 До и После"/>
-</div>
+<table>
+<tr>
+<td width="50%" align="center">
+  <b>🔴 ДО · Стоковая / перегруженная сборка</b><br/><br/>
+  <img src="assets/before_telemetry_v2.jpg" width="100%" alt="До оптимизации Windows 11"/>
+</td>
+<td width="50%" align="center">
+  <b>🟢 ПОСЛЕ · Проверенный игровой базис</b><br/><br/>
+  <img src="assets/after_telemetry_v2.jpg" width="100%" alt="После оптимизации Windows 11"/>
+</td>
+</tr>
+</table>
 
-> *Примечание: проценты и счётчики на панелях дашборда показывают реальный пример запуска `-Mode Audit` на Windows 11 (`390` проверок), а не замеры FPS.*
+> *Примечание: рендеры «До / После» выше являются иллюстративными 3D-визуализациями перегруженного и чистого состояния системы, а не скриншотами FPS-бенчмарков.*
 
 ---
 
@@ -126,9 +135,7 @@
 ### Модуль 1 · Система, ядро, игры и приватность (`Win11-System-Optimizer.ps1`)
 
 <div align="center">
-  <img src="assets/dashboard_registry.ru.png" width="100%" alt="Аналитика реестра и инспектор твиков"/>
-  <br/><br/>
-  <img src="assets/dashboard_gaming_services.ru.png" width="100%" alt="Матрица игровой оптимизации и управления службами"/>
+  <img src="assets/system_hardware_v2.gif" width="100%" alt="Системная оптимизация — 3D визуализация железа"/>
 </div>
 
 - **Что это?** Главный модуль настройки Windows 11 с 390+ проверками планировщика CPU/GPU, памяти, приватности, служб, Steam и классического интерфейса.
@@ -140,18 +147,22 @@
 - **Как отменить изменение?** Выполните `Win11-System-Optimizer.ps1 -Mode Rollback`.
 
 <details>
-<summary><b>📋 Быстрая сводка параметров (Игры, службы и приватность)</b></summary>
+<summary><b>🎮 Показать 3D-визуализации игрового фреймпейсинга и защиты приватности</b></summary>
 <br/>
-
-- **Игры:** `HwSchMode = 2`, `AllowAutoGameMode = 1`, `Win32PrioritySeparation = 38`, `SystemResponsiveness = 20`, MPO сохранён, FSO `0/2`.
-- **Отключаемые службы (`28`):** `DiagTrack`, `SysMain`, `WSearch`, `WerSvc`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`, `WpcMonSvc` и др.
-- **Сохраняемые службы:** Microsoft Store (`wuauserv`, `ClipSVC`), Брандмауэр Windows (`BFE`, `mpssvc`), Wi-Fi, Bluetooth.
-
+<div align="center">
+  <img src="assets/gaming_rig_v2.gif" width="100%" alt="Игровая производительность — 3D визуализация ПК с СВО"/>
+  <br/><br/>
+  <img src="assets/security_tpm_v2.gif" width="100%" alt="Безопасность и приватность — 3D визуализация TPM модуля"/>
+</div>
 </details>
 
 ---
 
 ### Модуль 2 · Сеть и задержка (`Win11-Network-Optimizer.ps1`)
+
+<div align="center">
+  <img src="assets/network_nic_v2.gif" width="100%" alt="Сеть и задержка — 3D визуализация сетевого адаптера"/>
+</div>
 
 - **Что это?** Идемпотентный оптимизатор параметров сетевого адаптера и протоколов Windows.
 - **Что делает твикер?** Отключает энергосбережение адаптера (`EEE`), Interrupt Moderation, Flow Control, NetBIOS, LLMNR и WPAD, сохраняя Checksum/LSO оффлоады, RSS, Брандмауэр Windows и ваши текущие настройки роутера/провайдера без изменений.
@@ -164,6 +175,10 @@
 ---
 
 ### Модуль 3 · Чистый драйвер и профиль NVIDIA (`Win11-Nvidia-Debloater.ps1`)
+
+<div align="center">
+  <img src="assets/nvidia_gpu_v2.gif" width="100%" alt="Оптимизация NVIDIA — 3D макро-визуализация GPU"/>
+</div>
 
 - **Что это?** Помощник для установки чистого драйвера NVIDIA без телеметрии с импортом игрового профиля [`nvidia-profiles/NV-Global-Gaming.nip`](nvidia-profiles/NV-Global-Gaming.nip).
 - **Что делает твикер?** Распаковывает установщик драйвера через 7-Zip без контейнеров телеметрии, настраивает стабильное восстановление драйвера (`TdrLevel = 3`, `TdrDebugMode = 2`) и применяет базовый игровой профиль 3D.
@@ -300,6 +315,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 
 <a id="-13-восстановление-исходных-настроек-откат"></a>
 ## 13. Восстановление исходных настроек (откат)
+
+<div align="center">
+  <img src="assets/rollback_nvme_v2.gif" width="100%" alt="Резервное копирование и откат — 3D визуализация NVMe"/>
+</div>
 
 Чтобы вернуть все исходные параметры из `backups\backup_initial.json`:
 

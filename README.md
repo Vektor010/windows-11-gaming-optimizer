@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/dashboard_hero.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — 1920px System Configuration Analytics Dashboard"/>
+<img src="assets/hero_banner_v2.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — Futuristic 3D Dashboard"/>
 
 <br/>
 
@@ -98,11 +98,20 @@ Instead of installing opaque `.exe` "boosters" that blindly edit your registry, 
 | **Store, Firewall & Anti-Cheats** | ✅ Explicitly Preserved | ❌ Frequently Broken |
 | **Bilingual Output** | ✅ Auto RU / EN (`-Lang`) | ❌ Single Language |
 
-<div align="center">
-  <img src="assets/dashboard_before_after.gif" width="100%" alt="Before vs After Windows 11 Configuration Analytics"/>
-</div>
+<table>
+<tr>
+<td width="50%" align="center">
+  <b>🔴 BEFORE · Stock / Overloaded Build</b><br/><br/>
+  <img src="assets/before_telemetry_v2.jpg" width="100%" alt="Before Windows 11 Optimization"/>
+</td>
+<td width="50%" align="center">
+  <b>🟢 AFTER · Verified Gaming Baseline</b><br/><br/>
+  <img src="assets/after_telemetry_v2.jpg" width="100%" alt="After Windows 11 Optimization"/>
+</td>
+</tr>
+</table>
 
-> *Note: Audit percentages and counts in dashboard previews represent a live `-Mode Audit` sample on Windows 11 (`390` checks), not FPS benchmark results.*
+> *Note: The Before / After renders above are illustrative 3D visualizations of cluttered vs. clean system states, not FPS benchmark captures.*
 
 ---
 
@@ -126,9 +135,7 @@ Each of the 5 modules is independent—you only run what you need.
 ### Module 1 · System, Kernel, Gaming & Privacy (`Win11-System-Optimizer.ps1`)
 
 <div align="center">
-  <img src="assets/dashboard_registry.png" width="100%" alt="Registry Analytics and Tweaks Inspector Dashboard"/>
-  <br/><br/>
-  <img src="assets/dashboard_gaming_services.png" width="100%" alt="Gaming Optimization and Services Control Dashboard"/>
+  <img src="assets/system_hardware_v2.gif" width="100%" alt="System Optimization 3D Hardware Visualization"/>
 </div>
 
 - **What is it?** The primary Windows 11 tuning engine with 390+ live checks covering CPU/GPU scheduling, memory, privacy, services, Steam, and classic desktop responsiveness.
@@ -140,18 +147,22 @@ Each of the 5 modules is independent—you only run what you need.
 - **How to undo:** Run `Win11-System-Optimizer.ps1 -Mode Rollback`.
 
 <details>
-<summary><b>📋 View Quick Parameter Summary (Gaming, Services &amp; Security)</b></summary>
+<summary><b>🎮 See Gaming Frame Pacing &amp; Privacy 3D Visuals</b></summary>
 <br/>
-
-- **Gaming:** `HwSchMode = 2`, `AllowAutoGameMode = 1`, `Win32PrioritySeparation = 38`, `SystemResponsiveness = 20`, MPO preserved, FSO `0/2`.
-- **Services Disabled (`28`):** `DiagTrack`, `SysMain`, `WSearch`, `WerSvc`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`, `WpcMonSvc`, etc.
-- **Services Preserved:** Microsoft Store (`wuauserv`, `ClipSVC`), Windows Firewall (`BFE`, `mpssvc`), Wi-Fi, Bluetooth.
-
+<div align="center">
+  <img src="assets/gaming_rig_v2.gif" width="100%" alt="Gaming Performance 3D Hardware Visualization"/>
+  <br/><br/>
+  <img src="assets/security_tpm_v2.gif" width="100%" alt="Privacy and Hardware Security 3D Visualization"/>
+</div>
 </details>
 
 ---
 
 ### Module 2 · Network & Latency (`Win11-Network-Optimizer.ps1`)
+
+<div align="center">
+  <img src="assets/network_nic_v2.gif" width="100%" alt="Network and Latency 3D Hardware Visualization"/>
+</div>
 
 - **What is it?** An idempotent network adapter and protocol optimizer.
 - **What does it change?** Disables adapter power-saving (`EEE`), Interrupt Moderation, Flow Control, NetBIOS, LLMNR, and WPAD while keeping Checksum/LSO offloads, RSS, Windows Firewall, and your existing router/ISP configuration untouched.
@@ -164,6 +175,10 @@ Each of the 5 modules is independent—you only run what you need.
 ---
 
 ### Module 3 · NVIDIA Clean Driver & Profile (`Win11-Nvidia-Debloater.ps1`)
+
+<div align="center">
+  <img src="assets/nvidia_gpu_v2.gif" width="100%" alt="NVIDIA Optimization 3D GPU Visualization"/>
+</div>
 
 - **What is it?** An automated helper that installs a clean NVIDIA driver package without telemetry bloat and imports [`nvidia-profiles/NV-Global-Gaming.nip`](nvidia-profiles/NV-Global-Gaming.nip).
 - **What does it change?** Strips NVIDIA telemetry containers/tasks from the installer via 7-Zip, applies stable TDR settings (`TdrLevel = 3`, `TdrDebugMode = 2`), and loads clean 3D gaming defaults.
@@ -300,6 +315,10 @@ You will receive a column-aligned summary showing `AlreadyValid`, `Applied`, `Pe
 
 <a id="-13-restoring-original-settings-rollback"></a>
 ## 13. Restoring Original Settings (Rollback)
+
+<div align="center">
+  <img src="assets/rollback_nvme_v2.gif" width="100%" alt="Backup and Rollback NVMe 3D Visualization"/>
+</div>
 
 To restore every value captured in `backups\backup_initial.json`:
 

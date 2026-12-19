@@ -8,6 +8,10 @@
 
 <br/>
 
+<img src="../assets/rollback_nvme_v2.gif" width="100%" alt="Синхронизация снимка на NVMe — 3D визуализация"/>
+
+<br/>
+
 <img src="../assets/architecture.ru.svg" width="100%" alt="Архитектура: Аудит, Снимок, Применение, Проверка, Откат"/>
 
 </div>
