@@ -1,23 +1,23 @@
-<svg width="920" height="16" viewBox="0 0 920 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+﻿<svg width="920" height="16" viewBox="0 0 920 16" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="divGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#0B101B" stop-opacity="0"/>
-      <stop offset="20%" stop-color="#00F0FF" stop-opacity="0.7"/>
-      <stop offset="50%" stop-color="#2563EB" stop-opacity="0.9"/>
-      <stop offset="80%" stop-color="#8B5CF6" stop-opacity="0.7"/>
+      <stop offset="20%" stop-color="#42DDF5" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#568CFF" stop-opacity="0.9"/>
+      <stop offset="80%" stop-color="#A78BFA" stop-opacity="0.7"/>
       <stop offset="100%" stop-color="#0B101B" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#00F0FF" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#42DDF5" stop-opacity="0"/>
       <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0"/>
     </linearGradient>
   </defs>
   <rect x="20" y="7" width="880" height="2" rx="1" fill="url(#divGrad)"/>
   <rect x="20" y="6.5" width="140" height="3" rx="1.5" fill="url(#pulseGrad)">
     <animate attributeName="x" values="20;760;20" dur="5s" repeatCount="indefinite"/>
   </rect>
-  <circle cx="460" cy="8" r="3" fill="#00F0FF">
+  <circle cx="460" cy="8" r="3" fill="#42DDF5">
     <animate attributeName="opacity" values="0.4;1;0.4" dur="2.5s" repeatCount="indefinite"/>
   </circle>
 </svg>

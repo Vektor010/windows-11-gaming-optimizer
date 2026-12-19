@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/dashboard_hero.ru.svg" width="100%" alt="Win11 Gaming & Latency Optimizer — Аналитическая панель конфигурации Windows"/>
+<img src="assets/dashboard_hero.ru.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — 1920px Аналитическая панель конфигурации Windows"/>
 
 <br/>
 
@@ -11,11 +11,11 @@
 
 <br/>
 
-[![Русский](https://img.shields.io/badge/Язык-Русский-00F0FF?style=for-the-badge&labelColor=0A0F1A)](README.ru.md)
-[![English](https://img.shields.io/badge/Language-English-8B5CF6?style=for-the-badge&labelColor=0A0F1A)](README.md)
-[![Release](https://img.shields.io/github/v/release/Vektor010/windows-11-gaming-optimizer?style=for-the-badge&color=10B981&labelColor=0A0F1A)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
-[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-38BDF8?style=for-the-badge&labelColor=0A0F1A)](#-9-быстрый-старт--установка-и-запуск)
-[![License](https://img.shields.io/badge/License-MIT-2563EB?style=for-the-badge&labelColor=0A0F1A)](LICENSE)
+[![Русский](https://img.shields.io/badge/Язык-Русский-42DDF5?style=for-the-badge&labelColor=080D18)](README.ru.md)
+[![English](https://img.shields.io/badge/Language-English-A78BFA?style=for-the-badge&labelColor=080D18)](README.md)
+[![Release](https://img.shields.io/github/v/release/Vektor010/windows-11-gaming-optimizer?style=for-the-badge&color=43D9A3&labelColor=080D18)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
+[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-568CFF?style=for-the-badge&labelColor=080D18)](#-9-быстрый-старт--установка-и-запуск)
+[![License](https://img.shields.io/badge/License-MIT-568CFF?style=for-the-badge&labelColor=080D18)](LICENSE)
 
 <br/>
 
@@ -99,7 +99,7 @@
 | **Язык интерфейса** | ✅ Авто RU / EN (`-Lang`) | ❌ Один язык |
 
 <div align="center">
-  <img src="assets/dashboard_before_after.ru.svg" width="100%" alt="Сравнение конфигурации Windows 11 До и После"/>
+  <img src="assets/dashboard_before_after.ru.gif" width="100%" alt="Сравнение конфигурации Windows 11 До и После"/>
 </div>
 
 > *Примечание: проценты и счётчики на панелях дашборда показывают реальный пример запуска `-Mode Audit` на Windows 11 (`390` проверок), а не замеры FPS.*
@@ -126,9 +126,9 @@
 ### Модуль 1 · Система, ядро, игры и приватность (`Win11-System-Optimizer.ps1`)
 
 <div align="center">
-  <img src="assets/dashboard_registry.ru.svg" width="100%" alt="Аналитика реестра и инспектор твиков"/>
+  <img src="assets/dashboard_registry.ru.png" width="100%" alt="Аналитика реестра и инспектор твиков"/>
   <br/><br/>
-  <img src="assets/dashboard_gaming_services.ru.svg" width="100%" alt="Матрица игровой оптимизации и управления службами"/>
+  <img src="assets/dashboard_gaming_services.ru.png" width="100%" alt="Матрица игровой оптимизации и управления службами"/>
 </div>
 
 - **Что это?** Главный модуль настройки Windows 11 с 390+ проверками планировщика CPU/GPU, памяти, приватности, служб, Steam и классического интерфейса.
@@ -285,7 +285,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 ## 12. Проверка применённых изменений
 
 <div align="center">
-  <img src="assets/audit_hud.ru.svg" width="100%" alt="HUD-панель реального результата проверки Audit"/>
+  <img src="assets/audit_hud.ru.png" width="100%" alt="HUD-панель реального результата проверки Audit"/>
 </div>
 
 Каждая запись в `Win11-System-Optimizer.ps1` сразу подтверждается **повторным чтением (`Read-Back`)** из системы. После применения и перезагрузки ПК запустите:

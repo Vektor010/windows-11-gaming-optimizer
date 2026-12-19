@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/dashboard_hero.svg" width="100%" alt="Win11 Gaming & Latency Optimizer — System Configuration Analytics Dashboard"/>
+<img src="assets/dashboard_hero.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — 1920px System Configuration Analytics Dashboard"/>
 
 <br/>
 
@@ -11,11 +11,11 @@
 
 <br/>
 
-[![English](https://img.shields.io/badge/Language-English-00F0FF?style=for-the-badge&labelColor=0A0F1A)](README.md)
-[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6?style=for-the-badge&labelColor=0A0F1A)](README.ru.md)
-[![Release](https://img.shields.io/github/v/release/Vektor010/windows-11-gaming-optimizer?style=for-the-badge&color=10B981&labelColor=0A0F1A)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
-[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-38BDF8?style=for-the-badge&labelColor=0A0F1A)](#-9-quick-start--installation--launch)
-[![License](https://img.shields.io/badge/License-MIT-2563EB?style=for-the-badge&labelColor=0A0F1A)](LICENSE)
+[![English](https://img.shields.io/badge/Language-English-42DDF5?style=for-the-badge&labelColor=080D18)](README.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-A78BFA?style=for-the-badge&labelColor=080D18)](README.ru.md)
+[![Release](https://img.shields.io/github/v/release/Vektor010/windows-11-gaming-optimizer?style=for-the-badge&color=43D9A3&labelColor=080D18)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
+[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-568CFF?style=for-the-badge&labelColor=080D18)](#-9-quick-start--installation--launch)
+[![License](https://img.shields.io/badge/License-MIT-568CFF?style=for-the-badge&labelColor=080D18)](LICENSE)
 
 <br/>
 
@@ -99,7 +99,7 @@ Instead of installing opaque `.exe` "boosters" that blindly edit your registry, 
 | **Bilingual Output** | ✅ Auto RU / EN (`-Lang`) | ❌ Single Language |
 
 <div align="center">
-  <img src="assets/dashboard_before_after.svg" width="100%" alt="Before vs After Windows 11 Configuration Analytics"/>
+  <img src="assets/dashboard_before_after.gif" width="100%" alt="Before vs After Windows 11 Configuration Analytics"/>
 </div>
 
 > *Note: Audit percentages and counts in dashboard previews represent a live `-Mode Audit` sample on Windows 11 (`390` checks), not FPS benchmark results.*
@@ -126,9 +126,9 @@ Each of the 5 modules is independent—you only run what you need.
 ### Module 1 · System, Kernel, Gaming & Privacy (`Win11-System-Optimizer.ps1`)
 
 <div align="center">
-  <img src="assets/dashboard_registry.svg" width="100%" alt="Registry Analytics and Tweaks Inspector Dashboard"/>
+  <img src="assets/dashboard_registry.png" width="100%" alt="Registry Analytics and Tweaks Inspector Dashboard"/>
   <br/><br/>
-  <img src="assets/dashboard_gaming_services.svg" width="100%" alt="Gaming Optimization and Services Control Dashboard"/>
+  <img src="assets/dashboard_gaming_services.png" width="100%" alt="Gaming Optimization and Services Control Dashboard"/>
 </div>
 
 - **What is it?** The primary Windows 11 tuning engine with 390+ live checks covering CPU/GPU scheduling, memory, privacy, services, Steam, and classic desktop responsiveness.
@@ -285,7 +285,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 ## 12. Verifying Applied Changes
 
 <div align="center">
-  <img src="assets/audit_hud.svg" width="100%" alt="PowerShell Audit HUD Verification Output"/>
+  <img src="assets/audit_hud.png" width="100%" alt="PowerShell Audit HUD Verification Output"/>
 </div>
 
 Every write in `Win11-System-Optimizer.ps1` is immediately followed by a **read-back check**—it never assumes a registry write succeeded. After applying tweaks and rebooting, run:
