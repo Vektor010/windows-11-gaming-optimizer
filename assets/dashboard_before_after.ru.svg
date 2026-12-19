@@ -1,0 +1,20 @@
+<svg width="920" height="210" viewBox="0 0 920 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="210" rx="14" fill="#070B14" stroke="#1E293B" stroke-width="1.2"/>
+  <rect x="16" y="16" width="432" height="178" rx="10" fill="#130E18" stroke="#F43F5E" stroke-opacity="0.45"/>
+  <text x="32" y="40" fill="#FDA4AF" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700">ДО · СТАНДАРТНАЯ КОНФИГУРАЦИЯ WINDOWS 11</text>
+  <line x1="32" y1="50" x2="432" y2="50" stroke="#2D1B2A"/>
+  <text x="32" y="74"  fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Телеметрия и AI Recall : Вкл (MaxTelemetry=3)</text>
+  <text x="32" y="98"  fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">MemoryCompression      : True (нагрузка CPU на сжатие)</text>
+  <text x="32" y="122" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Фоновые службы         : 28+ служб телеметрии/Xbox активны</text>
+  <text x="32" y="146" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Энергосбережение NIC   : Вкл + NetBIOS/LLMNR активны</text>
+  <text x="32" y="170" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Снимок отката          : Отсутствует</text>
+
+  <rect x="472" y="16" width="432" height="178" rx="10" fill="#0A1724" stroke="#00F0FF" stroke-opacity="0.5"/>
+  <text x="488" y="40" fill="#67E8F9" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700">ПОСЛЕ · ПРОВЕРЕННАЯ КОНФИГУРАЦИЯ ТВИКЕРА</text>
+  <line x1="488" y1="50" x2="888" y2="50" stroke="#16324A"/>
+  <text x="488" y="74"  fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Телеметрия и AI Recall : 0 (15+ политик рекламы/AI выкл)</text>
+  <text x="488" y="98"  fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">MemoryCompression      : False (+ PageCombining выкл ≥32ГБ)</text>
+  <text x="488" y="122" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Фоновые службы         : 28 откл · Store/Firewall целы</text>
+  <text x="488" y="146" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Энергосбережение NIC   : Выкл (Checksum/LSO/RSS сохранены)</text>
+  <text x="488" y="170" fill="#10B981" font-family="Consolas, monospace" font-size="11.5">Снимок отката          : backups\backup_initial.json</text>
+</svg>

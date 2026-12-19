@@ -8,10 +8,6 @@
 
 <br/>
 
-<img src="../assets/rollback_nvme_v2.gif" width="100%" alt="Twin NVMe Snapshot Sync 3D Hardware Visualization"/>
-
-<br/>
-
 <img src="../assets/architecture.svg" width="100%" alt="Audit Snapshot Apply Verify Rollback Pipeline"/>
 
 </div>

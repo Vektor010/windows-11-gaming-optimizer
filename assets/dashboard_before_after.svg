@@ -1,0 +1,20 @@
+<svg width="920" height="210" viewBox="0 0 920 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="210" rx="14" fill="#070B14" stroke="#1E293B" stroke-width="1.2"/>
+  <rect x="16" y="16" width="432" height="178" rx="10" fill="#130E18" stroke="#F43F5E" stroke-opacity="0.45"/>
+  <text x="32" y="40" fill="#FDA4AF" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700">BEFORE · STOCK WINDOWS 11 CONFIGURATION</text>
+  <line x1="32" y1="50" x2="432" y2="50" stroke="#2D1B2A"/>
+  <text x="32" y="74"  fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Telemetry &amp; AI Recall   : Enabled (MaxTelemetry=3)</text>
+  <text x="32" y="98"  fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">MemoryCompression       : True (Active CPU cycles)</text>
+  <text x="32" y="122" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Background Services     : 28+ bloat/Xbox services active</text>
+  <text x="32" y="146" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">NIC Energy Saving (EEE) : Enabled + NetBIOS/LLMNR on</text>
+  <text x="32" y="170" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Snapshot Baseline       : None</text>
+
+  <rect x="472" y="16" width="432" height="178" rx="10" fill="#0A1724" stroke="#00F0FF" stroke-opacity="0.5"/>
+  <text x="488" y="40" fill="#67E8F9" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700">AFTER · VERIFIED OPTIMIZER CONFIGURATION</text>
+  <line x1="488" y1="50" x2="888" y2="50" stroke="#16324A"/>
+  <text x="488" y="74"  fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Telemetry &amp; AI Recall   : 0 (15+ ad/AI policies off)</text>
+  <text x="488" y="98"  fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">MemoryCompression       : False (+ PageCombining off ≥32G)</text>
+  <text x="488" y="122" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">Background Services     : 28 off · Store/Firewall intact</text>
+  <text x="488" y="146" fill="#E2E8F0" font-family="Consolas, monospace" font-size="11.5">NIC Energy Saving (EEE) : Disabled (Checksum/LSO/RSS kept)</text>
+  <text x="488" y="170" fill="#10B981" font-family="Consolas, monospace" font-size="11.5">Snapshot Baseline       : backups\backup_initial.json</text>
+</svg>

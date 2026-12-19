@@ -1,0 +1,67 @@
+<svg width="920" height="290" viewBox="0 0 920 290" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="920" height="290" rx="14" fill="#070B14" stroke="#1E293B" stroke-width="1.2"/>
+  <rect x="0" y="0" width="920" height="44" rx="14" fill="#0D1424"/>
+  <rect x="0" y="28" width="920" height="16" fill="#0D1424"/>
+  <line x1="0" y1="44" x2="920" y2="44" stroke="#1E293B"/>
+  <text x="20" y="27" fill="#00F0FF" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5" font-weight="700">АНАЛИТИКА РЕЕСТРА И ИНСПЕКТОР ТВИКОВ</text>
+
+  <rect x="350" y="11" width="54" height="22" rx="5" fill="#00F0FF" fill-opacity="0.16" stroke="#00F0FF" stroke-opacity="0.5"/>
+  <text x="377" y="26" fill="#00F0FF" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Все</text>
+  <rect x="412" y="11" width="90" height="22" rx="5" fill="#111A2E" stroke="#1E293B"/>
+  <text x="457" y="26" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">GPU / Игры</text>
+  <rect x="510" y="11" width="92" height="22" rx="5" fill="#111A2E" stroke="#1E293B"/>
+  <text x="556" y="26" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">Приватность</text>
+  <rect x="610" y="11" width="84" height="22" rx="5" fill="#111A2E" stroke="#1E293B"/>
+  <text x="652" y="26" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle">Память / UX</text>
+  <rect x="702" y="11" width="200" height="22" rx="5" fill="#090E1A" stroke="#334155"/>
+  <text x="714" y="26" fill="#64748B" font-family="Consolas, monospace" font-size="11">Фильтр: -Mode Audit / Apply</text>
+
+  <rect x="18" y="58" width="884" height="30" rx="6" fill="#111A2E"/>
+  <text x="30"  y="77" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">РАЗДЕЛ РЕЕСТРА</text>
+  <text x="320" y="77" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">ПАРАМЕТР</text>
+  <text x="510" y="77" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">ТИП</text>
+  <text x="585" y="77" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">БЫЛО → СТАЛО</text>
+  <text x="735" y="77" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">СТАТУС</text>
+  <text x="830" y="77" fill="#94A3B8" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700">ОТКАТ</text>
+
+  <text x="30"  y="112" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11.5">HKLM\...\Control\GraphicsDrivers</text>
+  <text x="320" y="112" fill="#F8FAFC" font-family="Consolas, monospace" font-size="11.5">HwSchMode</text>
+  <text x="510" y="112" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">DWord</text>
+  <text x="585" y="112" fill="#38BDF8" font-family="Consolas, monospace" font-size="11.5">Сток → 2</text>
+  <text x="735" y="112" fill="#10B981" font-family="Consolas, monospace" font-size="11.5">Проверено</text>
+  <text x="830" y="112" fill="#A78BFA" font-family="Consolas, monospace" font-size="11.5">JSON Снимок</text>
+  <line x1="18" y1="124" x2="902" y2="124" stroke="#1E293B" stroke-opacity="0.6"/>
+
+  <text x="30"  y="146" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11.5">HKLM\...\PriorityControl</text>
+  <text x="320" y="146" fill="#F8FAFC" font-family="Consolas, monospace" font-size="11.5">Win32PrioritySeparation</text>
+  <text x="510" y="146" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">DWord</text>
+  <text x="585" y="146" fill="#38BDF8" font-family="Consolas, monospace" font-size="11.5">2 → 38 (0x26)</text>
+  <text x="735" y="146" fill="#10B981" font-family="Consolas, monospace" font-size="11.5">Проверено</text>
+  <text x="830" y="146" fill="#A78BFA" font-family="Consolas, monospace" font-size="11.5">JSON Снимок</text>
+  <line x1="18" y1="158" x2="902" y2="158" stroke="#1E293B" stroke-opacity="0.6"/>
+
+  <text x="30"  y="180" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11.5">HKLM\...\Policies\Windows\WindowsAI</text>
+  <text x="320" y="180" fill="#F8FAFC" font-family="Consolas, monospace" font-size="11.5">AllowRecallEnablement</text>
+  <text x="510" y="180" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">DWord</text>
+  <text x="585" y="180" fill="#38BDF8" font-family="Consolas, monospace" font-size="11.5">1 → 0</text>
+  <text x="735" y="180" fill="#10B981" font-family="Consolas, monospace" font-size="11.5">Проверено</text>
+  <text x="830" y="180" fill="#A78BFA" font-family="Consolas, monospace" font-size="11.5">JSON Снимок</text>
+  <line x1="18" y1="192" x2="902" y2="192" stroke="#1E293B" stroke-opacity="0.6"/>
+
+  <text x="30"  y="214" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11.5">HKLM\...\Policies\DataCollection</text>
+  <text x="320" y="214" fill="#F8FAFC" font-family="Consolas, monospace" font-size="11.5">MaxTelemetryAllowed</text>
+  <text x="510" y="214" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">DWord</text>
+  <text x="585" y="214" fill="#38BDF8" font-family="Consolas, monospace" font-size="11.5">3 → 0</text>
+  <text x="735" y="214" fill="#10B981" font-family="Consolas, monospace" font-size="11.5">Проверено</text>
+  <text x="830" y="214" fill="#A78BFA" font-family="Consolas, monospace" font-size="11.5">JSON Снимок</text>
+  <line x1="18" y1="226" x2="902" y2="226" stroke="#1E293B" stroke-opacity="0.6"/>
+
+  <text x="30"  y="248" fill="#CBD5E1" font-family="Consolas, monospace" font-size="11.5">HKCU\...\DirectX\UserGpuPreferences</text>
+  <text x="320" y="248" fill="#F8FAFC" font-family="Consolas, monospace" font-size="11.5">DirectXUserGlobalSettings</text>
+  <text x="510" y="248" fill="#94A3B8" font-family="Consolas, monospace" font-size="11.5">String</text>
+  <text x="585" y="248" fill="#38BDF8" font-family="Consolas, monospace" font-size="11.5">SwapEffect=1</text>
+  <text x="735" y="248" fill="#10B981" font-family="Consolas, monospace" font-size="11.5">Проверено</text>
+  <text x="830" y="248" fill="#A78BFA" font-family="Consolas, monospace" font-size="11.5">JSON Снимок</text>
+
+  <text x="20" y="276" fill="#64748B" font-family="Segoe UI, Arial, sans-serif" font-size="11">Все 390+ проверок подтверждаются повторным чтением. Полный перечень ключей: docs/TWEAKS.ru.md.</text>
+</svg>
