@@ -118,45 +118,62 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 <a id="полный-список-твиков-что-делает-и-зачем"></a>
 ## 🛠️ Полный список твиков (что делает и зачем)
 
-<div align="center">
-  <img src="assets/latency_core.gif" width="100%" alt="Оптимизация ядра GPU и сети"/>
-</div>
+### 🖥️ 1. Оптимизация системы (`Win11-System-Optimizer.ps1`)
 
-### ⚡ 1. Ядро, GPU, планировщик и память
+<div align="center">
+  <img src="assets/system_optimization.gif" width="100%" alt="Анимация оптимизации системы"/>
+</div>
 
 | Раздел | Что выставляется | Зачем это нужно |
 | :--- | :--- | :--- |
-| **GPU и вывод кадра** | `HwSchMode = 2` (HAGS), MPO включён, штатный FSO (`0` / `2`), `SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;` | Снижает задержку очереди рендера и убирает микрофризы DWM |
-| **Восстановление GPU (TDR)** | `TdrLevel = 3`, `TdrDebugMode = 2` | Защищает от мёртвого зависания видеодрайвера без маскировки ошибок |
-| **Планировщик и Game Mode** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`, `AllowAutoGameMode = 1` | Отдаёт приоритет активному окну игры для ровного 1% Low FPS |
 | **Память и питание** | `MemoryCompression = False`, `DisablePageCombining = 1` (`>= 32 ГБ`), гибернация и Fast Startup выкл. | Убирает фоновую нагрузку CPU на сжатие страниц памяти и сон диска |
+| **Классический интерфейс** | Старое ПКМ-меню Windows 10, классический `notepad.exe` (если есть `System32\notepad.exe`), `PhotoViewer.dll`, откл. лишних анимаций | Моментальный отклик меню и окон при сохранении чётких шрифтов |
+| **Steam и точное время** | Тихий `NoSteamWebHelper` (`umpdc.dll`, без значков в трее), `localconfig.vdf`, разовая SNTP-синхронизация (UDP `123`) | Убирает жор ОЗУ браузером Steam в игре и держит точное время без служб в фоне |
 
-### 🌐 2. Сеть и драйвер NVIDIA
+### 🎮 2. Игровая производительность и фреймтайм
+
+<div align="center">
+  <img src="assets/gaming_performance.gif" width="100%" alt="Анимация игровой производительности"/>
+</div>
+
+| Раздел | Что выставляется | Зачем это нужно |
+| :--- | :--- | :--- |
+| **GPU и вывод кадра** | `HwSchMode = 2` (HAGS), MPO включён, штатный FSO (`0` / `2`) | Снижает задержку очереди рендера и убирает микрофризы DWM |
+| **Оконный режим** | `SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;` | Оптимальная задержка Flip-модели в полноэкранном/оконном режимах |
+| **Планировщик и Game Mode** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`, `AllowAutoGameMode = 1` | Отдаёт приоритет активному окну игры для ровного 1% Low FPS |
+
+### 🌐 3. Сеть и задержки (`Win11-Network-Optimizer.ps1`)
+
+<div align="center">
+  <img src="assets/network_latency.gif" width="100%" alt="Анимация сети и задержек"/>
+</div>
 
 | Раздел | Что выставляется | Зачем это нужно |
 | :--- | :--- | :--- |
 | **Сеть и адаптер** | Отключает энергосбережение (`EEE`), NetBIOS, LLMNR, WPAD; настраивает буферы и прерывания | Снижает сетевые задержки и джиттер без поломки сети |
-| **NVIDIA и профили** | Чистая установка без телеметрии + `NV-Global-Gaming.nip` / `NV-Compatible.nip` | Убирает лишние фоновые контейнеры NVIDIA и задаёт чистый 3D-профиль |
+
+### 🟢 4. Оптимизация NVIDIA (`Win11-Nvidia-Debloater.ps1`)
 
 <div align="center">
-  <img src="assets/shield_cleaner.gif" width="100%" alt="Приватность деблоат и очистка системы"/>
+  <img src="assets/nvidia_optimization.gif" width="100%" alt="Анимация оптимизации NVIDIA"/>
 </div>
 
-### 🛡️ 3. Приватность, ИИ, службы и классический интерфейс
+| Раздел | Что выставляется | Зачем это нужно |
+| :--- | :--- | :--- |
+| **Драйвер GPU и TDR** | Чистая установка без телеметрии, `TdrLevel = 3`, `TdrDebugMode = 2`, профили `NV-Global-Gaming.nip` / `NV-Compatible.nip` | Убирает лишние фоновые контейнеры NVIDIA и задаёт чистый 3D-профиль |
+
+### 🛡️ 5. Приватность, безопасность и очистка (`Win11-Cleaner.ps1`)
+
+<div align="center">
+  <img src="assets/privacy_security.gif" width="100%" alt="Анимация приватности и очистки"/>
+</div>
 
 | Раздел | Что выставляется | Зачем это нужно |
 | :--- | :--- | :--- |
 | **ИИ, Recall и Copilot** | `AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`, `DisableClickToDo = 1`, откл. Paint AI | Запрещает фоновую индексацию экрана и лишние ИИ-сервисы |
 | **Телеметрия и реклама** | `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `10` ключей `ContentDeliveryManager`, `5` политик `CloudContent` | Отключает сбор диагностики, советы, рекламу в Пуске и автоустановку |
 | **Службы и UWP-деблоат** | Откл. `DiagTrack`, `SysMain`, `WerSvc`, `WSearch`, `WpcMonSvc`, службы Xbox (`XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`) + UWP-хлам | Освобождает ОЗУ и CPU; **Microsoft Store**, Wi-Fi, Bluetooth и Firewall остаются рабочими |
-| **Классический интерфейс** | Старое ПКМ-меню Windows 10, классический `notepad.exe` (если есть `System32\notepad.exe`), `PhotoViewer.dll`, откл. лишних анимаций | Моментальный отклик меню и окон при сохранении чётких шрифтов |
-| **Steam и точное время** | Тихий `NoSteamWebHelper` (`umpdc.dll`, без значков в трее), `localconfig.vdf`, разовая SNTP-синхронизация (UDP `123`) | Убирает жор ОЗУ браузером Steam в игре и держит точное время без служб в фоне |
-
-### 🧹 4. Глубокая очистка (`Win11-Cleaner.ps1`)
-
-| Что чистит | Доступные флаги | Что гарантированно не трогает |
-| :--- | :--- | :--- |
-| Шейдеры DirectX/NVIDIA/AMD, `%TEMP%`, `Windows\Temp`, эскизы `thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, кэши `Steam/Edge/Discord`, Event Logs | `-DryRun` (предпросмотр), `-KeepShaders` (не трогать шейдеры), `-IncludeRecycleBin` | Не трогает пароли, закладки, cookies, активные сессии браузеров и настройки папок |
+| **Глубокая очистка** | Шейдеры DirectX/NVIDIA/AMD, `%TEMP%`, `Windows\Temp`, `thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, кэши `Steam/Edge/Discord`, Event Logs | Не трогает пароли, закладки, cookies, активные сессии браузеров и настройки папок (`-KeepShaders`, `-DryRun`) |
 
 > Полная таблица всех параметров: **[`docs/TWEAKS.ru.md`](docs/TWEAKS.ru.md)** · Архитектура отката: **[`docs/ROLLBACK.ru.md`](docs/ROLLBACK.ru.md)**
 
@@ -173,6 +190,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 
 <a id="безопасный-откат"></a>
 ## 🔄 Безопасный откат
+
+<div align="center">
+  <img src="assets/backup_rollback.gif" width="100%" alt="Анимация бэкапа и отката"/>
+</div>
 
 Все исходные значения реестра, служб, задач, схемы питания, гибернации, сжатия памяти и файлов Steam сохраняются при первом запуске `-Mode Apply` в `backups\backup_initial.json` и возвращаются одной командой:
 

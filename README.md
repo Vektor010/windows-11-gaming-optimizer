@@ -118,46 +118,62 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 <a id="complete-tweaks-breakdown"></a>
 ## 🛠️ Complete Tweaks Breakdown
 
+### 🖥️ 1. System Optimization (`Win11-System-Optimizer.ps1`)
+
 <div align="center">
-  <img src="assets/latency_core.gif" width="100%" alt="Kernel GPU Network Latency Optimization"/>
+  <img src="assets/system_optimization.gif" width="100%" alt="System Optimization 3D AI Animation"/>
 </div>
 
-### ⚡ 1. Kernel, GPU, Scheduler & Memory
+| Area | Applied Configuration | Why It Matters |
+| :--- | :--- | :--- |
+| **Memory & Power** | `MemoryCompression = False`, `DisablePageCombining = 1` (`>= 32 GB`), Fast Startup/Hibernation off | Eliminates background CPU compression & disk sleep overhead |
+| **Classic Windows UX** | Classic Win10 right-click menu, Classic `notepad.exe` (when `System32\notepad.exe` exists), `PhotoViewer.dll`, zero UI animations | Instant menu & window response without visual delay |
+| **Steam & Time Sync** | Silent `NoSteamWebHelper` (`umpdc.dll`, zero tray icon), `localconfig.vdf` flags, one-shot UDP `123` SNTP sync | Stops Steam browser RAM/CPU spikes during games and keeps clock accurate |
+
+### 🎮 2. Gaming Performance & Frame Pacing
+
+<div align="center">
+  <img src="assets/gaming_performance.gif" width="100%" alt="Gaming Performance 3D AI Animation"/>
+</div>
 
 | Area | Applied Configuration | Why It Matters |
 | :--- | :--- | :--- |
 | **GPU Scheduling & MPO** | `HwSchMode = 2`, MPO enabled (`OverlayTestMode` removed) | Lowers render queue latency & prevents DWM overlay stutters |
 | **Fullscreen & Windowed** | Default FSO (`0` / `2`), `SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;` | Optimal flip-model latency in borderless & windowed games |
-| **GPU TDR Recovery** | `TdrLevel = 3`, `TdrDebugMode = 2` | Prevents silent GPU hangs while keeping safe driver recovery |
 | **CPU Scheduler & Game Mode** | `Win32PrioritySeparation = 38`, `SystemResponsiveness = 20`, `AllowAutoGameMode = 1` | Prioritizes active foreground game threads for steadier 1% lows |
-| **Memory & Power** | `MemoryCompression = False`, `DisablePageCombining = 1` (`>= 32 GB`), Fast Startup/Hibernation off | Eliminates background CPU compression & disk sleep overhead |
 
-### 🌐 2. Network & NVIDIA Tuning
+### 🌐 3. Network & Latency (`Win11-Network-Optimizer.ps1`)
+
+<div align="center">
+  <img src="assets/network_latency.gif" width="100%" alt="Network and Latency 3D AI Animation"/>
+</div>
 
 | Area | Applied Configuration | Why It Matters |
 | :--- | :--- | :--- |
 | **Network Stack & NIC** | Disables NIC energy saving (`EEE`), NetBIOS, LLMNR, WPAD; tunes buffers & interrupts | Reduces micro-jitter and packet delay with Firewall intact |
-| **NVIDIA Driver & Profiles** | Clean install without telemetry services + `NV-Global-Gaming.nip` / `NV-Compatible.nip` | Removes background NVIDIA containers and enforces clean 3D defaults |
+
+### 🟢 4. NVIDIA Optimization (`Win11-Nvidia-Debloater.ps1`)
 
 <div align="center">
-  <img src="assets/shield_cleaner.gif" width="100%" alt="Privacy Debloat and Cache Cleaner"/>
+  <img src="assets/nvidia_optimization.gif" width="100%" alt="NVIDIA Optimization 3D AI Animation"/>
 </div>
 
-### 🛡️ 3. Privacy, AI Removal, Services & Classic UX
+| Area | Applied Configuration | Why It Matters |
+| :--- | :--- | :--- |
+| **GPU Driver & TDR** | Clean install without telemetry services, `TdrLevel = 3`, `TdrDebugMode = 2`, `.nip` gaming profiles | Removes background NVIDIA containers and enforces clean 3D defaults |
+
+### 🛡️ 5. Privacy, Security & Deep Cleaner (`Win11-Cleaner.ps1`)
+
+<div align="center">
+  <img src="assets/privacy_security.gif" width="100%" alt="Privacy Security and Cleaner 3D AI Animation"/>
+</div>
 
 | Area | Applied Configuration | Why It Matters |
 | :--- | :--- | :--- |
 | **AI, Recall & Copilot** | `AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`, `DisableClickToDo = 1`, Paint AI off | Stops background screen indexing and AI snapshots |
 | **Telemetry & Ads** | `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `10` `ContentDeliveryManager` keys, `5` `CloudContent` policies | Removes OS telemetry, ads, tips, and forced app suggestions |
 | **Services & UWP Bloat** | Disables `DiagTrack`, `SysMain`, `WerSvc`, `WSearch`, `WpcMonSvc`, Xbox services (`XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`) + UWP bloat | Frees RAM & CPU cycles while keeping **Microsoft Store**, Wi-Fi, Bluetooth & Firewall working |
-| **Classic Windows UX** | Classic Win10 right-click menu, Classic `notepad.exe` (when `System32\notepad.exe` exists), Classic `PhotoViewer.dll`, zero UI animations | Instant menu & window response without visual delay |
-| **Steam & Time Sync** | Silent `NoSteamWebHelper` (`umpdc.dll`, zero tray icon), `localconfig.vdf` flags, one-shot UDP `123` SNTP sync | Stops Steam browser RAM/CPU spikes during games and keeps clock accurate |
-
-### 🧹 4. Deep Cleaner (`Win11-Cleaner.ps1`)
-
-| Target | Mode & Flags | What Is Preserved |
-| :--- | :--- | :--- |
-| **Shaders, Temp, Dumps & Logs** | DirectX/NVIDIA/AMD shaders, `%TEMP%`, `Windows\Temp`, `thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `Steam/Edge/Discord` caches, Event Logs | Preserves all browser passwords, bookmarks, cookies, active sessions, and folder views (`-KeepShaders`, `-DryRun`) |
+| **Deep Cleaner** | DirectX/NVIDIA/AMD shaders, `%TEMP%`, `Windows\Temp`, `thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `Steam/Edge/Discord` caches, Event Logs | Preserves all browser passwords, bookmarks, cookies, active sessions, and folder views (`-KeepShaders`, `-DryRun`) |
 
 > Full key-by-key reference: **[`docs/TWEAKS.md`](docs/TWEAKS.md)** · Rollback architecture: **[`docs/ROLLBACK.md`](docs/ROLLBACK.md)**
 
@@ -174,6 +190,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 
 <a id="safe-rollback"></a>
 ## 🔄 Safe Rollback
+
+<div align="center">
+  <img src="assets/backup_rollback.gif" width="100%" alt="Backup and Rollback 3D AI Animation"/>
+</div>
 
 All original registry values, services, tasks, power plan, hibernation, memory compression, and Steam files are captured once into `backups\backup_initial.json` and restored safely via:
 
