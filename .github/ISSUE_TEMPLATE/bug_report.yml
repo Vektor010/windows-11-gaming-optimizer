@@ -1,0 +1,45 @@
+name: Bug Report
+description: Report a script error, unexpected Windows behavior, or documentation mismatch
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue! Please fill in the details below so we can reproduce and fix it quickly.
+  - type: input
+    id: winver
+    attributes:
+      label: Windows 11 Version & Build
+      description: Run `winver` or `[System.Environment]::OSVersion.Version`
+      placeholder: e.g., Windows 11 25H2 (Build 26200) / Custom build
+    validations:
+      required: true
+  - type: dropdown
+    id: script
+    attributes:
+      label: Affected Script
+      options:
+        - Win11-System-Optimizer.ps1
+        - Win11-Network-Optimizer.ps1
+        - Win11-Nvidia-Debloater.ps1
+        - Win11-Cleaner.ps1
+        - Win11-StartAllBack-Config.ps1
+        - Documentation / README
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Command & Steps to Reproduce
+      description: Which flags did you pass (`-Mode Audit`, `-Mode Apply`, `-DryRun`, etc.)?
+      placeholder: |
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Console Output / Error Message
+      render: powershell
+    validations:
+      required: false

@@ -1,0 +1,19 @@
+name: Feature / Tweak Request
+description: Suggest a new safe Windows 11 optimization, cleaner target, or documentation improvement
+title: "[Request]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or improve?
+      description: Describe the tweak, registry key, or feature clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Why is it helpful and is it reversible?
+      description: Explain what problem it solves and how `-Mode Rollback` should restore it.
+    validations:
+      required: true

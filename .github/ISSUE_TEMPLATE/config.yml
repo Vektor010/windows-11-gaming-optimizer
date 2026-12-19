@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Full Tweaks Reference (EN / RU)
+    url: https://github.com/Vektor010/windows-11-gaming-optimizer/blob/main/docs/TWEAKS.md
+    about: Check exact registry keys, services, and rollback behavior before opening an issue.
+  - name: Troubleshooting Guide
+    url: https://github.com/Vektor010/windows-11-gaming-optimizer/blob/main/docs/TROUBLESHOOTING.md
+    about: Common PowerShell execution policy, Admin rights, and Windows 11 compatibility fixes.
