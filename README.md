@@ -128,6 +128,7 @@ Each of the 5 modules is independent—you only run what you need.
 | [`Win11-Cleaner.ps1`](Win11-Cleaner.ps1) | Temporary files, crash dumps & GPU shader cleanup | `-DryRun` |
 | [`Win11-StartAllBack-Config.ps1`](Win11-StartAllBack-Config.ps1) | Classic taskbar & Explorer layout for StartAllBack | `-Mode Audit` |
 | [`MSI-Afterburner-Moi.ps1`](MSI-Afterburner-Moi.ps1) | Automated MSI Afterburner + RTSS installer & per-core OSD preset | Config read-back verify |
+| [`Install_Russian_Windows.bat`](Install_Russian_Windows.bat) | Clean Russian (`ru-RU`) language pack installer for stock & stripped builds | Auto-detects `Install-Language` / LXP |
 
 <div align="center">
 <img src="assets/divider.svg" width="100%" alt=""/>
@@ -222,6 +223,16 @@ Each of the 5 modules is independent—you only run what you need.
 - **Trade-offs & limitations:** Overwrites existing `MSIAfterburner.cfg` and RTSS `Profiles\Global` settings; downloads official setup packages if not already installed.
 - **How to verify:** Step 8 automatically reads back `MSIAfterburner.cfg`, `Profiles\Global`, and `HotkeyHandler.cfg` to confirm `EnableServer`, `EnableOSD=0`, and `Alt + 1`.
 - **How to undo:** Uninstall MSI Afterburner / RTSS via Windows Settings or edit/reset settings inside MSI Afterburner.
+
+### Module 7 · Russian Language Pack Installer (`Install_Russian_Windows.bat`)
+
+- **What is it?** A one-click `.bat` + PowerShell helper to install the **Russian (`ru-RU`)** Windows 11 language pack cleanly on both stock builds and stripped custom builds (where Windows Settings / Store are disabled).
+- **What does it change?** Temporarily starts package services (`AppXSvc`, `ClipSVC`, `InstallService`, `LicenseManager`, `StateRepository`), installs `ru-RU` via `Install-Language` (or downloads the matching `Microsoft.LanguageExperiencePackru-RU` `.appx` on stripped builds), configures `ru-RU` + `en-US` layouts, UI language, culture, region, and non-Unicode system locale, registers `Pictures\Screenshots` (`Win + PrtScn`), disables NIC `EEE` / `Green Ethernet` / `IPv6`, and disables temporary Store/Xbox/EdgeUpdate background services afterwards.
+- **Why does it matter?** Stripped gaming builds often fail to download language packs from Windows Settings—this automates the exact package installation cleanly.
+- **What changes in practice?** Full Russian Windows 11 UI and Cyrillic support in legacy programs after a reboot.
+- **Trade-offs & limitations:** Sets `GeoId 203` (Russia) and `ru-RU` UI/system locale; disables `IPv6` and Xbox/Store background services afterwards (`wuauserv`/`BITS` set to Manual).
+- **How to verify:** Check Windows Settings → Time & language → Language & region after rebooting.
+- **How to undo:** Switch display language back to English in Windows Settings or run `Win11-System-Optimizer.ps1 -Mode Rollback` for OS tweaks.
 
 > Want every exact registry path and value? See **[Full Tweaks Reference (`docs/TWEAKS.md`)](docs/TWEAKS.md)**.
 
