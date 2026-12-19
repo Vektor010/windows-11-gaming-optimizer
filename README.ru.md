@@ -4,11 +4,11 @@
 
 # ⚡ Win11 Gaming & Latency Optimizer (2026)
 
-### Модульный оптимизатор Windows 11 на чистом PowerShell 5.1 — снижение input lag, стабильный 1% Low FPS, деблоат NVIDIA, настройка сети, очистка кэшей и откат из единого снимка
+### Открытый PowerShell-оптимизатор для Windows 11 — снижение input lag, системные твики, оптимизация NVIDIA и сети, очистка кэшей и откат из единого снимка
 
 [![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](README.ru.md)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-10B981.svg?style=flat-square)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Vektor010/windows-11-gaming-optimizer?style=flat-square&color=10B981)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-00F0FF.svg?style=flat-square)](#-быстрый-старт)
 [![License](https://img.shields.io/badge/License-MIT-8B5CF6.svg?style=flat-square)](LICENSE)
 
@@ -58,11 +58,13 @@
   <img src="assets/before_bloat.jpg" width="100%" alt="ДО оптимизации Windows 11"/>
 </td>
 <td width="50%" align="center">
-  <b>🟢 ПОСЛЕ: Чистая Zero-Latency система</b><br/><br/>
+  <b>🟢 ПОСЛЕ: Проверенная и очищенная система</b><br/><br/>
   <img src="assets/after_optimized.jpg" width="100%" alt="ПОСЛЕ оптимизации Windows 11"/>
 </td>
 </tr>
 </table>
+
+> *Примечание: изображения «ДО / ПОСЛЕ» выше — это иллюстративная 3D-визуализация перегруженной и очищенной системы, а не скриншоты бенчмарков.*
 
 <div align="center">
   <img src="assets/before_after.svg" width="100%" alt="Сравнение ДО и ПОСЛЕ 60fps"/>
@@ -73,6 +75,7 @@
 <a id="быстрый-старт"></a>
 ## 🚀 Быстрый старт
 
+**Для новичков (3 безопасных шага):**
 1. Скачайте репозиторий и откройте **PowerShell** (`powershell.exe`) **от имени Администратора**:
 
 ```powershell
@@ -80,7 +83,7 @@ git clone https://github.com/Vektor010/windows-11-gaming-optimizer.git
 cd windows-11-gaming-optimizer
 ```
 
-2. Сначала запустите **режим проверки** (ничего не меняет, покажет отчёт по 390+ пунктам):
+2. Сначала проверьте систему без изменений (**режим аудита**):
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit
@@ -92,13 +95,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Apply
 ```
 
-4. Дополнительные модули (настройка сети, оценка очистки, запуск очистки):
+**Для технических специалистов (дополнительные модули и флаги):**
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Network-Optimizer.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -DryRun
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -KeepShaders
 ```
+
+> `Win11-System-Optimizer.ps1` и `Win11-Cleaner.ps1` автоматически определяют язык Windows (`-Lang Auto`), либо принимают `-Lang RU` / `-Lang EN`.
 
 ---
 
@@ -186,6 +191,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
   <img src="assets/architecture.svg" width="100%" alt="Архитектура Win11 Gaming Optimizer"/>
 </div>
 
+1. **01 / Audit Mode (`-Mode Audit`):** сканирует 390+ ключей реестра, служб, задач планировщика, параметров питания и UWP-пакетов без записи в систему.
+2. **02 / Apply и Read-Back Verify (`-Mode Apply`):** меняет только отличающиеся параметры и сразу перечитывает каждое значение для подтверждения записи.
+3. **03 / Единый снимок (`backup_initial.json`):** атомарно сохраняет исходные значения через `.tmp` при первом запуске и не затирает их при повторных прогонах.
+4. **04 / Rollback и живая статистика (`-Mode Rollback`):** возвращает реестр, службы, задачи, схему питания, сжатие памяти и файлы в изолированных `try/catch` блоках.
+
 ---
 
 <a id="безопасный-откат"></a>
@@ -220,7 +230,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 <a id="теги-для-поиска-topics"></a>
 ## 🏷️ Теги для поиска (Topics)
 
-`windows-11` · `windows-optimizer` · `gaming-optimization` · `input-lag` · `latency-optimization` · `fps-boost` · `powershell` · `windows-debloat` · `nvidia-optimization` · `network-optimization` · `registry-tweaks` · `telemetry-blocker` · `custom-windows` · `rollback`
+`windows-11` · `windows-optimizer` · `gaming-optimization` · `input-lag` · `latency-optimization` · `windows-tweaks` · `powershell` · `windows-debloat` · `nvidia-optimization` · `network-optimization` · `registry-tweaks` · `telemetry-blocker` · `custom-windows` · `rollback`
 
 ---
 

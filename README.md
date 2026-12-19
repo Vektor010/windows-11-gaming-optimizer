@@ -4,11 +4,11 @@
 
 # ⚡ Win11 Gaming & Latency Optimizer (2026)
 
-### Open-source PowerShell 5.1 optimizer for Windows 11 — lower input lag, higher 1% low FPS, GPU/NVIDIA debloat, network tuning, shader & cache cleanup, and safe single-snapshot rollback
+### Open-source PowerShell optimizer for Windows 11 — lower input lag, Windows tweaks, NVIDIA optimization, network tuning, shader cleanup, and single-snapshot rollback
 
 [![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](README.ru.md)
-[![Release](https://img.shields.io/badge/Release-v1.0.0-10B981.svg?style=flat-square)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Vektor010/windows-11-gaming-optimizer?style=flat-square&color=10B981)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-00F0FF.svg?style=flat-square)](#-quick-start)
 [![License](https://img.shields.io/badge/License-MIT-8B5CF6.svg?style=flat-square)](LICENSE)
 
@@ -58,11 +58,13 @@
   <img src="assets/before_bloat.jpg" width="100%" alt="Before Windows 11 Optimization"/>
 </td>
 <td width="50%" align="center">
-  <b>🟢 AFTER: Zero-Latency Optimized State</b><br/><br/>
+  <b>🟢 AFTER: Verified &amp; Decluttered State</b><br/><br/>
   <img src="assets/after_optimized.jpg" width="100%" alt="After Windows 11 Optimization"/>
 </td>
 </tr>
 </table>
+
+> *Note: The Before / After renders above are illustrative 3D visuals of system clutter vs. clean state, not FPS benchmark captures.*
 
 <div align="center">
   <img src="assets/before_after.svg" width="100%" alt="Before vs After 60fps Architecture"/>
@@ -73,32 +75,35 @@
 <a id="quick-start"></a>
 ## 🚀 Quick Start
 
-1. Clone the repository and open **PowerShell** (`powershell.exe`) **as Administrator**:
+**For Beginners (Safe 3-Step Flow):**
+1. Clone or download ZIP and open **PowerShell** (`powershell.exe`) **as Administrator**:
 
 ```powershell
 git clone https://github.com/Vektor010/windows-11-gaming-optimizer.git
 cd windows-11-gaming-optimizer
 ```
 
-2. Run **Audit Mode** first (zero system changes, previews all 390+ checks):
+2. Preview all checks without modifying anything (**Audit Mode**):
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit
 ```
 
-3. Apply optimizations (creates `backups\backup_initial.json` automatically):
+3. Apply optimizations (automatically saves `backups\backup_initial.json` on first run):
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Apply
 ```
 
-4. Optional modules (network tuning, cleaner dry-run, cleaner apply):
+**For Engineers & Power Users (Optional Modules & Flags):**
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Network-Optimizer.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -DryRun
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -KeepShaders
 ```
+
+> Both `Win11-System-Optimizer.ps1` and `Win11-Cleaner.ps1` auto-detect your Windows UI language (`-Lang Auto`), or accept `-Lang EN` / `-Lang RU`.
 
 ---
 
@@ -186,6 +191,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
   <img src="assets/architecture.svg" width="100%" alt="Win11 Gaming Optimizer Architecture"/>
 </div>
 
+1. **01 / Audit Mode (`-Mode Audit`):** Scans 390+ registry keys, services, scheduled tasks, power settings, and UWP packages without writing anything.
+2. **02 / Apply & Read-Back Verify (`-Mode Apply`):** Writes only keys that differ from the target baseline and immediately reads each value back to confirm persistence.
+3. **03 / Single Snapshot (`backup_initial.json`):** Captures original values atomically via `.tmp` on the first run and never overwrites baseline values on re-runs.
+4. **04 / Rollback & Live Stats (`-Mode Rollback`):** Restores captured registry, service, task, power plan, memory compression, and file states inside isolated `try/catch` blocks.
+
 ---
 
 <a id="safe-rollback"></a>
@@ -220,7 +230,7 @@ No. The optimizer reduces background CPU/RAM overhead, DPC clutter, and input-qu
 <a id="search-tags-topics"></a>
 ## 🏷️ Search Tags (Topics)
 
-`windows-11` · `windows-optimizer` · `gaming-optimization` · `input-lag` · `latency-optimization` · `fps-boost` · `powershell` · `windows-debloat` · `nvidia-optimization` · `network-optimization` · `registry-tweaks` · `telemetry-blocker` · `custom-windows` · `rollback`
+`windows-11` · `windows-optimizer` · `gaming-optimization` · `input-lag` · `latency-optimization` · `windows-tweaks` · `powershell` · `windows-debloat` · `nvidia-optimization` · `network-optimization` · `registry-tweaks` · `telemetry-blocker` · `custom-windows` · `rollback`
 
 ---
 
