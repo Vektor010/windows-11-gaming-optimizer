@@ -48,6 +48,25 @@
 | **Single Initial Snapshot (`backup_initial.json`)** | ✅ Never Overwritten | ❌ Partial |
 | **VPN, DNS, Anti-Cheats & Store Safe** | ✅ Preserved | ❌ Often Broken |
 
+<br/>
+
+<table>
+<tr>
+<td width="50%" align="center">
+  <b>🔴 BEFORE: Stock / Overloaded Build</b><br/><br/>
+  <img src="assets/before_bloat.jpg" width="100%" alt="Before Windows 11 Optimization"/>
+</td>
+<td width="50%" align="center">
+  <b>🟢 AFTER: Zero-Latency Optimized State</b><br/><br/>
+  <img src="assets/after_optimized.jpg" width="100%" alt="After Windows 11 Optimization"/>
+</td>
+</tr>
+</table>
+
+<div align="center">
+  <img src="assets/before_after.svg" width="100%" alt="Before vs After 60fps Architecture"/>
+</div>
+
 ---
 
 <a id="quick-start"></a>

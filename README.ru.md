@@ -48,6 +48,25 @@
 | **Единый базовый снимок (`backup_initial.json`)** | ✅ Не перезаписывается | ❌ Частично |
 | **Безопасность VPN, DNS, античитов и Store** | ✅ Всё работает | ❌ Часто ломается |
 
+<br/>
+
+<table>
+<tr>
+<td width="50%" align="center">
+  <b>🔴 ДО: Обычная / перегруженная сборка</b><br/><br/>
+  <img src="assets/before_bloat.jpg" width="100%" alt="ДО оптимизации Windows 11"/>
+</td>
+<td width="50%" align="center">
+  <b>🟢 ПОСЛЕ: Чистая Zero-Latency система</b><br/><br/>
+  <img src="assets/after_optimized.jpg" width="100%" alt="ПОСЛЕ оптимизации Windows 11"/>
+</td>
+</tr>
+</table>
+
+<div align="center">
+  <img src="assets/before_after.svg" width="100%" alt="Сравнение ДО и ПОСЛЕ 60fps"/>
+</div>
+
 ---
 
 <a id="быстрый-старт"></a>
