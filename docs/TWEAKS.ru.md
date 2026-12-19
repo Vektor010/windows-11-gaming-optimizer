@@ -38,6 +38,6 @@
 | Скрипт | Что выставляется | Зачем это нужно |
 | :--- | :--- | :--- |
 | **`Win11-Network-Optimizer.ps1`** | Тюнинг TCP/IP стека и физического адаптера (`EEE`, энергосбережение, буферы, прерывания, NetBIOS/LLMNR/WPAD) | Снижает сетевые задержки при сохранении DNS и правил Брандмауэра |
-| **`Win11-Nvidia-Debloater.ps1`** | Чистая установка драйвера NVIDIA без телеметрии + импорт `NV-Global-Gaming.nip` / `NV-Compatible.nip` / `NV-Minimal.nip` | Убирает лишние фоновые контейнеры и задаёт чистый 3D-профиль |
+| **`Win11-Nvidia-Debloater.ps1`** | Чистая установка драйвера NVIDIA без телеметрии + импорт `NV-Global-Gaming.nip` | Убирает лишние фоновые контейнеры и задаёт чистый 3D-профиль |
 | **`Win11-Cleaner.ps1`** | Очистка шейдеров `D3DSCache`, `NVIDIA`, `AMD` (`-KeepShaders`), `%TEMP%`, `Windows\Temp`, `thumbcache_*.db`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, кэшей `Steam/Edge/Discord`, Event Logs (`-DryRun`, `-IncludeRecycleBin`) | Безопасно освобождает место на SSD без удаления паролей, закладок и сессий браузеров |
 | **`Win11-StartAllBack-Config.ps1`** | Экспортирует `.reg` бэкап с меткой времени перед применением настроек StartAllBack | Быстрый классический интерфейс с точкой восстановления |

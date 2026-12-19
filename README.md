@@ -165,7 +165,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -Kee
 
 | Area | Applied Configuration | Why It Matters |
 | :--- | :--- | :--- |
-| **GPU Driver & TDR** | Clean install without telemetry services, `TdrLevel = 3`, `TdrDebugMode = 2`, `.nip` gaming profiles | Removes background NVIDIA containers and enforces clean 3D defaults |
+| **GPU Driver & TDR** | Clean install without telemetry services, `TdrLevel = 3`, `TdrDebugMode = 2`, `NV-Global-Gaming.nip` | Removes background NVIDIA containers and enforces clean 3D defaults |
 
 ### 🛡️ 5. Privacy, Security & Deep Cleaner (`Win11-Cleaner.ps1`)
 

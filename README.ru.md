@@ -165,7 +165,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -Kee
 
 | Раздел | Что выставляется | Зачем это нужно |
 | :--- | :--- | :--- |
-| **Драйвер GPU и TDR** | Чистая установка без телеметрии, `TdrLevel = 3`, `TdrDebugMode = 2`, профили `NV-Global-Gaming.nip` / `NV-Compatible.nip` | Убирает лишние фоновые контейнеры NVIDIA и задаёт чистый 3D-профиль |
+| **Драйвер GPU и TDR** | Чистая установка без телеметрии, `TdrLevel = 3`, `TdrDebugMode = 2`, профиль `NV-Global-Gaming.nip` | Убирает лишние фоновые контейнеры NVIDIA и задаёт чистый 3D-профиль |
 
 ### 🛡️ 5. Приватность, безопасность и очистка (`Win11-Cleaner.ps1`)
 

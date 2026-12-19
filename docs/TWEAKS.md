@@ -38,6 +38,6 @@
 | Script | Applied Configuration | Why It Matters |
 | :--- | :--- | :--- |
 | **`Win11-Network-Optimizer.ps1`** | Tunes TCP/IP stack and physical NIC (`EEE`, power saving, buffers, interrupts, NetBIOS/LLMNR/WPAD) | Reduces network jitter while preserving DNS settings and Firewall rules |
-| **`Win11-Nvidia-Debloater.ps1`** | Clean NVIDIA driver installation without telemetry + imports `NV-Global-Gaming.nip` / `NV-Compatible.nip` / `NV-Minimal.nip` | Removes telemetry containers and applies deterministic 3D settings |
+| **`Win11-Nvidia-Debloater.ps1`** | Clean NVIDIA driver installation without telemetry + imports `NV-Global-Gaming.nip` | Removes telemetry containers and applies deterministic 3D settings |
 | **`Win11-Cleaner.ps1`** | Cleans `D3DSCache`, `NVIDIA`, `AMD` shaders (`-KeepShaders`), `%TEMP%`, `Windows\Temp`, `thumbcache_*.db`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `Steam/Edge/Discord` caches, Event Logs (`-DryRun`, `-IncludeRecycleBin`) | Frees SSD space safely without touching passwords, bookmarks, or browser sessions |
 | **`Win11-StartAllBack-Config.ps1`** | Exports timestamped `.reg` backup before applying classic StartAllBack taskbar/Explorer config | Clean classic shell with safe `.reg` restore point |
