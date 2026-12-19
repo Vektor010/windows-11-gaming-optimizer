@@ -1,6 +1,6 @@
 # Single-Snapshot Backup & Rollback Guide
 
-[Back to README](../README.md) · [Русский README](../README.ru.md)
+**English** · [Русский](ROLLBACK.ru.md) · [Back to README](../README.md)
 
 ## How `backup_initial.json` Works
 

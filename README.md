@@ -31,6 +31,7 @@
 - [🛠️ Complete Tweaks Breakdown](#️-complete-tweaks-breakdown)
 - [⚡ Architecture & Pipeline](#-architecture--pipeline)
 - [🔄 Safe Rollback](#-safe-rollback)
+- [❓ FAQ & Compatibility](#-faq--compatibility)
 - [🏷️ Search Tags (Topics)](#️-search-tags-topics)
 
 ---
@@ -158,7 +159,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 | :--- | :--- | :--- |
 | **Shaders, Temp, Dumps & Logs** | DirectX/NVIDIA/AMD shaders, `%TEMP%`, `Windows\Temp`, `thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `Steam/Edge/Discord` caches, Event Logs | Preserves all browser passwords, bookmarks, cookies, active sessions, and folder views (`-KeepShaders`, `-DryRun`) |
 
-> Full key-by-key reference: **[`docs/TWEAKS.md`](docs/TWEAKS.md)**
+> Full key-by-key reference: **[`docs/TWEAKS.md`](docs/TWEAKS.md)** · Rollback architecture: **[`docs/ROLLBACK.md`](docs/ROLLBACK.md)**
 
 ---
 
@@ -182,10 +183,24 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 
 ---
 
+<a id="faq--compatibility"></a>
+## ❓ FAQ & Compatibility
+
+### Does this Windows 11 optimizer work on 24H2, 25H2, and 26H2?
+Yes. Every script runs natively on **Windows PowerShell 5.1 / .NET 4.8** and has been verified against stock Windows 11 and custom builds up to `26H2` (`26xxx`).
+
+### Will it break Microsoft Store, Wi-Fi, Bluetooth, or anti-cheats?
+No. Core Store services (`wuauserv`, `ClipSVC`), Windows Firewall (`BFE`/`mpssvc`), Wi-Fi, Bluetooth, MPO, and kernel timers are preserved.
+
+### Does it promise fake FPS numbers?
+No. The optimizer reduces background CPU/RAM overhead, DPC clutter, and input-queue latency for more consistent frame pacing and 1% low stability—without false "+200 FPS" claims.
+
+---
+
 <a id="search-tags-topics"></a>
 ## 🏷️ Search Tags (Topics)
 
-`windows-11` · `windows11` · `win11` · `windows-optimizer` · `gaming-optimizer` · `gaming-tweaks` · `latency-optimization` · `input-lag` · `fps-boost` · `powershell` · `windows-tweaks` · `registry-tweaks` · `pc-optimization` · `debloat` · `nvidia` · `network-optimization` · `custom-windows` · `rollback` · `telemetry-blocker` · `gaming-pc`
+`windows-11` · `windows-optimizer` · `gaming-optimization` · `input-lag` · `latency-optimization` · `fps-boost` · `powershell` · `windows-debloat` · `nvidia-optimization` · `network-optimization` · `registry-tweaks` · `telemetry-blocker` · `custom-windows` · `rollback`
 
 ---
 

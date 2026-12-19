@@ -1,6 +1,6 @@
 # Detailed Tweaks & Architecture Reference
 
-[Back to README](../README.md) · [Русский README](../README.ru.md)
+**English** · [Русский](TWEAKS.ru.md) · [Back to README](../README.md)
 
 ## 1. `Win11-System-Optimizer.ps1` (390+ Live Checks)
 - **GPU, Display & Latency:**
