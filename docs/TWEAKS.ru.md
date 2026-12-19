@@ -51,3 +51,4 @@
 | **`Win11-Nvidia-Debloater.ps1`** | Чистая установка драйвера NVIDIA без телеметрии + импорт `NV-Global-Gaming.nip` | Убирает лишние фоновые контейнеры и задаёт чистый 3D-профиль |
 | **`Win11-Cleaner.ps1`** | Очистка шейдеров `D3DSCache`, `NVIDIA`, `AMD` (`-KeepShaders`), `%TEMP%`, `Windows\Temp`, `thumbcache_*.db`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, кэшей `Steam/Edge/Discord`, Event Logs (`-DryRun`, `-IncludeRecycleBin`) | Безопасно освобождает место на SSD без удаления паролей, закладок и сессий браузеров |
 | **`Win11-StartAllBack-Config.ps1`** | Экспортирует `.reg` бэкап с меткой времени перед применением настроек StartAllBack | Быстрый классический интерфейс с точкой восстановления |
+| **`MSI-Afterburner-Moi.ps1`** | Устанавливает и настраивает MSI Afterburner + RTSS (датчики `CPU0–CPU7`, `EnableOSD=0`, хоткей `Alt+1`, `EnableServer=0`, античит-исключения) | Готовый поядерный OSD-мониторинг без лишнего фонового RTSS |

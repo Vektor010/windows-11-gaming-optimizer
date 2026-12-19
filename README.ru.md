@@ -127,6 +127,7 @@
 | [`Win11-Nvidia-Debloater.ps1`](Win11-Nvidia-Debloater.ps1) | Чистая установка драйвера NVIDIA + профиль `.nip` | `-CheckOnly` |
 | [`Win11-Cleaner.ps1`](Win11-Cleaner.ps1) | Очистка временных файлов, дампов и кэшей шейдеров | `-DryRun` |
 | [`Win11-StartAllBack-Config.ps1`](Win11-StartAllBack-Config.ps1) | Классическая панель задач и проводник для StartAllBack | `-Mode Audit` |
+| [`MSI-Afterburner-Moi.ps1`](MSI-Afterburner-Moi.ps1) | Автоустановка и настройка MSI Afterburner + RTSS (поядерный OSD «Moi») | Проверка конфигов |
 
 <div align="center">
 <img src="assets/divider.svg" width="100%" alt=""/>
@@ -212,6 +213,16 @@
 - **Как проверить результат?** Запустите `Win11-StartAllBack-Config.ps1 -Mode Audit`.
 - **Как отменить изменение?** Запустите `.reg` файл резервной копии, созданный рядом со скриптом.
 
+### Модуль 6 · Установка и настройка MSI Afterburner + RTSS (`MSI-Afterburner-Moi.ps1`)
+
+- **Что это?** Автоматический установщик и настройщик **MSI Afterburner + RivaTuner Statistics Server (RTSS)** с детальным поядерным пресетом мониторинга **«Moi»**.
+- **Что делает скрипт?** Проверяет права администратора и наличие программ (если отсутствуют — скачивает и тихо устанавливает без лишних модулей), штатно закрывает процессы перед обновлением, записывает `MSIAfterburner.cfg` (датчики `CPU0–CPU7`, GPU, RAM, FPS, автозапуск свёрнутым `StartMinimized=1`, отвязка RTSS `EnableServer=0`), настраивает `RTSS\Profiles\Global` с античит-исключениями и выключенным по умолчанию оверлеем (`EnableOSD=0`), назначает хоткей **`Alt + 1`** для показа/скрытия OSD (и **`Alt + F1` / `Alt + F2`** для профилей GPU), а в конце очищает `%TEMP%`.
+- **Зачем это нужно?** Позволяет быстро получить готовый информативный мониторинг без ручной настройки десятков датчиков и без постоянного висения RTSS в фоне.
+- **Что может измениться после применения?** MSI Afterburner работает свёрнутым в трее, оверлей скрыт до нажатия **`Alt + 1`**, а RTSS отвязан от автозапуска Afterburner.
+- **Есть ли недостатки?** Перезаписывает текущие конфиги `MSIAfterburner.cfg` и `RTSS\Profiles\Global`; при отсутствии программ скачивает официальные установщики из сети.
+- **Как проверить результат?** На 8-м шаге скрипт сам перечитывает `MSIAfterburner.cfg`, `Profiles\Global` и `HotkeyHandler.cfg`, выводя значения `EnableServer`, `EnableOSD=0` и `Alt + 1`.
+- **Как отменить изменение?** Удалить MSI Afterburner / RTSS через «Параметры Windows» или сбросить настройки внутри самой программы.
+
 > Полный технический перечень всех ключей реестра и служб: **[Справочник твиков (`docs/TWEAKS.ru.md`)](docs/TWEAKS.ru.md)**.
 
 ---
@@ -277,6 +288,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Network-Optimize
 
 # Проверить наличие 7-Zip и драйвера NVIDIA без установки
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Nvidia-Debloater.ps1 -CheckOnly
+
+# Установить и настроить MSI Afterburner + RTSS (пресет «Moi», оверлей по Alt+1)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\MSI-Afterburner-Moi.ps1
 
 # Явно выбрать язык вывода (по умолчанию определяется автоматически)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit -Lang RU

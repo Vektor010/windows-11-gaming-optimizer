@@ -127,6 +127,7 @@ Each of the 5 modules is independent—you only run what you need.
 | [`Win11-Nvidia-Debloater.ps1`](Win11-Nvidia-Debloater.ps1) | Clean NVIDIA driver install + gaming `.nip` profile | `-CheckOnly` |
 | [`Win11-Cleaner.ps1`](Win11-Cleaner.ps1) | Temporary files, crash dumps & GPU shader cleanup | `-DryRun` |
 | [`Win11-StartAllBack-Config.ps1`](Win11-StartAllBack-Config.ps1) | Classic taskbar & Explorer layout for StartAllBack | `-Mode Audit` |
+| [`MSI-Afterburner-Moi.ps1`](MSI-Afterburner-Moi.ps1) | Automated MSI Afterburner + RTSS installer & per-core OSD preset | Config read-back verify |
 
 <div align="center">
 <img src="assets/divider.svg" width="100%" alt=""/>
@@ -212,6 +213,16 @@ Each of the 5 modules is independent—you only run what you need.
 - **How to verify:** Run `Win11-StartAllBack-Config.ps1 -Mode Audit`.
 - **How to undo:** Double-click the `.reg` backup created alongside the script.
 
+### Module 6 · MSI Afterburner & RTSS Telemetry Preset (`MSI-Afterburner-Moi.ps1`)
+
+- **What is it?** Automated installer and configurator for **MSI Afterburner + RivaTuner Statistics Server (RTSS)** with the per-core **"Moi"** OSD preset.
+- **What does it change?** Downloads and silently installs MSI Afterburner and RTSS if missing, writes `MSIAfterburner.cfg` (per-core `CPU0–CPU7`, GPU, RAM, and FPS sensors, `StartMinimized=1`, `EnableServer=0`), configures RTSS `Profiles\Global` with anti-cheat exclusions and `EnableOSD=0` by default, sets `Alt + 1` to toggle OSD (`Alt + F1` / `Alt + F2` for GPU profiles), and cleans temporary `%TEMP%` files.
+- **Why does it matter?** Gives you clean, instant on-demand hardware monitoring (`Alt + 1`) without RTSS hanging in the background or cluttering the screen on startup.
+- **What changes in practice?** MSI Afterburner starts minimized in the tray; RTSS stays decoupled (`EnableServer=0`) until you launch it manually or press `Alt + 1` when active.
+- **Trade-offs & limitations:** Overwrites existing `MSIAfterburner.cfg` and RTSS `Profiles\Global` settings; downloads official setup packages if not already installed.
+- **How to verify:** Step 8 automatically reads back `MSIAfterburner.cfg`, `Profiles\Global`, and `HotkeyHandler.cfg` to confirm `EnableServer`, `EnableOSD=0`, and `Alt + 1`.
+- **How to undo:** Uninstall MSI Afterburner / RTSS via Windows Settings or edit/reset settings inside MSI Afterburner.
+
 > Want every exact registry path and value? See **[Full Tweaks Reference (`docs/TWEAKS.md`)](docs/TWEAKS.md)**.
 
 ---
@@ -277,6 +288,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Network-Optimize
 
 # Check 7-Zip and NVIDIA installer readiness without modifying drivers
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Nvidia-Debloater.ps1 -CheckOnly
+
+# Install & configure MSI Afterburner + RTSS ("Moi" per-core OSD, toggle with Alt+1)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\MSI-Afterburner-Moi.ps1
 
 # Force English or Russian console output (auto-detected by default)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit -Lang EN

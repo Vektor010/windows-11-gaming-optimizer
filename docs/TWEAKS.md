@@ -51,3 +51,4 @@
 | **`Win11-Nvidia-Debloater.ps1`** | Clean NVIDIA driver installation without telemetry + imports `NV-Global-Gaming.nip` | Removes telemetry containers and applies deterministic 3D settings |
 | **`Win11-Cleaner.ps1`** | Cleans `D3DSCache`, `NVIDIA`, `AMD` shaders (`-KeepShaders`), `%TEMP%`, `Windows\Temp`, `thumbcache_*.db`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `Steam/Edge/Discord` caches, Event Logs (`-DryRun`, `-IncludeRecycleBin`) | Frees SSD space safely without touching passwords, bookmarks, or browser sessions |
 | **`Win11-StartAllBack-Config.ps1`** | Exports timestamped `.reg` backup before applying classic StartAllBack taskbar/Explorer config | Clean classic shell with safe `.reg` restore point |
+| **`MSI-Afterburner-Moi.ps1`** | Installs & configures MSI Afterburner + RTSS (`CPU0–CPU7` sensors, `EnableOSD=0`, `Alt+1` toggle, `EnableServer=0`, anti-cheat exclusions) | Ready-to-use per-core OSD monitoring without background RTSS clutter |
