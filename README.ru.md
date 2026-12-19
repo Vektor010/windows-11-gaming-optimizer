@@ -1,16 +1,20 @@
 <div align="center">
 
-<img src="assets/banner.gif" width="100%" alt="Win11 Gaming & Latency Optimizer Banner"/>
+<img src="assets/banner.gif" width="100%" alt="Оптимизатор Windows 11 для игр"/>
 
-# ⚡ Win11 Gaming & Latency Optimizer
+# ⚡ Win11 Gaming & Latency Optimizer (2026)
 
-### Модульный оптимизатор Windows 11 на чистом PowerShell 5.1 — снижение input lag, нормализация любых сборок, деблоат NVIDIA, настройка сети, очистка кэшей и откат из единого снимка
+### Модульный оптимизатор Windows 11 на чистом PowerShell 5.1 — снижение input lag, стабильный 1% Low FPS, деблоат NVIDIA, настройка сети, очистка кэшей и откат из единого снимка
 
 [![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](README.ru.md)
 [![Release](https://img.shields.io/badge/Release-v1.0.0-10B981.svg?style=flat-square)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-00F0FF.svg?style=flat-square)](#-быстрый-старт)
 [![License](https://img.shields.io/badge/License-MIT-8B5CF6.svg?style=flat-square)](LICENSE)
+
+<br/>
+
+<img src="assets/stats_card.svg" width="100%" alt="Статистика проверок и модулей"/>
 
 <br/>
 
@@ -22,24 +26,27 @@
 ## 📑 Содержание
 
 - [🎯 Зачем этот оптимизатор](#-зачем-этот-оптимизатор)
-- [🚀 Быстрый старт](#-быстрый-старт)
-- [📦 Модули и задачи](#-модули-и-задачи)
+- [🚀 Быстрый старт (3 шага)](#-быстрый-старт)
+- [📦 5 модулей проекта](#-5-модулей-проекта)
 - [🛠️ Полный список твиков (что делает и зачем)](#️-полный-список-твиков-что-делает-и-зачем)
-- [⚡ Как работает под капотом](#-как-работает-под-капотом)
-- [🔄 Откат и диагностика](#-откат-и-диагностика)
-- [🏷️ Теги репозитория (Topics)](#️-теги-репозитория-topics)
+- [⚡ Архитектура и конвейер](#-архитектура-и-конвейер)
+- [🔄 Безопасный откат](#-безопасный-откат)
+- [🏷️ Теги для поиска (Topics)](#️-теги-для-поиска-topics)
 
 ---
 
 <a id="зачем-этот-оптимизатор"></a>
 ## 🎯 Зачем этот оптимизатор
 
-Большинство «твикеров» вслепую переписывают реестр, не проверяют результат, ломают VPN или вырезают Microsoft Store. Здесь всё построено на инженерной предсказуемости:
+> [!TIP]
+> Работает одинаково предсказуемо на **чистой Windows 11 (24H2 / 25H2)** и на **любых кастомных сборках** — находит изменённые/битые ключи, проверяет запись повторным чтением и сохраняет **VPN, DNS, Брандмауэр, Bluetooth, Wi-Fi и Microsoft Store**.
 
-- **390+ живых проверок с повторным чтением:** каждый параметр перечитывается после записи, чтобы гарантировать реальное применение.
-- **Нормализация кастомных сборок:** будь у вас чистая Windows 11 `24H2`/`25H2` или любая кастомная сборка, скрипт находит изменённые/битые ключи и приводит систему к эталонному игровому состоянию.
-- **Безопасность сети, VPN и античитов:** DNS, служба фильтрации (`BFE`), Брандмауэр, Bluetooth, Wi-Fi, MPO и таймеры ядра не ломаются — VPN, обходы блокировок и античиты работают стабильно.
-- **Единый первоначальный снимок (`backup_initial.json`):** исходное состояние фиксируется один раз при первом запуске `-Mode Apply` и не затирается при повторных прогонах.
+| Возможность | Win11 Gaming Optimizer | Обычные твикеры |
+| :--- | :---: | :---: |
+| **Чистый PowerShell 5.1 (100% открытый код)** | ✅ Да | ❌ Закрытые `.exe` |
+| **Проверка повторным чтением (`Audit` / `Apply`)** | ✅ 390+ живых проверок | ❌ Запись вслепую |
+| **Единый базовый снимок (`backup_initial.json`)** | ✅ Не перезаписывается | ❌ Частично |
+| **Безопасность VPN, DNS, античитов и Store** | ✅ Всё работает | ❌ Часто ломается |
 
 ---
 
@@ -53,19 +60,19 @@ git clone https://github.com/Vektor010/windows-11-gaming-optimizer.git
 cd windows-11-gaming-optimizer
 ```
 
-2. Сначала проверьте систему без внесения изменений (**режим аудита**):
+2. Сначала запустите **режим проверки** (ничего не меняет, покажет отчёт по 390+ пунктам):
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit
 ```
 
-3. Примените оптимизацию (при первом запуске создастся `backups\backup_initial.json`):
+3. Примените оптимизацию (при первом запуске создаётся `backups\backup_initial.json`):
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Apply
 ```
 
-4. Дополнительные модули (настройка сети, оценка очистки, очистка кэшей):
+4. Дополнительные модули (настройка сети, оценка очистки, запуск очистки):
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Network-Optimizer.ps1
@@ -75,65 +82,68 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 
 ---
 
-<a id="модули-и-задачи"></a>
-## 📦 Модули и задачи
+<a id="5-модулей-проекта"></a>
+## 📦 5 модулей проекта
 
-| Задача | Скрипт / Документ | Что получите |
+| Скрипт | Главная задача | Что умеет |
 | :--- | :--- | :--- |
-| **Система, задержка, приватность, UWP и Steam** | [`Win11-System-Optimizer.ps1`](Win11-System-Optimizer.ps1) | 390+ проверок, единый бэкап, живая статистика и откат |
-| **Оптимизация сети и сетевого адаптера** | [`Win11-Network-Optimizer.ps1`](Win11-Network-Optimizer.ps1) | Снижение джиттера без поломки DNS, VPN и Firewall |
-| **Чистая установка и деблоат драйвера NVIDIA** | [`Win11-Nvidia-Debloater.ps1`](Win11-Nvidia-Debloater.ps1) | Драйвер без телеметрии + импорт `.nip` профиля |
-| **Глубокая очистка кэшей, дампов и логов** | [`Win11-Cleaner.ps1`](Win11-Cleaner.ps1) | Освобождение гигабайтов на SSD с `-DryRun` и `-KeepShaders` |
-| **Классическая панель задач StartAllBack** | [`Win11-StartAllBack-Config.ps1`](Win11-StartAllBack-Config.ps1) | Быстрый классический интерфейс с `.reg` бэкапом |
-| **Подробный справочник параметров** | [`docs/TWEAKS.md`](docs/TWEAKS.md) | Полный разбор ключей реестра, служб и задач |
-| **Архитектура бэкапа и отката** | [`docs/ROLLBACK.md`](docs/ROLLBACK.md) | Как устроен снимок и восстановление системы |
+| **[`Win11-System-Optimizer.ps1`](Win11-System-Optimizer.ps1)** | Главный оптимизатор ОС | GPU/CPU/память, приватность, деблоат, Steam, классика UI, откат |
+| **[`Win11-Network-Optimizer.ps1`](Win11-Network-Optimizer.ps1)** | Снижение пинга и джиттера | Тюнинг TCP/IP и адаптера без смены DNS и без поломки VPN |
+| **[`Win11-Nvidia-Debloater.ps1`](Win11-Nvidia-Debloater.ps1)** | Чистый драйвер NVIDIA | Удаление телеметрии NVIDIA + импорт игровых `.nip` профилей |
+| **[`Win11-Cleaner.ps1`](Win11-Cleaner.ps1)** | Глубокая очистка системы | Шейдеры, `%TEMP%`, WER, CrashDumps, кэши программ (`-DryRun`) |
+| **[`Win11-StartAllBack-Config.ps1`](Win11-StartAllBack-Config.ps1)** | Классическая панель задач | Быстрая настройка StartAllBack с `.reg` бэкапом |
 
 ---
 
 <a id="полный-список-твиков-что-делает-и-зачем"></a>
 ## 🛠️ Полный список твиков (что делает и зачем)
 
-<details>
-<summary><b>1. Ядро, GPU, планировщик и память (снижение input lag и стабильный фреймтайм)</b></summary>
+<div align="center">
+  <img src="assets/latency_core.gif" width="100%" alt="Оптимизация ядра GPU и сети"/>
+</div>
 
-- **GPU и вывод изображения:** включает HAGS (`HwSchMode = 2`), сохраняет MPO (удаляет `OverlayTestMode`, если отключён в чужой сборке), держит штатный FSO (`GameDVR_FSEBehavior = 0`, `GameDVR_FSEBehaviorMode = 2`), включает оптимизации для оконных игр (`SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;`), безопасный TDR (`TdrLevel = 3`, `TdrDebugMode = 2`).
-- **Планировщик и игровой режим:** `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`, `AllowAutoGameMode = 1`, `AutoGameModeEnabled = 1`.
-- **Память и питание:** отключает `MemoryCompression` и `DisablePageCombining = 1` (только при ОЗУ `>= 32 ГБ`), отключает гибернацию и Fast Startup (`HiberbootEnabled = 0`, `HibernateEnabledDefault = 0`), отключает USB Selective Suspend и Energy Estimation.
+### ⚡ 1. Ядро, GPU, планировщик и память
 
-</details>
+| Раздел | Что выставляется | Зачем это нужно |
+| :--- | :--- | :--- |
+| **GPU и вывод кадра** | `HwSchMode = 2` (HAGS), MPO включён, штатный FSO (`0` / `2`), `SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;` | Снижает задержку очереди рендера и убирает микрофризы DWM |
+| **Восстановление GPU (TDR)** | `TdrLevel = 3`, `TdrDebugMode = 2` | Защищает от мёртвого зависания видеодрайвера без маскировки ошибок |
+| **Планировщик и Game Mode** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`, `AllowAutoGameMode = 1` | Отдаёт приоритет активному окну игры для ровного 1% Low FPS |
+| **Память и питание** | `MemoryCompression = False`, `DisablePageCombining = 1` (`>= 32 ГБ`), гибернация и Fast Startup выкл. | Убирает фоновую нагрузку CPU на сжатие страниц памяти и сон диска |
 
-<details>
-<summary><b>2. Приватность, телеметрия, ИИ (Recall / Copilot) и деблоат</b></summary>
+### 🌐 2. Сеть и драйвер NVIDIA
 
-- **ИИ и Copilot:** отключает Windows Recall (`AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`), Click to Do (`DisableClickToDo = 1`), а также ИИ в Paint (`DisableCocreator`, `DisableGenerativeFill`, `DisableImageCreator`).
-- **Телеметрия и реклама:** `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `DisableInventory = 1`, `DisableFileSyncNGSC = 1` (OneDrive), 10 ключей `ContentDeliveryManager`, 5 политик `CloudContent`, `Start_IrisRecommendations = 0`, `AutoApproveOSDumps = 0`.
-- **Службы и задачи:** отключает фоновую телеметрию и лишние службы (`DiagTrack`, `dmwappushservice`, `WerSvc`, `SysMain`, `WSearch`, `MapsBroker`, `RetailDemo`, `RemoteRegistry`, `Fax`, `WpcMonSvc`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc` и др.) + 25+ задач планировщика, сохраняя Microsoft Store, Bluetooth, Wi-Fi и Брандмауэр.
-- **UWP-деблоат:** удаляет предустановленный UWP-хлам (включая Xbox Overlay / Gaming Services), защищая Microsoft Store и активную сессию Windows Terminal.
+| Раздел | Что выставляется | Зачем это нужно |
+| :--- | :--- | :--- |
+| **Сеть и адаптер** | Отключает энергосбережение (`EEE`), NetBIOS, LLMNR, WPAD; настраивает буферы и прерывания | Снижает сетевые задержки, при этом DNS, VPN и обходы блокировок работают |
+| **NVIDIA и профили** | Чистая установка без телеметрии + `NV-Global-Gaming.nip` / `NV-Compatible.nip` | Убирает лишние фоновые контейнеры NVIDIA и задаёт чистый 3D-профиль |
 
-</details>
+<div align="center">
+  <img src="assets/shield_cleaner.gif" width="100%" alt="Приватность деблоат и очистка системы"/>
+</div>
 
-<details>
-<summary><b>3. Классический интерфейс, Steam, время и отклик оболочки</b></summary>
+### 🛡️ 3. Приватность, ИИ, службы и классический интерфейс
 
-- **Классика Windows:** возвращает старое ПКМ-меню Windows 10 (`{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}`), классический Блокнот (`notepad.exe` — UWP-Блокнот удаляется только при наличии `System32\notepad.exe`), классический Photo Viewer (`PhotoViewer.dll`), отключает лишние анимации при сохранении чётких шрифтов (`DragFullWindows = 1`, `FontSmoothing = 2`).
-- **Оптимизация Steam:** ставит проверенный x64 `NoSteamWebHelper` (`umpdc.dll`) без значков в трее, настраивает `localconfig.vdf`, отключает аппаратное ускорение WebView и автозапуск Steam.
-- **Точное время:** выставляет часовой пояс и выполняет разовую SNTP-синхронизацию (UDP `123`: `time.cloudflare.com` / `time.windows.com` / `pool.ntp.org`) без фоновых задач.
+| Раздел | Что выставляется | Зачем это нужно |
+| :--- | :--- | :--- |
+| **ИИ, Recall и Copilot** | `AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`, `DisableClickToDo = 1`, откл. Paint AI | Запрещает фоновую индексацию экрана и лишние ИИ-сервисы |
+| **Телеметрия и реклама** | `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `10` ключей `ContentDeliveryManager`, `5` политик `CloudContent` | Отключает сбор диагностики, советы, рекламу в Пуске и автоустановку |
+| **Службы и UWP-деблоат** | Откл. `DiagTrack`, `SysMain`, `WerSvc`, `WSearch`, `WpcMonSvc`, службы Xbox (`XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`) + UWP-хлам | Освобождает ОЗУ и CPU; **Microsoft Store**, Wi-Fi, Bluetooth и Firewall остаются рабочими |
+| **Классический интерфейс** | Старое ПКМ-меню Windows 10, классический `notepad.exe` (если есть `System32\notepad.exe`), `PhotoViewer.dll`, откл. лишних анимаций | Моментальный отклик меню и окон при сохранении чётких шрифтов |
+| **Steam и точное время** | Тихий `NoSteamWebHelper` (`umpdc.dll`, без значков в трее), `localconfig.vdf`, разовая SNTP-синхронизация (UDP `123`) | Убирает жор ОЗУ браузером Steam в игре и держит точное время без служб в фоне |
 
-</details>
+### 🧹 4. Глубокая очистка (`Win11-Cleaner.ps1`)
 
-<details>
-<summary><b>4. Сеть, драйвер NVIDIA и глубокая очистка кэшей</b></summary>
+| Что чистит | Доступные флаги | Что гарантированно не трогает |
+| :--- | :--- | :--- |
+| Шейдеры DirectX/NVIDIA/AMD, `%TEMP%`, `Windows\Temp`, эскизы `thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, кэши `Steam/Edge/Discord`, Event Logs | `-DryRun` (предпросмотр), `-KeepShaders` (не трогать шейдеры), `-IncludeRecycleBin` | Не трогает пароли, закладки, cookies, активные сессии браузеров и настройки папок |
 
-- **Сеть (`Win11-Network-Optimizer.ps1`):** настраивает TCP/IP и параметры физического адаптера (`EEE`, энергосбережение, буферы/прерывания, NetBIOS/LLMNR/WPAD) без изменения DNS и без поломки VPN / обходов блокировок.
-- **NVIDIA (`Win11-Nvidia-Debloater.ps1`):** чистая установка драйвера без телеметрических сервисов + импорт `.nip` профилей (`NV-Global-Gaming.nip`, `NV-Compatible.nip`, `NV-Minimal.nip`).
-- **Очистка (`Win11-Cleaner.ps1`):** удаляет кэши шейдеров DirectX/NVIDIA/AMD (можно пропустить флагом `-KeepShaders`), `%TEMP%`, `Windows\Temp`, `thumbcache_*.db`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, кэши `Steam/Edge/Discord` и журналы Event Log — не затрагивая пароли, закладки и сессии браузеров.
-
-</details>
+> Полная таблица всех параметров: **[`docs/TWEAKS.md`](docs/TWEAKS.md)**
 
 ---
 
-<a id="как-работает-под-капотом"></a>
-## ⚡ Как работает под капотом
+<a id="архитектура-и-конвейер"></a>
+## ⚡ Архитектура и конвейер
 
 <div align="center">
   <img src="assets/architecture.svg" width="100%" alt="Архитектура Win11 Gaming Optimizer"/>
@@ -141,10 +151,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 
 ---
 
-<a id="откат-и-диагностика"></a>
-## 🔄 Откат и диагностика
+<a id="безопасный-откат"></a>
+## 🔄 Безопасный откат
 
-Все исходные параметры при первом запуске `-Mode Apply` сохраняются атомарно в `backups\backup_initial.json`. Чтобы вернуть реестр, службы, задачи планировщика, схему питания, гибернацию, сжатие памяти и файлы Steam в исходное состояние:
+Все исходные значения реестра, служб, задач, схемы питания, гибернации, сжатия памяти и файлов Steam сохраняются при первом запуске `-Mode Apply` в `backups\backup_initial.json` и возвращаются одной командой:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Rollback
@@ -152,10 +162,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 
 ---
 
-<a id="теги-репозитория-topics"></a>
-## 🏷️ Теги репозитория (Topics)
+<a id="теги-для-поиска-topics"></a>
+## 🏷️ Теги для поиска (Topics)
 
-`windows-11` · `windows-optimizer` · `gaming-optimizer` · `latency-optimization` · `input-lag` · `powershell` · `windows-tweaks` · `debloat` · `nvidia` · `network-optimization` · `fps-boost` · `custom-windows` · `rollback` · `telemetry-blocker` · `gaming-pc`
+`windows-11` · `windows11` · `win11` · `windows-optimizer` · `gaming-optimizer` · `gaming-tweaks` · `latency-optimization` · `input-lag` · `fps-boost` · `powershell` · `windows-tweaks` · `registry-tweaks` · `pc-optimization` · `debloat` · `nvidia` · `network-optimization` · `custom-windows` · `rollback` · `telemetry-blocker` · `gaming-pc`
 
 ---
 
