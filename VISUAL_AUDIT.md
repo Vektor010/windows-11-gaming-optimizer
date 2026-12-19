@@ -30,7 +30,7 @@ To guarantee smooth auto-playing animations across GitHub desktop and mobile wit
 ## 3. Verified Asset Inventory (Post-Redesign)
 
 | Output Asset | Dimensions | Verified Frames | File Size | Source AI Render (`assets/sources/`) |
-| :--- | :---: | :---: | :---: | :--- |
+| :--- | :---: | :---: | ---: | :--- |
 | `assets/banner.gif` | `880x290` | **24** | `2445.4 KB` | `assets/sources/banner.jpg` |
 | `assets/system_optimization.gif` | `720x240` | **24** | `1563.8 KB` | `assets/sources/system_optimization.jpg` |
 | `assets/network_latency.gif` | `720x240` | **24** | `1677.4 KB` | `assets/sources/network_latency.jpg` |

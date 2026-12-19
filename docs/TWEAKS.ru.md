@@ -2,40 +2,42 @@
 
 [English](TWEAKS.md) · **Русский** · [Назад к README.ru.md](../README.ru.md)
 
-## 1. `Win11-System-Optimizer.ps1` (390+ проверок с повторным чтением)
-- **GPU, вывод изображения и задержка:**
-  - `HwSchMode = 2` (аппаратное планирование GPU / HAGS включено)
-  - MPO сохранён (удаляется `OverlayTestMode`, если был отключён сторонней сборкой)
-  - Штатный FSO Windows 11 (`GameDVR_FSEBehavior=0`, `GameDVR_FSEBehaviorMode=2`)
-  - `DirectXUserGlobalSettings`: `SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;`
-  - `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`, `AllowAutoGameMode = 1`, `AutoGameModeEnabled = 1`, `ShowStartupPanel = 0`
-  - `TdrLevel = 3`, `TdrDebugMode = 2` (безопасное восстановление видеодрайвера без маскировки ошибок)
-  - `DisablePageCombining = 1` (только при объёме ОЗУ `>= 32 ГБ`)
-  - `MemoryCompression` отключено для снятия нагрузки CPU на сжатие страниц памяти
-  - `HibernateEnabled = 0`, `HibernateEnabledDefault = 0`, `HiberbootEnabled = 0`, `EnergyEstimationEnabled = 0`
-- **ИИ, приватность, телеметрия и безопасность:**
-  - Отключение Windows Recall и Click to Do (`AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`, `DisableClickToDo = 1`), отключение ИИ в Paint (`DisableCocreator = 1`, `DisableGenerativeFill = 1`, `DisableImageCreator = 1`).
-  - Отключение телеметрии (`MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `DisableInventory = 1`, `AllowDeviceNameInTelemetry = 0`, `DoNotShowFeedbackNotifications = 1`, `LimitDiagnosticLogCollection = 1`, `LimitDumpCollection = 1`, `DisableFileSyncNGSC = 1`, `NumberOfSIUFInPeriod = 0`).
-  - Отключение рекламы, советов и Spotlight (`10` ключей `ContentDeliveryManager`, `5` политик `CloudContent`, `DisableWindowsSpotlightFeatures = 1`, `Start_IrisRecommendations = 0`).
-  - Отключение Remote Desktop / Remote Assistance (`fDenyTSConnections = 1`, `fAllowToGetHelp = 0`, `fAllowUnsolicited = 0`), кнопки показа пароля (`DisablePasswordReveal = 1`), Location Scripting (`DisableLocationScripting = 1`), Preview Builds (`AllowBuildPreview = 0`) и MRT-предложений через WU (`DontOfferThroughWUAU = 1`, `DontReportInfectionInformation = 1`).
-- **Службы и планировщик задач:**
-  - Отключение `WSearch`, `DiagTrack`, `dmwappushservice`, `WerSvc`, `SysMain`, `MapsBroker`, `RetailDemo`, `RemoteRegistry`, `Fax`, `wisvc`, `lfsvc`, `WbioSrvc`, `TrkWks`, `edgeupdate`, `WMPNetworkSvc`, `diagnosticshub.standardcollector.service`, `InventorySvc`, `ADPSvc`, `whesvc`, `wuqisvc`, `PushToInstall`, `CscService`, `fhsvc`, `WpcMonSvc`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`.
-  - `edgeupdatem` и `MicrosoftEdgeElevationService` переведены в `Stopped` + `Manual`.
-  - Microsoft Store (`wuauserv`/`ClipSVC`), Брандмауэр (`BFE`/`mpssvc`), Bluetooth, Wi-Fi и античиты сохраняются рабочими.
-- **Классический UI, UWP-деблоат, Steam и время:**
-  - Старое ПКМ-меню Windows 10 (`{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}`), классический Блокнот (`UseFilter = 0`, удаление `Microsoft.WindowsNotepad` только при наличии `System32\notepad.exe`) и классический Photo Viewer (`PhotoViewer.dll` при наличии).
-  - Тихий `NoSteamWebHelper` (`umpdc.dll` + `umpdc_system.dll`) без иконки в трее и оптимизация `localconfig.vdf`.
-  - Настройка часового пояса и разовая SNTP-синхронизация (UDP `123`) без фоновых задач.
+## 1. `Win11-System-Optimizer.ps1` (390+ живых проверок)
 
-## 2. `Win11-Network-Optimizer.ps1`
-- Оптимизирует TCP/IP стек и параметры физического сетевого адаптера (`EEE`, энергосбережение, буферы, прерывания, NetBIOS/LLMNR/WPAD) с сохранением DNS и правил Брандмауэра.
+### GPU, вывод изображения и задержка
 
-## 3. `Win11-Nvidia-Debloater.ps1`
-- Чистая установка драйвера NVIDIA без телеметрии + импорт `.nip` профилей (`NV-Global-Gaming.nip`, `NV-Compatible.nip`, `NV-Minimal.nip`).
+| Раздел | Что выставляется | Зачем это нужно |
+| :--- | :--- | :--- |
+| **Планирование GPU** | `HwSchMode = 2` (HAGS включён) | Переносит планирование очереди рендера ближе к GPU для снижения задержек |
+| **MPO и FSO** | `OverlayTestMode` удалён (MPO включён)<br/>`GameDVR_FSEBehavior = 0`, `GameDVR_FSEBehaviorMode = 2` | Сохраняет чистую композицию DWM и штатное поведение полноэкранных игр |
+| **Оптимизации оконного режима** | `DirectXUserGlobalSettings`:<br/>`SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;` | Оптимальный Flip-model вывод в полноэкранных играх без рамок |
+| **Планировщик и Game Mode** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`<br/>`AllowAutoGameMode = 1`, `AutoGameModeEnabled = 1`, `ShowStartupPanel = 0` | Отдаёт приоритет активному окну игры без просадок звука и ввода |
+| **Восстановление GPU (TDR)** | `TdrLevel = 3`, `TdrDebugMode = 2` | Защищает от мёртвого зависания видеодрайвера без сокрытия ошибок |
+| **Память и питание** | `MemoryCompression = False`, `DisablePageCombining = 1` (`>= 32 ГБ`)<br/>`HibernateEnabled = 0`, `HibernateEnabledDefault = 0`, `HiberbootEnabled = 0`<br/>`EnergyEstimationEnabled = 0` | Убирает фоновую нагрузку CPU на сжатие страниц памяти и сон диска |
 
-## 4. `Win11-Cleaner.ps1`
-- Очистка кэшей шейдеров (`D3DSCache`, `NVIDIA`, `AMD` — пропускается флагом `-KeepShaders`), `%TEMP%`, `Windows\Temp`, `thumbcache_*.db`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, кэшей `Steam/Edge/Discord` и журналов Event Log (`wevtutil`).
-- Поддерживает `-DryRun` и `-IncludeRecycleBin`, не затрагивает пароли, закладки и сессии браузеров.
+### ИИ, приватность, телеметрия и безопасность
 
-## 5. `Win11-StartAllBack-Config.ps1`
-- Перед применением настроек StartAllBack создаёт `.reg` бэкап с меткой времени.
+| Раздел | Что выставляется | Зачем это нужно |
+| :--- | :--- | :--- |
+| **Windows Recall и ИИ** | `AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`<br/>`DisableClickToDo = 1`, Paint AI (`DisableCocreator`, `DisableGenerativeFill`, `DisableImageCreator`) | Запрещает фоновую индексацию экрана, снимки ИИ и нейрофункции Paint |
+| **Телеметрия и диагностика** | `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `DisableInventory = 1`<br/>`AllowDeviceNameInTelemetry = 0`, `DoNotShowFeedbackNotifications = 1`<br/>`LimitDiagnosticLogCollection = 1`, `LimitDumpCollection = 1`<br/>`DisableFileSyncNGSC = 1`, `NumberOfSIUFInPeriod = 0` | Отключает каналы диагностики ОС, запросы отзывов и синхронизацию OneDrive |
+| **Реклама, советы и Spotlight** | `10` ключей `ContentDeliveryManager` (`0`), `5` политик `CloudContent` (`1`)<br/>`DisableWindowsSpotlightFeatures = 1`, `Start_IrisRecommendations = 0` | Убирает рекомендации в меню «Пуск», рекламу и тихую установку приложений |
+| **Безопасность и удалёнка** | `fDenyTSConnections = 1`, `fAllowToGetHelp = 0`, `fAllowUnsolicited = 0`<br/>`DisablePasswordReveal = 1`, `DisableLocationScripting = 1`<br/>`AllowBuildPreview = 0`, `DontOfferThroughWUAU = 1`, `DontReportInfectionInformation = 1` | Отключает удалённый рабочий стол/помощь, Insider-сборки и предложения MRT |
+
+### Службы, деблоат, классический UI и Steam
+
+| Раздел | Что выставляется | Зачем это нужно |
+| :--- | :--- | :--- |
+| **Отключаемые службы** | `WSearch`, `DiagTrack`, `dmwappushservice`, `WerSvc`, `SysMain`, `MapsBroker`<br/>`RetailDemo`, `RemoteRegistry`, `Fax`, `wisvc`, `lfsvc`, `WbioSrvc`, `TrkWks`<br/>`edgeupdate`, `WMPNetworkSvc`, `diagnosticshub.standardcollector.service`<br/>`InventorySvc`, `ADPSvc`, `whesvc`, `wuqisvc`, `PushToInstall`, `CscService`<br/>`fhsvc`, `WpcMonSvc`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc` | Останавливает фоновую индексацию, телеметрию и службы Xbox (`edgeupdatem` и `MicrosoftEdgeElevationService` переведены в `Stopped` + `Manual`) |
+| **Сохраняемые службы** | Microsoft Store (`wuauserv`, `ClipSVC`), Брандмауэр (`BFE`, `mpssvc`)<br/>Bluetooth, Wi-Fi и драйверы античитов | Сохраняет магазин приложений, сеть и стабильную работу античитов |
+| **Классический UI и деблоат** | Старое ПКМ-меню Windows 10 (`{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}`)<br/>Классический `notepad.exe` (`UseFilter = 0`; UWP удаляется только при наличии `System32\notepad.exe`)<br/>Классический `PhotoViewer.dll` (при наличии) | Моментальный классический интерфейс без поломки отсутствующих компонентов на урезанных сборках |
+| **Steam и точное время** | x64 `NoSteamWebHelper` (`umpdc.dll` + `umpdc_system.dll`), `localconfig.vdf`<br/>Часовой пояс + разовая SNTP-синхронизация UDP `123` (`time.cloudflare.com`, `time.windows.com`, `pool.ntp.org`) | Убирает жор ОЗУ браузером Steam в игре без иконки в трее; точные часы без фоновых задач |
+
+## 2. Дополнительные модули
+
+| Скрипт | Что выставляется | Зачем это нужно |
+| :--- | :--- | :--- |
+| **`Win11-Network-Optimizer.ps1`** | Тюнинг TCP/IP стека и физического адаптера (`EEE`, энергосбережение, буферы, прерывания, NetBIOS/LLMNR/WPAD) | Снижает сетевые задержки при сохранении DNS и правил Брандмауэра |
+| **`Win11-Nvidia-Debloater.ps1`** | Чистая установка драйвера NVIDIA без телеметрии + импорт `NV-Global-Gaming.nip` / `NV-Compatible.nip` / `NV-Minimal.nip` | Убирает лишние фоновые контейнеры и задаёт чистый 3D-профиль |
+| **`Win11-Cleaner.ps1`** | Очистка шейдеров `D3DSCache`, `NVIDIA`, `AMD` (`-KeepShaders`), `%TEMP%`, `Windows\Temp`, `thumbcache_*.db`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, кэшей `Steam/Edge/Discord`, Event Logs (`-DryRun`, `-IncludeRecycleBin`) | Безопасно освобождает место на SSD без удаления паролей, закладок и сессий браузеров |
+| **`Win11-StartAllBack-Config.ps1`** | Экспортирует `.reg` бэкап с меткой времени перед применением настроек StartAllBack | Быстрый классический интерфейс с точкой восстановления |

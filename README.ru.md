@@ -170,10 +170,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 
 | Раздел | Что выставляется | Зачем это нужно |
 | :--- | :--- | :--- |
-| **ИИ, Recall и Copilot** | `AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`, `DisableClickToDo = 1`, откл. Paint AI | Запрещает фоновую индексацию экрана и лишние ИИ-сервисы |
-| **Телеметрия и реклама** | `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `10` ключей `ContentDeliveryManager`, `5` политик `CloudContent` | Отключает сбор диагностики, советы, рекламу в Пуске и автоустановку |
-| **Службы и UWP-деблоат** | Откл. `DiagTrack`, `SysMain`, `WerSvc`, `WSearch`, `WpcMonSvc`, службы Xbox (`XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`) + UWP-хлам | Освобождает ОЗУ и CPU; **Microsoft Store**, Wi-Fi, Bluetooth и Firewall остаются рабочими |
-| **Глубокая очистка** | Шейдеры DirectX/NVIDIA/AMD, `%TEMP%`, `Windows\Temp`, `thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, кэши `Steam/Edge/Discord`, Event Logs | Не трогает пароли, закладки, cookies, активные сессии браузеров и настройки папок (`-KeepShaders`, `-DryRun`) |
+| **ИИ, Recall и Copilot** | `AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`<br/>`DisableClickToDo = 1`, откл. Paint AI | Запрещает фоновую индексацию экрана и лишние ИИ-сервисы |
+| **Телеметрия и реклама** | `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`<br/>`10` ключей `ContentDeliveryManager`, `5` политик `CloudContent` | Отключает сбор диагностики, советы, рекламу в Пуске и автоустановку |
+| **Службы и UWP-деблоат** | Откл. `DiagTrack`, `SysMain`, `WerSvc`, `WSearch`, `WpcMonSvc`<br/>Службы Xbox (`XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`) + UWP-хлам | Освобождает ОЗУ и CPU; **Microsoft Store**, Wi-Fi, Bluetooth и Firewall остаются рабочими |
+| **Глубокая очистка** | Шейдеры DirectX/NVIDIA/AMD, `%TEMP%`, `Windows\Temp`<br/>`thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`<br/>Кэши `Steam/Edge/Discord`, журналы Event Logs | Не трогает пароли, закладки, cookies, активные сессии браузеров и настройки папок (`-KeepShaders`, `-DryRun`) |
 
 > Полная таблица всех параметров: **[`docs/TWEAKS.ru.md`](docs/TWEAKS.ru.md)** · Архитектура отката: **[`docs/ROLLBACK.ru.md`](docs/ROLLBACK.ru.md)**
 

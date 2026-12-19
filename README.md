@@ -170,10 +170,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1
 
 | Area | Applied Configuration | Why It Matters |
 | :--- | :--- | :--- |
-| **AI, Recall & Copilot** | `AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`, `DisableClickToDo = 1`, Paint AI off | Stops background screen indexing and AI snapshots |
-| **Telemetry & Ads** | `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `10` `ContentDeliveryManager` keys, `5` `CloudContent` policies | Removes OS telemetry, ads, tips, and forced app suggestions |
-| **Services & UWP Bloat** | Disables `DiagTrack`, `SysMain`, `WerSvc`, `WSearch`, `WpcMonSvc`, Xbox services (`XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`) + UWP bloat | Frees RAM & CPU cycles while keeping **Microsoft Store**, Wi-Fi, Bluetooth & Firewall working |
-| **Deep Cleaner** | DirectX/NVIDIA/AMD shaders, `%TEMP%`, `Windows\Temp`, `thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `Steam/Edge/Discord` caches, Event Logs | Preserves all browser passwords, bookmarks, cookies, active sessions, and folder views (`-KeepShaders`, `-DryRun`) |
+| **AI, Recall & Copilot** | `AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`<br/>`DisableClickToDo = 1`, Paint AI policies off | Stops background screen indexing and AI snapshots |
+| **Telemetry & Ads** | `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`<br/>`10` `ContentDeliveryManager` + `5` `CloudContent` keys | Removes OS telemetry, ads, tips, and forced app suggestions |
+| **Services & UWP Bloat** | Disables `DiagTrack`, `SysMain`, `WerSvc`, `WSearch`, `WpcMonSvc`<br/>Xbox services (`XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`) + UWP bloat | Frees RAM & CPU cycles while keeping **Microsoft Store**, Wi-Fi, Bluetooth & Firewall working |
+| **Deep Cleaner** | DirectX/NVIDIA/AMD shaders, `%TEMP%`, `Windows\Temp`<br/>`thumbcache`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`<br/>`Steam/Edge/Discord` caches, Event Logs | Preserves all browser passwords, bookmarks, cookies, active sessions, and folder views (`-KeepShaders`, `-DryRun`) |
 
 > Full key-by-key reference: **[`docs/TWEAKS.md`](docs/TWEAKS.md)** · Rollback architecture: **[`docs/ROLLBACK.md`](docs/ROLLBACK.md)**
 

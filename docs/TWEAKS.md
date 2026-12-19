@@ -3,39 +3,41 @@
 **English** · [Русский](TWEAKS.ru.md) · [Back to README](../README.md)
 
 ## 1. `Win11-System-Optimizer.ps1` (390+ Live Checks)
-- **GPU, Display & Latency:**
-  - `HwSchMode = 2` (Hardware-Accelerated GPU Scheduling enabled)
-  - `MPO` preserved (removes `OverlayTestMode` if disabled by third-party builds)
-  - `FSO` standard Windows 11 defaults (`GameDVR_FSEBehavior=0`, `GameDVR_FSEBehaviorMode=2`)
-  - `DirectXUserGlobalSettings`: `SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;`
-  - `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`, `AllowAutoGameMode = 1`, `AutoGameModeEnabled = 1`, `ShowStartupPanel = 0`
-  - `TdrLevel = 3`, `TdrDebugMode = 2` (prevents silent GPU hang without masking driver resets)
-  - `DisablePageCombining = 1` (applied conditionally when RAM >= 32 GB)
-  - `MemoryCompression` disabled to eliminate CPU compression overhead on 32+ GB systems
-  - `HibernateEnabled = 0`, `HibernateEnabledDefault = 0`, `HiberbootEnabled = 0`, `EnergyEstimationEnabled = 0`
-- **AI, Privacy, Telemetry & Security:**
-  - Disables Windows Recall & Click to Do (`AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`, `DisableClickToDo = 1`) and Paint AI (`DisableCocreator = 1`, `DisableGenerativeFill = 1`, `DisableImageCreator = 1`).
-  - Disables telemetry (`MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `DisableInventory = 1`, `AllowDeviceNameInTelemetry = 0`, `DoNotShowFeedbackNotifications = 1`, `LimitDiagnosticLogCollection = 1`, `LimitDumpCollection = 1`, `DisableFileSyncNGSC = 1`, `NumberOfSIUFInPeriod = 0`).
-  - Disables ads, suggestions, and Spotlight (`10` `ContentDeliveryManager` keys, `5` `CloudContent` policies, `DisableWindowsSpotlightFeatures = 1`, `Start_IrisRecommendations = 0`).
-  - Disables Remote Desktop/Assistance (`fDenyTSConnections = 1`, `fAllowToGetHelp = 0`, `fAllowUnsolicited = 0`), Password Reveal (`DisablePasswordReveal = 1`), Location Scripting (`DisableLocationScripting = 1`), Preview Builds (`AllowBuildPreview = 0`), and MRT WU offers (`DontOfferThroughWUAU = 1`, `DontReportInfectionInformation = 1`).
-- **Services & Scheduled Tasks:**
-  - Disables `WSearch`, `DiagTrack`, `dmwappushservice`, `WerSvc`, `SysMain`, `MapsBroker`, `RetailDemo`, `RemoteRegistry`, `Fax`, `wisvc`, `lfsvc`, `WbioSrvc`, `TrkWks`, `edgeupdate`, `WMPNetworkSvc`, `diagnosticshub.standardcollector.service`, `InventorySvc`, `ADPSvc`, `whesvc`, `wuqisvc`, `PushToInstall`, `CscService`, `fhsvc`, `WpcMonSvc`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc`.
-  - Sets `edgeupdatem` & `MicrosoftEdgeElevationService` to `Stopped` + `Manual`.
-  - Keeps Microsoft Store (`wuauserv`/`ClipSVC`), Windows Firewall (`BFE`/`mpssvc`), Bluetooth, Wi-Fi, and anti-cheats intact.
-- **Classic UX, Debloat, Steam & Time:**
-  - Restores **Classic Windows 10 Context Menu** (`{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}`), **Classic Notepad** (`UseFilter = 0`, removes `Microsoft.WindowsNotepad` only when `System32\notepad.exe` exists), and **Classic Photo Viewer** (`PhotoViewer.dll` if present).
-  - Installs x64-verified `NoSteamWebHelper` (`umpdc.dll` + `umpdc_system.dll`) silently without tray clutter and tunes `localconfig.vdf`.
-  - Sets timezone and runs a one-shot SNTP check (`time.cloudflare.com` / `time.windows.com` / `pool.ntp.org`, UDP `123`) with zero background tasks.
 
-## 2. `Win11-Network-Optimizer.ps1`
-- Configures TCP/IP parameters and physical NIC properties (`EEE`, power saving, interrupt/buffer tuning, NetBIOS/LLMNR/WPAD) while preserving DNS settings, VPNs, and firewall rules.
+### GPU, Display & Latency
 
-## 3. `Win11-Nvidia-Debloater.ps1`
-- Clean NVIDIA driver setup without telemetry bloat + `.nip` gaming profile import (`NV-Global-Gaming.nip`, `NV-Compatible.nip`, `NV-Minimal.nip`).
+| Area | Applied Configuration | Why It Matters |
+| :--- | :--- | :--- |
+| **GPU Scheduling** | `HwSchMode = 2` (HAGS enabled) | Moves GPU scheduling closer to hardware to lower queue latency |
+| **MPO & FSO** | `OverlayTestMode` removed (MPO enabled)<br/>`GameDVR_FSEBehavior = 0`, `GameDVR_FSEBehaviorMode = 2` | Restores clean DWM overlay composition and standard FSO flip behavior |
+| **Windowed Optimizations** | `DirectXUserGlobalSettings`:<br/>`SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;` | Optimal DXGI flip-model presentation in borderless/windowed games |
+| **Scheduler & Game Mode** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`<br/>`AllowAutoGameMode = 1`, `AutoGameModeEnabled = 1`, `ShowStartupPanel = 0` | Prioritizes foreground game threads without starving background audio/input |
+| **GPU TDR Recovery** | `TdrLevel = 3`, `TdrDebugMode = 2` | Prevents silent GPU hangs while preserving safe driver recovery |
+| **Memory & Power** | `MemoryCompression = False`, `DisablePageCombining = 1` (`>= 32 GB`)<br/>`HibernateEnabled = 0`, `HibernateEnabledDefault = 0`, `HiberbootEnabled = 0`<br/>`EnergyEstimationEnabled = 0` | Eliminates CPU memory-compression overhead and Fast Startup sleep stalls |
 
-## 4. `Win11-Cleaner.ps1`
-- Cleans shader caches (`D3DSCache`, `NVIDIA`, `AMD` — skippable via `-KeepShaders`), `%TEMP%`, `Windows\Temp`, `thumbcache_*.db`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `Steam/Edge/Discord` cache folders, and Event Logs (`wevtutil`).
-- Supports `-DryRun` size estimation and `-IncludeRecycleBin` opt-in without touching browser passwords, sessions, or bookmarks.
+### AI, Privacy, Telemetry & Security
 
-## 5. `Win11-StartAllBack-Config.ps1`
-- Exports a timestamped `.reg` backup before applying classic StartAllBack taskbar/Explorer preferences.
+| Area | Applied Configuration | Why It Matters |
+| :--- | :--- | :--- |
+| **Windows Recall & AI** | `AllowRecallEnablement = 0`, `DisableAIDataAnalysis = 1`<br/>`DisableClickToDo = 1`, Paint AI (`DisableCocreator`, `DisableGenerativeFill`, `DisableImageCreator`) | Stops background screen indexing, AI snapshots, and generative Paint bloat |
+| **Telemetry & Diagnostics** | `MaxTelemetryAllowed = 0`, `CEIPEnable = 0`, `DisableInventory = 1`<br/>`AllowDeviceNameInTelemetry = 0`, `DoNotShowFeedbackNotifications = 1`<br/>`LimitDiagnosticLogCollection = 1`, `LimitDumpCollection = 1`<br/>`DisableFileSyncNGSC = 1`, `NumberOfSIUFInPeriod = 0` | Blocks OS telemetry pipelines, feedback popups, and OneDrive policy sync |
+| **Ads, Tips & Spotlight** | `10` `ContentDeliveryManager` keys (`0`), `5` `CloudContent` policies (`1`)<br/>`DisableWindowsSpotlightFeatures = 1`, `Start_IrisRecommendations = 0` | Removes Start menu recommendations, ads, and silent app installations |
+| **Security & Remote Access** | `fDenyTSConnections = 1`, `fAllowToGetHelp = 0`, `fAllowUnsolicited = 0`<br/>`DisablePasswordReveal = 1`, `DisableLocationScripting = 1`<br/>`AllowBuildPreview = 0`, `DontOfferThroughWUAU = 1`, `DontReportInfectionInformation = 1` | Disables Remote Desktop/Assistance, Insider previews, and MRT WU offers |
+
+### Services, Debloat, Classic UX & Steam
+
+| Area | Applied Configuration | Why It Matters |
+| :--- | :--- | :--- |
+| **Disabled Services** | `WSearch`, `DiagTrack`, `dmwappushservice`, `WerSvc`, `SysMain`, `MapsBroker`<br/>`RetailDemo`, `RemoteRegistry`, `Fax`, `wisvc`, `lfsvc`, `WbioSrvc`, `TrkWks`<br/>`edgeupdate`, `WMPNetworkSvc`, `diagnosticshub.standardcollector.service`<br/>`InventorySvc`, `ADPSvc`, `whesvc`, `wuqisvc`, `PushToInstall`, `CscService`<br/>`fhsvc`, `WpcMonSvc`, `XblAuthManager`, `XblGameSave`, `XboxNetApiSvc`, `XboxGipSvc` | Stops background indexing, telemetry, and Xbox service overhead (`edgeupdatem` & `MicrosoftEdgeElevationService` kept `Stopped` + `Manual`) |
+| **Preserved Core Services** | Microsoft Store (`wuauserv`, `ClipSVC`), Firewall (`BFE`, `mpssvc`)<br/>Bluetooth, Wi-Fi, and anti-cheat drivers | Keeps OS updates for Store, networking, and competitive anti-cheats working |
+| **Classic UX & Debloat** | Win10 right-click menu (`{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}`)<br/>Classic `notepad.exe` (`UseFilter = 0`; removes UWP only if `System32\notepad.exe` exists)<br/>Classic `PhotoViewer.dll` (when present) | Instant classic desktop shell without breaking missing binaries on custom builds |
+| **Steam & Time Sync** | x64 `NoSteamWebHelper` (`umpdc.dll` + `umpdc_system.dll`), `localconfig.vdf`<br/>Timezone + one-shot UDP `123` SNTP (`time.cloudflare.com`, `time.windows.com`, `pool.ntp.org`) | Frees Steam CEF RAM during games without tray clutter; accurate clock with zero background tasks |
+
+## 2. Companion Modules
+
+| Script | Applied Configuration | Why It Matters |
+| :--- | :--- | :--- |
+| **`Win11-Network-Optimizer.ps1`** | Tunes TCP/IP stack and physical NIC (`EEE`, power saving, buffers, interrupts, NetBIOS/LLMNR/WPAD) | Reduces network jitter while preserving DNS settings and Firewall rules |
+| **`Win11-Nvidia-Debloater.ps1`** | Clean NVIDIA driver installation without telemetry + imports `NV-Global-Gaming.nip` / `NV-Compatible.nip` / `NV-Minimal.nip` | Removes telemetry containers and applies deterministic 3D settings |
+| **`Win11-Cleaner.ps1`** | Cleans `D3DSCache`, `NVIDIA`, `AMD` shaders (`-KeepShaders`), `%TEMP%`, `Windows\Temp`, `thumbcache_*.db`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `Steam/Edge/Discord` caches, Event Logs (`-DryRun`, `-IncludeRecycleBin`) | Frees SSD space safely without touching passwords, bookmarks, or browser sessions |
+| **`Win11-StartAllBack-Config.ps1`** | Exports timestamped `.reg` backup before applying classic StartAllBack taskbar/Explorer config | Clean classic shell with safe `.reg` restore point |
