@@ -1,0 +1,8 @@
+backups/
+logs/
+*.log
+*.bak
+*.tmp
+*.user
+Thumbs.db
+desktop.ini

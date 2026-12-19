@@ -1,0 +1,213 @@
+﻿#Requires -Version 5.1
+<#
+.SYNOPSIS
+    Отдельный идемпотентный твик интернета/сети (без изменения DNS).
+    Отключает энергосбережение физического адаптера, Interrupt Moderation, Flow Control, NetBIOS и LLMNR.
+    Статические оффлоады (Checksum, LSO) и RSS сохраняются. Запускать от имени Администратора.
+#>
+
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$scriptSw = [System.Diagnostics.Stopwatch]::StartNew()
+$netStats = @{ Applied = 0; AlreadyValid = 0; Warnings = 0; Errors = 0; NotApplicable = 0 }
+
+function Write-StatSection {
+    param(
+        [Parameter(Mandatory)][string]$Title,
+        [Parameter(Mandatory)][object[]]$Rows,
+        [int]$LabelWidth = 30,
+        [int]$LineWidth  = 78
+    )
+    $ansiRegex = '\x1B\[[0-9;]*m'
+    $maxLabel = $LabelWidth
+    foreach ($r in $Rows) {
+        $vis = ([regex]::Replace([string]$r.Label, $ansiRegex, '')).Length
+        if ($vis -gt $maxLabel) { $maxLabel = $vis }
+    }
+    $maxRowWidth = $LineWidth
+    foreach ($r in $Rows) {
+        $valVis = ([regex]::Replace([string]$r.Value, $ansiRegex, '')).Length
+        $totalVis = 2 + $maxLabel + 3 + $valVis
+        if ($totalVis -gt $maxRowWidth) { $maxRowWidth = $totalVis }
+    }
+    $bar = '=' * $maxRowWidth
+    Write-Host ''
+    Write-Host $bar -ForegroundColor Cyan
+    Write-Host ("  {0}" -f $Title) -ForegroundColor Cyan
+    Write-Host $bar -ForegroundColor Cyan
+    foreach ($r in $Rows) {
+        $lbl = [string]$r.Label
+        $visLen = ([regex]::Replace($lbl, $ansiRegex, '')).Length
+        $pad = ' ' * [math]::Max(1, ($maxLabel - $visLen))
+        $col = if ($r.PSObject.Properties['Color'] -and $r.Color) { $r.Color } else { [ConsoleColor]::White }
+        Write-Host ("  {0}{1} : {2}" -f $lbl, $pad, $r.Value) -ForegroundColor $col
+    }
+    Write-Host $bar -ForegroundColor Cyan
+}
+
+$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) {
+    Write-Host "Запустите PowerShell от имени Администратора!" -ForegroundColor Red
+    exit 1
+}
+
+$physicalUp = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' -and $_.HardwareInterface -eq $true })
+if ($physicalUp.Count -eq 0) {
+    Write-Host '[NOT APPLICABLE] Активный физический сетевой адаптер не найден.' -ForegroundColor Yellow
+    exit 0
+}
+
+$changes = @(
+    @{ Keyword = '*EEE';                 Value = 0; Desc = 'Energy-Efficient Ethernet' },
+    @{ Keyword = 'AdvancedEEE';          Value = 0; Desc = 'Advanced EEE' },
+    @{ Keyword = 'EnableGreenEthernet';  Value = 0; Desc = 'Green Ethernet' },
+    @{ Keyword = 'PowerSavingMode';      Value = 0; Desc = 'Power Saving Mode' },
+    @{ Keyword = '*FlowControl';         Value = 0; Desc = 'Flow Control' },
+    @{ Keyword = '*InterruptModeration'; Value = 0; Desc = 'Interrupt Moderation' },
+    @{ Keyword = '*SelectiveSuspend';    Value = 0; Desc = 'Selective Suspend' },
+    @{ Keyword = 'GigaLite';             Value = 0; Desc = 'Gigabit Lite' },
+    @{ Keyword = '*PMARPOffload';        Value = 0; Desc = 'ARP Offload' },
+    @{ Keyword = '*PMNSOffload';         Value = 0; Desc = 'NS Offload' },
+    @{ Keyword = '*WakeOnMagicPacket';   Value = 0; Desc = 'Wake on Magic Packet' },
+    @{ Keyword = '*WakeOnPattern';       Value = 0; Desc = 'Wake on pattern match' },
+    @{ Keyword = 'S5WakeOnLan';          Value = 0; Desc = 'Shutdown Wake-On-Lan' },
+    @{ Keyword = 'ULPMode';              Value = 0; Desc = 'Ultra Low Power Mode' },
+    @{ Keyword = 'SipsEnabled';          Value = 0; Desc = 'System Idle Power Saver' },
+    @{ Keyword = 'EEELinkAdvertisement'; Value = 0; Desc = 'EEE Link Advertisement' },
+    @{ Keyword = 'WakeOnLink';           Value = 0; Desc = 'Wake on Link' }
+)
+
+foreach ($adapter in $physicalUp) {
+    Write-Host "Адаптер: $($adapter.Name) ($($adapter.InterfaceDescription))" -ForegroundColor Cyan
+    $changedCount = 0
+    foreach ($c in $changes) {
+        $prop = Get-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -ErrorAction SilentlyContinue
+        if (-not $prop) { continue }
+
+        $current = ($prop.RegistryValue | Select-Object -First 1)
+        if ("$current" -eq "$($c.Value)") {
+            Write-Host "  [УЖЕ НАСТРОЕНО] $($c.Desc): уже Disabled" -ForegroundColor DarkGray
+            $netStats.AlreadyValid++
+            continue
+        }
+
+        Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -RegistryValue $c.Value -NoRestart
+        $after = (Get-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword).RegistryValue | Select-Object -First 1
+        if ("$after" -ne "$($c.Value)") {
+            Write-Host "  [ОШИБКА] Верификация не пройдена для $($adapter.Name)\$($c.Keyword)" -ForegroundColor Red
+            $netStats.Errors++
+            throw "Верификация не пройдена для $($adapter.Name)\$($c.Keyword)"
+        }
+        Write-Host "  [ПРИМЕНЕНО] $($c.Desc) -> Disabled (проверено)" -ForegroundColor Green
+        $netStats.Applied++
+        $changedCount++
+    }
+
+    if ($changedCount -gt 0) {
+        Write-Host "Перезапуск адаптера $($adapter.Name) ($changedCount изм.)..." -ForegroundColor Cyan
+        Restart-NetAdapter -Name $adapter.Name
+        Write-Host "  [PASS] Адаптер $($adapter.Name) перезапущен." -ForegroundColor Green
+    } else {
+        Write-Host "  [SKIPPED] Все параметры $($adapter.Name) уже применены, перезапуск не требуется." -ForegroundColor DarkGray
+    }
+
+    # Отключение IPv6 и лишних сетевых привязок (оставляем только IPv4 и базовую локальную сеть)
+    $bindingsToDisable = @(
+        @{ Id = 'ms_tcpip6'; Desc = 'IPv6 (TCP/IPv6)' },
+        @{ Id = 'ms_lldp';   Desc = 'Microsoft LLDP Protocol Driver' },
+        @{ Id = 'ms_lltdio'; Desc = 'Link-Layer Topology Discovery Mapper I/O' },
+        @{ Id = 'ms_rspndr'; Desc = 'Link-Layer Topology Discovery Responder' },
+        @{ Id = 'ms_pacer';  Desc = 'QoS Packet Scheduler' }
+    )
+    foreach ($b in $bindingsToDisable) {
+        $curBind = Get-NetAdapterBinding -Name $adapter.Name -ComponentID $b.Id -ErrorAction SilentlyContinue
+        if (-not $curBind) { continue }
+        if (-not $curBind.Enabled) {
+            Write-Host "  [УЖЕ НАСТРОЕНО] $($b.Desc): уже Disabled" -ForegroundColor DarkGray
+            $netStats.AlreadyValid++
+            continue
+        }
+        Disable-NetAdapterBinding -Name $adapter.Name -ComponentID $b.Id -ErrorAction SilentlyContinue
+        $afterBind = Get-NetAdapterBinding -Name $adapter.Name -ComponentID $b.Id -ErrorAction SilentlyContinue
+        if ($afterBind -and -not $afterBind.Enabled) {
+            Write-Host "  [ПРИМЕНЕНО] $($b.Desc) -> Disabled (проверено)" -ForegroundColor Green
+            $netStats.Applied++
+        } else {
+            Write-Host "  [ВНИМАНИЕ] Не удалось отключить привязку $($b.Id)" -ForegroundColor Yellow
+            $netStats.Warnings++
+        }
+    }
+
+    # NetBIOS over TCP/IP = Disabled (2)
+    $netbtPath = "HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_$($adapter.InterfaceGuid)"
+    if (Test-Path -LiteralPath $netbtPath) {
+        $nb = (Get-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -ErrorAction SilentlyContinue).NetbiosOptions
+        if ($nb -ne 2) {
+            Set-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -Value 2 -Type DWord -Force
+            $nbAfter = (Get-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -ErrorAction SilentlyContinue).NetbiosOptions
+            if ($nbAfter -ne 2) {
+                Write-Host "  [ОШИБКА] Верификация NetbiosOptions не пройдена ($nbAfter)" -ForegroundColor Red
+                $netStats.Errors++
+                throw "Верификация NetbiosOptions не пройдена для $netbtPath"
+            }
+            Write-Host '  [ПРИМЕНЕНО] NetbiosOptions = 2 (Disabled, проверено)' -ForegroundColor Green
+            $netStats.Applied++
+        } else {
+            Write-Host '  [УЖЕ НАСТРОЕНО] NetbiosOptions уже = 2 (Disabled)' -ForegroundColor DarkGray
+            $netStats.AlreadyValid++
+        }
+    } else {
+        Write-Host "  [ПРОПУЩЕНО] Ветка NetBT не найдена: $netbtPath" -ForegroundColor DarkGray
+        $netStats.NotApplicable++
+    }
+}
+
+# LLMNR = Disabled (0) + mDNS = Disabled (0) + LMHOSTS = Disabled (0) + WPAD = Disabled (1)
+$netRegTweaks = @(
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient'; Name = 'EnableMulticast'; Value = 0; Desc = 'LLMNR (EnableMulticast)' },
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters'; Name = 'EnableMDNS'; Value = 0; Desc = 'mDNS (EnableMDNS)' },
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters'; Name = 'EnableLMHOSTS'; Value = 0; Desc = 'LMHOSTS Lookup' },
+    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\WinHttp'; Name = 'DisableWpad'; Value = 1; Desc = 'WPAD Auto-Proxy (WinHttp)' },
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'; Name = 'AutoDetect'; Value = 0; Desc = 'WPAD Auto-Detect (IE/WinINet)' }
+)
+foreach ($nr in $netRegTweaks) {
+    if (-not (Test-Path -LiteralPath $nr.Path)) { New-Item -Path $nr.Path -Force | Out-Null }
+    $curVal = (Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue).($nr.Name)
+    if ($curVal -ne $nr.Value) {
+        Set-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -Value $nr.Value -Type DWord -Force
+        $afterVal = (Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue).($nr.Name)
+        if ($afterVal -ne $nr.Value) {
+            Write-Host "  [ОШИБКА] Верификация $($nr.Desc) не пройдена ($afterVal)" -ForegroundColor Red
+            $netStats.Errors++
+            throw "Верификация $($nr.Desc) не пройдена"
+        }
+        Write-Host "  [ПРИМЕНЕНО] $($nr.Desc) = $($nr.Value) (проверено)" -ForegroundColor Green
+        $netStats.Applied++
+    } else {
+        Write-Host "  [УЖЕ НАСТРОЕНО] $($nr.Desc) уже = $($nr.Value)" -ForegroundColor DarkGray
+        $netStats.AlreadyValid++
+    }
+}
+
+$scriptSw.Stop()
+$icNet = [System.Globalization.CultureInfo]::InvariantCulture
+$elapsedNet = ([math]::Round($scriptSw.Elapsed.TotalSeconds, 1)).ToString('0.0', $icNet)
+$totalNet = $netStats.Applied + $netStats.AlreadyValid + $netStats.Errors + $netStats.NotApplicable
+$denomNet = [math]::Max(1, ($netStats.Applied + $netStats.AlreadyValid + $netStats.Errors))
+$pctNet = ([math]::Round((($netStats.Applied + $netStats.AlreadyValid) / $denomNet) * 100, 1)).ToString('0.#', $icNet)
+$verdictNet = if ($netStats.Errors -gt 0) { 'С ОШИБКАМИ' } elseif ($netStats.Warnings -gt 0) { 'ВЫПОЛНЕНО С ПРЕДУПРЕЖДЕНИЯМИ' } else { 'УСПЕШНО' }
+$vColNet = if ($netStats.Errors -gt 0) { 'Red' } elseif ($netStats.Warnings -gt 0) { 'Yellow' } else { 'Green' }
+
+$netRows = @(
+    [pscustomobject]@{ Label = 'Активных адаптеров';             Value = "$($physicalUp.Count)"; Color = 'White' },
+    [pscustomobject]@{ Label = 'Всего проверено параметров';     Value = "$totalNet"; Color = 'White' },
+    [pscustomobject]@{ Label = 'Успешно применено';              Value = "$($netStats.Applied)"; Color = 'Green' },
+    [pscustomobject]@{ Label = 'Уже имело правильные значения';  Value = "$($netStats.AlreadyValid)"; Color = 'Gray' },
+    [pscustomobject]@{ Label = 'Предупреждений';                 Value = "$($netStats.Warnings)"; Color = $(if ($netStats.Warnings -gt 0) { 'Yellow' } else { 'Gray' }) },
+    [pscustomobject]@{ Label = 'Ошибок / не применилось';        Value = "$($netStats.Errors)"; Color = $(if ($netStats.Errors -gt 0) { 'Red' } else { 'Green' }) },
+    [pscustomobject]@{ Label = 'Пропущено (не применимо)';       Value = "$($netStats.NotApplicable)"; Color = 'DarkGray' },
+    [pscustomobject]@{ Label = 'Процент успешной проверки';      Value = ("{0}% | Время: {1} сек" -f $pctNet, $elapsedNet); Color = 'Cyan' },
+    [pscustomobject]@{ Label = 'Итоговый статус';                Value = $verdictNet; Color = $vColNet }
+)
+Write-StatSection -Title 'ЖИВАЯ СТАТИСТИКА СЕТИ (ПРИМЕНЕНИЕ)' -Rows $netRows -LabelWidth 30 -LineWidth 78
+Write-Host ''
