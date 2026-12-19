@@ -44,8 +44,28 @@ $ErrorActionPreference = 'Stop'
 
 $Root      = $PSScriptRoot
 $BackupDir = Join-Path $Root 'backups'
+$LogDir    = Join-Path $Root 'logs'
 $Utf8Bom   = [System.Text.UTF8Encoding]::new($true)
 $Timestamp = Get-Date -Format 'yyyyMMdd_HHmmss'
+$script:RunLogFile     = Join-Path $LogDir ("optimizer_{0}.log" -f (Get-Date -Format 'yyyy-MM-dd'))
+$script:InitialLogFile = $null
+try {
+    if (-not (Test-Path -LiteralPath $LogDir)) {
+        New-Item -ItemType Directory -Path $LogDir -Force -ErrorAction Stop | Out-Null
+    }
+    $initCand = Join-Path $LogDir 'optimizer_initial.log'
+    if (-not (Test-Path -LiteralPath $initCand)) {
+        $script:InitialLogFile = $initCand
+    }
+    $hdr = "`r`n=== Run: {0} | Mode: {1} | Build: {2} ===" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Mode, [System.Environment]::OSVersion.Version.Build
+    [System.IO.File]::AppendAllText($script:RunLogFile, $hdr + "`r`n", $Utf8Bom)
+    if ($script:InitialLogFile) {
+        [System.IO.File]::AppendAllText($script:InitialLogFile, $hdr + "`r`n", $Utf8Bom)
+    }
+} catch {
+    $script:RunLogFile = $null
+    $script:InitialLogFile = $null
+}
 
 $script:QaStats = @{
     Applied        = 0
@@ -152,6 +172,12 @@ function Write-Log {
         $line = "[{0:HH:mm:ss}] {1}" -f (Get-Date), $ruMsg
     }
     Write-Host $line -ForegroundColor $Color
+    if ($script:RunLogFile) {
+        try { [System.IO.File]::AppendAllText($script:RunLogFile, $line + "`r`n", $Utf8Bom) } catch {}
+    }
+    if ($script:InitialLogFile) {
+        try { [System.IO.File]::AppendAllText($script:InitialLogFile, $line + "`r`n", $Utf8Bom) } catch {}
+    }
 }
 
 function Write-SectionBanner {
