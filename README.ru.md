@@ -396,13 +396,27 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 - **Участие в разработке:** Перед отправкой Pull Request или Issue изучите [`CONTRIBUTING.md`](CONTRIBUTING.md) и [`SECURITY.md`](SECURITY.md).
 - **История версий:** Проверенный список изменений доступен в [`CHANGELOG.md`](CHANGELOG.md).
 
+---
+
+## 🏷️ Теги поиска (Topics)
+
+`windows-11` · `windows-optimizer` · `gaming-optimization` · `input-lag` · `latency-optimization` · `windows-tweaks` · `powershell` · `windows-debloat` · `nvidia-optimization` · `network-optimization` · `registry-tweaks` · `telemetry-blocker` · `custom-windows` · `rollback`
+
+---
+
 <div align="center">
+
+### 🌐 Сообщество и обновления · NexCore PC / Vektor010
+
+> Подписывайся, чтобы не пропускать новые утилиты, конфиги, тесты и обновления:
+
+[![Telegram](https://img.shields.io/badge/Telegram-%40nexcorepc-080D18?style=for-the-badge&logo=telegram&logoColor=42DDF5)](https://t.me/nexcorepc/)
+[![YouTube](https://img.shields.io/badge/YouTube-%40Skylake159-080D18?style=for-the-badge&logo=youtube&logoColor=FF2E93)](https://www.youtube.com/@Skylake159/videos)
+[![Steam](https://img.shields.io/badge/Steam-159rus-080D18?style=for-the-badge&logo=steam&logoColor=A78BFA)](https://steamcommunity.com/id/159rus/)
+[![GitHub](https://img.shields.io/badge/GitHub-Vektor010-080D18?style=for-the-badge&logo=github&logoColor=42DDF5)](https://github.com/Vektor010)
 
 <br/>
 
-[![Telegram](https://img.shields.io/badge/Telegram-%40nexcorepc-0A0F1A?style=for-the-badge&logo=telegram&logoColor=00F0FF)](https://t.me/nexcorepc/)
-[![YouTube](https://img.shields.io/badge/YouTube-%40Skylake159-0A0F1A?style=for-the-badge&logo=youtube&logoColor=FF2E93)](https://www.youtube.com/@Skylake159/videos)
-[![Steam](https://img.shields.io/badge/Steam-159rus-0A0F1A?style=for-the-badge&logo=steam&logoColor=8B5CF6)](https://steamcommunity.com/id/159rus/)
-[![GitHub](https://img.shields.io/badge/GitHub-Vektor010-0A0F1A?style=for-the-badge&logo=github&logoColor=00F0FF)](https://github.com/Vektor010)
+<sub>⭐ Если проект оказался полезен — поставь <b>Star</b> репозиторию и заходи в наш Telegram! Это лучшая мотивация для новых обновлений.</sub>
 
 </div>
