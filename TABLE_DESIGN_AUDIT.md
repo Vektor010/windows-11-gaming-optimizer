@@ -23,7 +23,7 @@
 | Rule Category | Standard Applied Across Repository |
 | :--- | :--- |
 | **Column Alignment** | Text & identifiers left-aligned (`:---`); status icons (`✅`/`❌`), dimensions, and integer counts centered (`:---:`); byte/file sizes right-aligned (`---:`) |
-| **Headers & Naming** | Consistent concise headers (`Area \| Applied Configuration \| Why It Matters` in EN; `Раздел \| Что выставляется \| Зачем это нужно` in RU) |
+| **Headers & Naming** | Consistent concise headers (`Area / Applied Configuration / Why It Matters` in EN; `Раздел / Что выставляется / Зачем это нужно` in RU) |
 | **Line Density & Wrapping** | Long lists of registry keys, services, or folder paths broken cleanly with `<br/>` (~55–75 chars per visual line) for balanced Desktop & Mobile rendering |
 | **Empty Cells & Parity** | Zero empty cells; strict 1:1 structural and semantic parity between English and Russian documents |
 | **GitHub Compatibility** | Pure GitHub Flavored Markdown + `<br/>` only (no unsupported CSS/HTML hacks) |
@@ -46,7 +46,7 @@
 ## 4. Automated Validation Results
 
 - **Total Markdown Files Audited:** `10`
-- **Total Tables Validated:** `29`
+- **Total Tables Validated:** `30`
 - **Column-Count Mismatches:** `0`
 - **Empty Cells:** `0`
 - **PowerShell Scripts Modified:** `0` (`ChangedPSFiles=0`)
