@@ -31,13 +31,13 @@ To guarantee smooth auto-playing animations across GitHub desktop and mobile wit
 
 | Output Asset | Dimensions | Verified Frames | File Size | Source AI Render (`assets/sources/`) |
 | :--- | :---: | :---: | ---: | :--- |
-| `assets/banner.gif` | `880x290` | **24** | `2445.4 KB` | `assets/sources/banner.jpg` |
-| `assets/system_optimization.gif` | `720x240` | **24** | `1563.8 KB` | `assets/sources/system_optimization.jpg` |
-| `assets/network_latency.gif` | `720x240` | **24** | `1677.4 KB` | `assets/sources/network_latency.jpg` |
-| `assets/nvidia_optimization.gif` | `720x240` | **24** | `1670.2 KB` | `assets/sources/nvidia_optimization.jpg` |
-| `assets/privacy_security.gif` | `720x240` | **24** | `1356.1 KB` | `assets/sources/privacy_security.jpg` |
-| `assets/backup_rollback.gif` | `720x240` | **24** | `1561.5 KB` | `assets/sources/backup_rollback.jpg` |
-| `assets/gaming_performance.gif` | `720x240` | **24** | `1718.3 KB` | `assets/sources/gaming_performance.jpg` |
+| `assets/banner.gif` | `920x340` | **24** | `3147.5 KB` | `assets/sources/banner.jpg` |
+| `assets/system_optimization.gif` | `768x340` | **24** | `2520.5 KB` | `assets/sources/system_optimization.jpg` |
+| `assets/network_latency.gif` | `768x340` | **24** | `2713.8 KB` | `assets/sources/network_latency.jpg` |
+| `assets/nvidia_optimization.gif` | `768x340` | **24** | `2718.7 KB` | `assets/sources/nvidia_optimization.jpg` |
+| `assets/privacy_security.gif` | `768x340` | **24** | `2096.0 KB` | `assets/sources/privacy_security.jpg` |
+| `assets/backup_rollback.gif` | `768x340` | **24** | `2506.9 KB` | `assets/sources/backup_rollback.jpg` |
+| `assets/gaming_performance.gif` | `768x340` | **24** | `2793.4 KB` | `assets/sources/gaming_performance.jpg` |
 | `assets/before_bloat.jpg` | `1344x756` | Static | `869.6 KB` | `assets/sources/before_bloat.jpg` |
 | `assets/after_optimized.jpg` | `1344x756` | Static | `673.5 KB` | `assets/sources/after_optimized.jpg` |
 | `assets/architecture.svg` | `1200x340` | 60fps CSS/SMIL | `4.5 KB` | Vector SVG |
