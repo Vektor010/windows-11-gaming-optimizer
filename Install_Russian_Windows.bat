@@ -143,15 +143,7 @@ $screenshotsGuid = "{B7BEDE81-DF94-4682-A7D8-57A52620B86F}"
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v $screenshotsGuid /t REG_EXPAND_SZ /d "%USERPROFILE%\Pictures\Screenshots" /f 2>&1 | Out-Null
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders" /v $screenshotsGuid /t REG_SZ /d $screenshotsDir /f 2>&1 | Out-Null
 
-# Сетевые настройки для игр (без вредных твиков)
-Set-NetOffloadGlobalSetting -PacketCoalescingFilter Disabled -ErrorAction SilentlyContinue
-Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | ForEach-Object {
-    Disable-NetAdapterBinding -Name $_.Name -ComponentID ms_tcpip6 -ErrorAction SilentlyContinue
-    Set-NetAdapterAdvancedProperty -Name $_.Name -DisplayName "Green Ethernet" -DisplayValue "Disabled" -ErrorAction SilentlyContinue
-    Set-NetAdapterAdvancedProperty -Name $_.Name -DisplayName "Energy-Efficient Ethernet" -DisplayValue "Disabled" -ErrorAction SilentlyContinue
-}
-
-Write-Host "  Язык, регион, скриншоты и сеть настроены (ru-RU, Russia, IPv6/EEE/Coalescing Off)." -ForegroundColor Green
+Write-Host "  Язык, регион и папка скриншотов настроены (ru-RU, Russia)." -ForegroundColor Green
 
 # 5. Отключение обратно всех лишних служб (Store / Update / Xbox / EdgeUpdate)
 Write-Host "`n[5/5] Отключение обратно служб Store, обновлений и Xbox..." -ForegroundColor Yellow
