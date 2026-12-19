@@ -1386,7 +1386,10 @@ $powerTweaks = @(
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = '6738e2c4-e8a5-4a42-b16a-e040e769756e'; Val = 0;   Desc = 'HDD Idle Timeout (AC)' },
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'd639518a-e56d-4345-8af2-b9f32fb26109'; Val = 0;   Desc = 'Primary NVMe Idle Timeout (AC)' },
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'd3d55efd-c1ff-424e-9dc3-441be7833010'; Val = 0;   Desc = 'Secondary NVMe Idle Timeout (AC)' },
+    @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'fc7372b6-ab2d-43ee-8797-15e9841f2cca'; Val = 0;   Desc = 'NVMe NOPPME (AC)' },
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = '0b2d69d7-a2a1-449c-9680-f91c70521c60'; Val = 0;   Desc = 'AHCI HIPM/DIPM (AC)' },
+    @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'dab60367-53fe-4fbc-825e-521d069d2456'; Val = 0;   Desc = 'AHCI Link Power Management Adaptive (AC)' },
+    @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = '80e3c60e-bb94-4ad8-bbe0-0d3195efc663'; Val = 0;   Desc = 'Disk Burst Ignore Time (AC)' },
     @{ Sub = '238c9fa8-0aad-41ed-83f4-97be242c8f20'; Set = '29f6c1db-86da-48c5-9fdb-f2b67b1f44da'; Val = 0;   Desc = 'Sleep Idle Timeout (AC: Never)' },
     @{ Sub = '238c9fa8-0aad-41ed-83f4-97be242c8f20'; Set = '9d7815a6-7ee4-497e-8888-515a05f02364'; Val = 0;   Desc = 'Hibernate Idle Timeout (AC: Never)' },
     @{ Sub = '7516b95f-f776-4464-8c53-06167f40cc99'; Set = '3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e'; Val = 1200; Desc = 'Display Idle Timeout (AC: 20 min)' }

@@ -261,10 +261,10 @@ Each of the 5 modules is independent—you only run what you need.
 
 ### Option A · Download Ready-to-Run ZIP (Recommended for Beginners)
 
-1. Go to [**Releases → Latest (`v1.0.1`)**](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest) and download **`Win11-Gaming-Optimizer-v1.0.1.zip`**.
-2. Right-click the ZIP → **Extract All...** (e.g. to `C:\Win11-Optimizer`), and read `README_START.txt`.
-3. Click **Start**, type `PowerShell`, right-click **Windows PowerShell** → **Run as administrator**.
-4. Move into your extracted folder (`cd C:\Win11-Optimizer`) and run **Audit** first, then **Apply**:
+1. Go to [**Releases → Latest (`v1.0.1`)**](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest) and download **`Win11-Gaming-Optimizer-v1.0.1.zip`** (or clone the repo).
+2. Right-click the ZIP → **Extract All...** (e.g. to `C:\Win11-Optimizer`).
+3. **Easiest way:** Double-click **`Start-Optimizer.bat`** (Windows opens `.ps1` files in Notepad by default—the `.bat` launcher automatically requests Admin rights, unblocks downloaded `.ps1` files, and gives you a simple `1–9` menu).
+4. Or run manually in **Windows PowerShell (Administrator)**:
 
 ```powershell
 # Step 1: Safe scan (changes NOTHING on your PC)
