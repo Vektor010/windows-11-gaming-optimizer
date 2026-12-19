@@ -76,7 +76,7 @@
 ## 🚀 Quick Start
 
 **For Beginners (Safe 3-Step Flow):**
-1. Clone or download ZIP and open **PowerShell** (`powershell.exe`) **as Administrator**:
+1. Download **`Win11-Gaming-Optimizer-v1.0.1.zip`** from [**Releases → Latest**](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest) (extract it and read `README_START.txt`), or clone via Git, then open **PowerShell** (`powershell.exe`) **as Administrator**:
 
 ```powershell
 git clone https://github.com/Vektor010/windows-11-gaming-optimizer.git

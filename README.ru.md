@@ -76,7 +76,7 @@
 ## 🚀 Быстрый старт
 
 **Для новичков (3 безопасных шага):**
-1. Скачайте репозиторий и откройте **PowerShell** (`powershell.exe`) **от имени Администратора**:
+1. Скачайте готовый архив **`Win11-Gaming-Optimizer-v1.0.1.zip`** со страницы [**Releases → Latest**](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest) (распакуйте — внутри есть `README_START.txt` с инструкцией по всем 5 файлам), или клонируйте через Git, и откройте **PowerShell** (`powershell.exe`) **от имени Администратора**:
 
 ```powershell
 git clone https://github.com/Vektor010/windows-11-gaming-optimizer.git
