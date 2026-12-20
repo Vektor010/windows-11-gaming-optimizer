@@ -3854,7 +3854,7 @@ if ($hasNvidiaGpu) {
             } elseif ($npiProc -and $npiProc.ExitCode -ne 0) {
                 Write-InstallerLog -Level "WARN" -Action "NVIDIA" -Message "nvidiaProfileInspector завершился с кодом $($npiProc.ExitCode)."
             } else {
-                Write-InstallerLog -Level "SUCCESS" -Action "NVIDIA" -Message "Профиль драйвера NVIDIA применён (Nohuto NV-Minimal + выбор фильтрации от приложения, Low Latency, VSync Off)."
+                Write-InstallerLog -Level "SUCCESS" -Action "NVIDIA" -Message "Профиль драйвера NVIDIA применён (NV-Global-Gaming: выбор фильтрации от приложения, Low Latency, VSync Off)."
             }
         }
     } catch {
