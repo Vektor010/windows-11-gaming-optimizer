@@ -959,6 +959,13 @@ function Invoke-Rollback {
                         $restoredCount++
                     }
                 }
+                'Hypervisor' {
+                    if ($item.Value) {
+                        $null = Invoke-CheckedExe 'bcdedit.exe' @('/set', 'hypervisorlaunchtype', $item.Value)
+                        Write-Log "  [RESTORE] Гипервизор (bcdedit /set hypervisorlaunchtype $($item.Value))" Green
+                        $restoredCount++
+                    }
+                }
                 'Service' {
                     $svc = Get-Service -Name $item.ServiceName -ErrorAction SilentlyContinue
                     if ($svc) {
@@ -1495,6 +1502,29 @@ if ($hibState.ValueExists -and [int]$hibState.Value -ne 0) {
     Write-Log '  [OK] Гибернация уже отключена.' DarkGray
 }
 
+# security/docs/vbs-hvci.md & system/docs/hyper-v.md (отключение гипервизора для прямого доступа к железу в играх)
+$bcdOut = (& bcdedit.exe /enum '{current}' 2>$null | Out-String)
+if ($bcdOut -match '(?im)^\s*hypervisorlaunchtype\s+(\S+)') {
+    $hvCur = $matches[1].Trim()
+    if ($hvCur -ieq 'Off') {
+        Write-Log '  [OK] Гипервизор уже отключён (hypervisorlaunchtype = Off).' DarkGray
+    } elseif ($isDryRun) {
+        Write-Log "  [AUDIT] Гипервизор: hypervisorlaunchtype $hvCur -> Off" Yellow
+    } else {
+        $backupItems.Add([pscustomobject]@{ Type = 'Hypervisor'; Value = $hvCur })
+        $null = Invoke-CheckedExe 'bcdedit.exe' @('/set', 'hypervisorlaunchtype', 'off')
+        $script:QaStats.RebootRequired = $true
+        Write-Log '  [PASS][REBOOT REQUIRED] Гипервизор отключён (bcdedit /set hypervisorlaunchtype off).' Green
+    }
+} else {
+    Write-Log '  [OK] Параметр hypervisorlaunchtype не задан (гипервизор не активен).' DarkGray
+}
+
+# Сброс накопленного списка Fault Tolerant Heap (чтобы Windows не замедляла игры после вылета)
+if (-not $isDryRun) {
+    Start-Process -FilePath 'rundll32.exe' -ArgumentList 'fthsvc.dll,FthSysprepSpecialize' -Wait -WindowStyle Hidden -ErrorAction SilentlyContinue
+}
+
 # Часовой пояс: Екатеринбург (UTC+05:00) + разовая SNTP-синхронизация (работает даже при отключённом W32Time)
 $targetTz = 'Ekaterinburg Standard Time'
 $curTz = (& tzutil.exe /g 2>$null | Out-String).Trim()
@@ -1653,6 +1683,14 @@ $regEntries = @(
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AppHost'; Name = 'PreventOverride'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Policies\Microsoft\Edge'; Name = 'SmartScreenEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Policies\Microsoft\Edge'; Name = 'SmartScreenPuaEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\SmartScreen'; Name = 'AppAndBrowser_EdgeSmartScreenOff'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\SmartScreen'; Name = 'AppAndBrowser_StoreAppsSmartScreenOff'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\SmartScreen'; Name = 'AppAndBrowser_PuaSmartScreenOff'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows Defender Security Center\Virus and threat protection'; Name = 'SummaryNotificationDisabled'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows Defender Security Center\Virus and threat protection'; Name = 'NoActionNotificationDisabled'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows Defender Security Center\Virus and threat protection'; Name = 'FilesBlockedNotificationDisabled'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.SecurityAndMaintenance'; Name = 'Enabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Microsoft\FTH'; Name = 'Enabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     # visibility/docs/transparency.md
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Name = 'EnableTransparency'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     # Качество JPEG-обоев 100% (без сжатия до 85%)
@@ -2390,7 +2428,7 @@ if ($allTasks.Count -eq 0) {
     }
 }
 
-foreach ($svcName in @('WSearch', 'DiagTrack', 'dmwappushservice', 'WerSvc', 'SysMain', 'MapsBroker', 'RetailDemo', 'RemoteRegistry', 'Fax', 'wisvc', 'lfsvc', 'WbioSrvc', 'TrkWks', 'edgeupdate', 'WMPNetworkSvc', 'diagnosticshub.standardcollector.service', 'InventorySvc', 'ADPSvc', 'whesvc', 'wuqisvc', 'uhssvc', 'PushToInstall', 'CscService', 'fhsvc', 'WpcMonSvc', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc', 'XboxGipSvc', 'WSAIFabricSvc', 'IsoEnvBroker', 'IsolationSession', 'IsoSessionCore', 'MicrosoftCopilotElevationService', 'diagsvc', 'PhoneSvc', 'AssignedAccessManagerSvc', 'Netlogon', 'WalletService', 'shpamsvc', 'TabletInputService', 'SCardSvr', 'ScDeviceEnum', 'SCPolicySvc')) {
+foreach ($svcName in @('WSearch', 'DiagTrack', 'dmwappushservice', 'WerSvc', 'SysMain', 'MapsBroker', 'RetailDemo', 'RemoteRegistry', 'Fax', 'wisvc', 'lfsvc', 'WbioSrvc', 'TrkWks', 'edgeupdate', 'WMPNetworkSvc', 'diagnosticshub.standardcollector.service', 'InventorySvc', 'ADPSvc', 'whesvc', 'wuqisvc', 'uhssvc', 'PushToInstall', 'CscService', 'fhsvc', 'WpcMonSvc', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc', 'XboxGipSvc', 'WSAIFabricSvc', 'IsoEnvBroker', 'IsolationSession', 'IsoSessionCore', 'MicrosoftCopilotElevationService', 'diagsvc', 'PhoneSvc', 'AssignedAccessManagerSvc', 'Netlogon', 'WalletService', 'shpamsvc', 'TabletInputService', 'SCardSvr', 'ScDeviceEnum', 'SCPolicySvc', 'HvHost', 'vmicguestinterface', 'vmicheartbeat', 'vmickvpexchange', 'vmicrdv', 'vmicshutdown', 'vmictimesync', 'vmicvmsession', 'vmicvss', 'webthreatdefsvc', 'webthreatdefusersvc')) {
     $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
     if (-not $svc) {
         Write-Log "  [SKIP] Служба $svcName отсутствует в системе." Yellow
