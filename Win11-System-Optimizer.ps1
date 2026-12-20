@@ -1627,7 +1627,10 @@ if ($bcdOut -match '(?im)^\s*hypervisorlaunchtype\s+(\S+)') {
 }
 
 # Сброс накопленного списка Fault Tolerant Heap (чтобы Windows не замедляла игры после вылета)
-if (-not $isDryRun) {
+$fthDllPath = Join-Path $env:WINDIR 'System32\fthsvc.dll'
+if (-not (Test-Path -LiteralPath $fthDllPath -PathType Leaf)) {
+    Write-Log '  [NOT APPLICABLE] fthsvc.dll отсутствует в сборке — сброс Fault Tolerant Heap пропущен.' DarkGray
+} elseif (-not $isDryRun) {
     Start-Process -FilePath 'rundll32.exe' -ArgumentList 'fthsvc.dll,FthSysprepSpecialize' -Wait -WindowStyle Hidden -ErrorAction SilentlyContinue
 }
 
