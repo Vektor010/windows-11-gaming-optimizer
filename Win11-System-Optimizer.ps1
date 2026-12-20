@@ -1582,18 +1582,40 @@ if (Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\usb') {
     Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\usb' -Name 'DisableSelectiveSuspend' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
 }
 
-# power/docs/hibernation.md (отключение гибернации и Fast Startup)
+# power/docs/hibernation.md (отключение гибернации, Fast Startup и удаление hiberfil.sys)
 $hibState = Get-RegState -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -Name 'HibernateEnabled'
-if ($hibState.ValueExists -and [int]$hibState.Value -ne 0) {
+$hibFile = ($env:SystemDrive.TrimEnd('\') + '\hiberfil.sys')
+$hibFileExists = [System.IO.File]::Exists($hibFile)
+$hibSizeGb = if ($hibFileExists) { [math]::Round(((Get-Item -LiteralPath $hibFile -Force -ErrorAction SilentlyContinue).Length / 1GB), 2) } else { 0 }
+$hibEnabled = $hibState.ValueExists -and ([int]$hibState.Value -ne 0)
+
+if ($hibEnabled -or $hibFileExists) {
     if ($isDryRun) {
-        Write-Log '  [AUDIT] Будет отключена гибернация (powercfg /h off).' Yellow
+        if ($hibFileExists) {
+            Write-Log "  [AUDIT] Будет отключена гибернация (powercfg /h off) и удалён файл $hibFile ($hibSizeGb ГБ)." Yellow
+        } else {
+            Write-Log '  [AUDIT] Будет отключена гибернация (powercfg /h off).' Yellow
+        }
     } else {
-        $backupItems.Add([pscustomobject]@{ Type = 'Hibernation'; Value = $true })
+        if ($hibEnabled) {
+            $backupItems.Add([pscustomobject]@{ Type = 'Hibernation'; Value = $true })
+        }
         $null = Invoke-CheckedExe 'powercfg.exe' @('/h', 'off')
-        Write-Log '  [SET] Гибернация отключена (powercfg /h off).' Green
+        if ([System.IO.File]::Exists($hibFile)) {
+            try {
+                [System.IO.File]::SetAttributes($hibFile, [System.IO.FileAttributes]::Normal)
+                Remove-Item -LiteralPath $hibFile -Force -ErrorAction Stop
+            } catch {}
+        }
+        if (-not [System.IO.File]::Exists($hibFile)) {
+            $freedMsg = if ($hibSizeGb -gt 0) { " (освобождено $hibSizeGb ГБ: hiberfil.sys удалён)" } else { '' }
+            Write-Log "  [PASS] Гибернация отключена$freedMsg." Green
+        } else {
+            Write-Log "  [PASS][REBOOT REQUIRED] Гибернация отключена; $hibFile ($hibSizeGb ГБ) занят системой и удалится после перезагрузки." Yellow
+        }
     }
 } else {
-    Write-Log '  [OK] Гибернация уже отключена.' DarkGray
+    Write-Log '  [CONFIGURED] Гибернация уже отключена и hiberfil.sys отсутствует.' DarkGray
 }
 
 # security/docs/vbs-hvci.md & system/docs/hyper-v.md (отключение гипервизора для прямого доступа к железу в играх)
