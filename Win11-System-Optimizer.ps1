@@ -1903,6 +1903,9 @@ $regEntries = @(
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\DomainProfile'; Name = 'DisableNotifications'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\StandardProfile'; Name = 'DisableNotifications'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile'; Name = 'DisableNotifications'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\DomainProfile'; Name = 'DisableNotifications'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PrivateProfile'; Name = 'DisableNotifications'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsFirewall\PublicProfile'; Name = 'DisableNotifications'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     # Отключение всплывающих уведомлений Windows (Toasts)
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications'; Name = 'ToastEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings'; Name = 'NOC_GLOBAL_SETTING_TOASTS_ENABLED'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
@@ -2126,6 +2129,23 @@ $regEntries = @(
 
 foreach ($entry in $regEntries) {
     Set-RegVerified -Path $entry.Path -Name $entry.Name -Value $entry.Value -Kind $entry.Kind -BackupList $backupItems -DryRun:$isDryRun
+}
+
+# Мгновенное отключение всплывающих запросов Брандмауэра ("Разрешить доступ к сетям?") без перезагрузки
+if (Get-Command Get-NetFirewallProfile -ErrorAction SilentlyContinue) {
+    $fwProfilesToMute = @(Get-NetFirewallProfile -ErrorAction SilentlyContinue | Where-Object { $_.NotifyOnListen -ne 'False' })
+    if ($fwProfilesToMute.Count -eq 0) {
+        Write-Log '  [CONFIGURED] Уведомления Брандмауэра (NotifyOnListen = False) уже отключены.' DarkGray
+    } elseif ($isDryRun) {
+        Write-Log "  [AUDIT] Будут отключены всплывающие запросы Брандмауэра (NotifyOnListen = False) для профилей: $(($fwProfilesToMute.Name) -join ', ')" Yellow
+    } else {
+        try {
+            Set-NetFirewallProfile -Profile Domain,Private,Public -NotifyOnListen False -ErrorAction Stop
+            Write-Log '  [PASS] Отключены всплывающие запросы Брандмауэра (NotifyOnListen = False).' Green
+        } catch {
+            Write-Log "  [WARN] Не удалось отключить NotifyOnListen через NetSecurity: $($_.Exception.Message)" Yellow
+        }
+    }
 }
 
 # Pin current Windows 11 release version (prevents forced feature upgrades while keeping Microsoft Store functional)
