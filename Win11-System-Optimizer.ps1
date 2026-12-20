@@ -1508,6 +1508,8 @@ $powerTweaks = @(
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = '6738e2c4-e8a5-4a42-b16a-e040e769756e'; Val = 0;   Desc = 'HDD Idle Timeout (AC)' },
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'd639518a-e56d-4345-8af2-b9f32fb26109'; Val = 0;   Desc = 'Primary NVMe Idle Timeout (AC)' },
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'd3d55efd-c1ff-424e-9dc3-441be7833010'; Val = 0;   Desc = 'Secondary NVMe Idle Timeout (AC)' },
+    @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'fc95af4d-40e7-4b6d-835a-56d131dbc80e'; Val = 0;   Desc = 'Primary NVMe Power State Transition Latency Tolerance (AC)' },
+    @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'dbc9e238-6de9-49e3-92cd-8c2b4946b472'; Val = 0;   Desc = 'Secondary NVMe Power State Transition Latency Tolerance (AC)' },
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'fc7372b6-ab2d-43ee-8797-15e9841f2cca'; Val = 0;   Desc = 'NVMe NOPPME (AC)' },
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = '0b2d69d7-a2a1-449c-9680-f91c70521c60'; Val = 0;   Desc = 'AHCI HIPM/DIPM (AC)' },
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = 'dab60367-53fe-4fbc-825e-521d069d2456'; Val = 0;   Desc = 'AHCI Link Power Management Adaptive (AC)' },
@@ -1969,8 +1971,8 @@ $regEntries = @(
     @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'WaitToKillTimeout'; Value = '5000'; Kind = [Microsoft.Win32.RegistryValueKind]::String },
     @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'HungAppTimeout'; Value = '5000'; Kind = [Microsoft.Win32.RegistryValueKind]::String },
     @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'AutoEndTasks'; Value = '0'; Kind = [Microsoft.Win32.RegistryValueKind]::String },
-    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'; Name = 'SystemResponsiveness'; Value = 20; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
-    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'; Name = 'NetworkThrottlingIndex'; Value = 10; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'; Name = 'SystemResponsiveness'; Value = 10; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'; Name = 'NetworkThrottlingIndex'; Value = -1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters'; Name = 'DisabledComponents'; Value = 255; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl'; Name = 'Win32PrioritySeparation'; Value = 38; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'; Name = 'DirectXUserGlobalSettings'; Value = 'SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;'; Kind = [Microsoft.Win32.RegistryValueKind]::String },
@@ -1987,6 +1989,10 @@ $regEntries = @(
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Name = 'DisallowShaking'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control'; Name = 'SvcHostSplitThresholdInKB'; Value = 3670016; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\TaggedEnergy'; Name = 'DisableTaggedEnergyLogging'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling'; Name = 'PowerThrottlingOff'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\StorPort'; Name = 'TelemetryPerformanceEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\StorPort'; Name = 'TelemetryCriticalEventEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\usbflags'; Name = 'DisableHCS0Idle'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters'; Name = 'SMB1'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\OperationStatusManager'; Name = 'EnthusiastMode'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Winlogon'; Name = 'RestartApps'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
@@ -2108,6 +2114,32 @@ if ($totalRamBytes -ge 30GB) {
     Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' -Name 'DisablePageCombining' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
 } else {
     Write-Log '  [SKIPPED] DisablePageCombining не применяется при ОЗУ < 32 ГБ.' DarkGray
+}
+
+# Nohuto: отключение энергосбережения USB-устройств (EnhancedPowerManagementEnabled, AllowIdleIrpInD3, DeviceIdleEnabled)
+$usbDevParamKeys = @(Get-ChildItem -Path 'HKLM:\SYSTEM\CurrentControlSet\Enum\USB\*\*\Device Parameters' -ErrorAction SilentlyContinue)
+$usbPmNames = @('EnhancedPowerManagementEnabled', 'AllowIdleIrpInD3', 'DeviceIdleEnabled')
+foreach ($udp in $usbDevParamKeys) {
+    $udpHklmPath = $udp.Name -replace '^HKEY_LOCAL_MACHINE\\', 'HKLM:\'
+    foreach ($pmName in $usbPmNames) {
+        $pmState = Get-RegState -Path $udpHklmPath -Name $pmName
+        if ($pmState.ValueExists -and [int]$pmState.Value -ne 0) {
+            Set-RegVerified -Path $udpHklmPath -Name $pmName -Value 0 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
+        }
+    }
+}
+
+# Nohuto: включение MSI Mode (MSISupported = 1) для PCIe GPU, USB xHCI, NVMe/SCSI и NIC с поддержкой MSI в драйвере
+$msiClasses = @('Display', 'USB', 'SCSIAdapter', 'Net')
+$pciDevices = @(Get-ChildItem -Path 'HKLM:\SYSTEM\CurrentControlSet\Enum\PCI\*\*' -ErrorAction SilentlyContinue)
+foreach ($pdev in $pciDevices) {
+    $pdevHklmPath = $pdev.Name -replace '^HKEY_LOCAL_MACHINE\\', 'HKLM:\'
+    $clsState = Get-RegState -Path $pdevHklmPath -Name 'Class'
+    if (-not $clsState.ValueExists -or ($clsState.Value -notin $msiClasses)) { continue }
+    $msiPath = Join-Path $pdevHklmPath 'Device Parameters\Interrupt Management\MessageSignaledInterruptProperties'
+    if (Test-Path -LiteralPath $msiPath) {
+        Set-RegVerified -Path $msiPath -Name 'MSISupported' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
+    }
 }
 
 # Раскрытие всех значков приложений в трее справа (Windows 11 NotifyIconSettings)
