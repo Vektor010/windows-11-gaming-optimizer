@@ -510,3 +510,20 @@ In strict accordance with QA rules, items not independently verified outside the
 4. **`Win11-StartAllBack-Config.ps1`:** **[NOT RUN / NOT APPLICABLE ON VM]** — independent check confirmed `HKCU:\Software\StartIsBack` is `False` (StartAllBack not installed).
 5. **`MSI-Afterburner-Moi.ps1`:** **[NOT RUN]** — GUI/installer suite not executed on AppOnFly VM.
 6. **Post-Reboot Persistence Verification:** **[NOT RUN]** — strictly skipped as instructed (rebooting terminates AppOnFly trial VMs with `HTTP 403`).
+
+---
+
+## 7. Post-Elevation Exhaustive Independent Verification (Commit `cd1eaed`)
+
+Tested live on a fresh AppOnFly session (`Windows Server 2025 Standard`, `24H2`, `Build 26100`) before the trial timer expired on `cln.ps1 -DryRun`:
+
+- **Apply Execution:** `APPLY_EXIT = 0`, `LOG_ERR = 0` in `optimizer_2026-12-20.log`.
+- **Registry (`349` tracked entries):** `320` changed, `29` already in target state.
+  - Confirmed `Internet Settings\Zones\3\1806`: `1 -> 0`.
+  - Confirmed `Policies\Associations\LowRiskFileTypes` (HKCU & HKLM): `<empty> -> .exe;.bat;.cmd;.ps1;.msi;.msp;.reg;.vbs;.js;.zip;.7z;.rar`.
+  - Confirmed Power Plan: `381b4222-... (Balanced) -> 8c5e7fda-... (High performance)`.
+- **Services (`65` tracked):** `29` changed to `Disabled/Stopped`, `28` not found on Server 2025, `2` kernel-protected (`Sense`, `SecurityHealthService` remained `Manual`).
+- **Scheduled Tasks (`76` tracked):** `38` newly disabled, `28` not found, **`0` protected** (`protected = 0`!).
+  - Verified `Invoke-AsSystemCommand` disabled previously blocked tasks (e.g., `\Microsoft\Windows\UpdateOrchestrator\UUS Failover Task -> Disabled (SYSTEM)`) and `Invoke-Rollback` restored them (`\Microsoft\Windows\WindowsAI\Settings\InitialConfiguration`, `SdbinstMergeDbTask`, `UpdateOrchestrator\*` -> `Enabled`, `rb.log`: `421` items, `0` errors).
+- **Remaining `[NOT RUN]` due to trial timer expiration (`subscribe` redirect):**
+  - Final XML diff printout (`undo_mismatches` count for `u.xml`) and `Win11-Cleaner.ps1 -DryRun` exit code/log.
