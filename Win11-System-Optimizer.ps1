@@ -1483,12 +1483,21 @@ if ($curEp -in @('Restricted', 'Undefined')) {
 # 1. Питание и USB
 Write-SectionBanner -Step 1 -Total 6 -Title 'Электропитание и USB...'
 $hpGuid = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
+$stockPowerGuids = @(
+    '381b4222-f694-41f0-9685-ff5bb260df2e', # Balanced
+    '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c', # High performance
+    'a1841308-3541-4fab-bc81-f71556f20b4a', # Power saver
+    'e9a42b02-d5df-448d-aa00-03f14749eb61'  # Ultimate Performance
+)
 $schemes = Invoke-CheckedExe 'powercfg.exe' @('/list')
 $activeOut = Invoke-CheckedExe 'powercfg.exe' @('/getactivescheme')
 $activeMatch = [regex]::Match($activeOut, '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
 if ($activeMatch.Success) { $activeSchemeBefore = $activeMatch.Value }
 
-if ($schemes -match $hpGuid) {
+if ($activeSchemeBefore -and ($activeSchemeBefore.ToLowerInvariant() -notin $stockPowerGuids)) {
+    Write-Log "  [WARN] Обнаружена нестандартная схема питания ($activeSchemeBefore) — не перезаписываем её на High Performance, настраиваем только безопасные параметры текущей схемы." Yellow
+    $script:QaStats.Warnings++
+} elseif ($schemes -match $hpGuid) {
     if ($activeSchemeBefore -ieq $hpGuid) {
         Write-Log '  [OK] Схема High Performance уже активна.' DarkGray
     } elseif ($isDryRun) {
@@ -1571,6 +1580,22 @@ if ($hibState.ValueExists -and [int]$hibState.Value -ne 0) {
 
 # security/docs/vbs-hvci.md & system/docs/hyper-v.md (отключение гипервизора для прямого доступа к железу в играх)
 $bcdOut = (& bcdedit.exe /enum '{current}' 2>$null | Out-String)
+if ($bcdOut -match '(?im)^\s*useplatformclock\s+Yes') {
+    Write-Log '  [WARN] Конфликт BCD: включён useplatformclock Yes (заставляет QPC работать через HPET вместо TSC — замедляет игры).' Yellow
+    $script:QaStats.Warnings++
+}
+if ($bcdOut -match '(?im)^\s*useplatformtick\s+Yes') {
+    Write-Log '  [WARN] Конфликт BCD: включён useplatformtick Yes (отключает LAPIC-таймер).' Yellow
+    $script:QaStats.Warnings++
+}
+if ($bcdOut -match '(?im)^\s*disabledynamictick\s+Yes') {
+    Write-Log '  [WARN] Обнаружен сторонний флаг BCD: disabledynamictick Yes (устаревший твик; не перезаписываем автоматически).' Yellow
+    $script:QaStats.Warnings++
+}
+if ($bcdOut -match '(?im)^\s*msi\s+ForceDisable') {
+    Write-Log '  [WARN] Конфликт BCD: msi ForceDisable принудительно блокирует режим MSI Mode на PCIe-устройствах!' Yellow
+    $script:QaStats.Warnings++
+}
 if ($bcdOut -match '(?im)^\s*hypervisorlaunchtype\s+(\S+)') {
     $hvCur = $matches[1].Trim()
     if ($hvCur -ieq 'Off') {
@@ -1959,10 +1984,8 @@ $regEntries = @(
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Name = 'AppsUseLightTheme'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Name = 'SystemUsesLightTheme'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Name = 'AppsUseLightTheme'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
-    # Игры, GPU, звук (Discord) и удобство Windows 11 (HAGS + Scheduler по стандарту оптимизации, DirectX Windowed Optimizations, Game Mode, End Task, LongPaths)
-    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'; Name = 'HwSchMode'; Value = 2; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    # Игры, GPU, звук (Discord) и удобство Windows 11 (DirectX Windowed Optimizations, Game Mode, End Task, LongPaths)
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'; Name = 'HwSchTreatExperimentalAsStable'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
-    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler'; Name = 'HwSchThreadOffloadMode'; Value = 2; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler'; Name = 'HwQueuedRenderPacketGroupLimit'; Value = 2; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'; Name = 'TdrLevel'; Value = 3; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers'; Name = 'TdrDebugMode'; Value = 2; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
@@ -2129,13 +2152,66 @@ foreach ($udp in $usbDevParamKeys) {
     }
 }
 
-# Nohuto: включение MSI Mode (MSISupported = 1) для PCIe GPU, USB xHCI, NVMe/SCSI и NIC с поддержкой MSI в драйвере
-$msiClasses = @('Display', 'USB', 'SCSIAdapter', 'Net')
+# Проверка HAGS (на Windows 11 отсутствие HwSchMode = включённый HAGS по умолчанию), HwSchThreadOffloadMode (24H2+), конфликтов MPO и MMCSS
+$osBuildInt = [int]((Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'CurrentBuildNumber' -ErrorAction SilentlyContinue).CurrentBuildNumber)
+$hagsState = Get-RegState -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name 'HwSchMode'
+if (-not $hagsState.ValueExists -or [int]$hagsState.Value -in @(0, 2)) {
+    Write-Log "  [OK] HAGS (HwSchMode) уже включён (фактически: $(if ($hagsState.ValueExists) { $hagsState.Value } else { '<отсутствует = 0/вкл. на Win11>' }))." DarkGray
+    $script:QaStats.AlreadyValid++
+} else {
+    Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name 'HwSchMode' -Value 2 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
+}
+if ($osBuildInt -ge 26100) {
+    Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler' -Name 'HwSchThreadOffloadMode' -Value 2 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
+} else {
+    Write-Log "  [SKIPPED] HwSchThreadOffloadMode применяется только на Windows 11 24H2+ (текущий билд: $osBuildInt)." DarkGray
+}
+
+$mpoGfx = Get-RegState -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name 'DisableOverlays'
+$mpoDwm = Get-RegState -Path 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Name 'OverlayTestMode'
+if (($mpoGfx.ValueExists -and [int]$mpoGfx.Value -eq 1) -or ($mpoDwm.ValueExists -and [int]$mpoDwm.Value -eq 5)) {
+    Write-Log '  [WARN] Обнаружен сторонний конфликт: MPO (Multiplane Overlay) отключён — в оконном/borderless режиме возможна лишняя задержка кадра DWM.' Yellow
+    $script:QaStats.Warnings++
+}
+
+$srState = Get-RegState -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' -Name 'SystemResponsiveness'
+if ($srState.ValueExists -and $srState.Kind -eq 'DWord') {
+    if ([int]$srState.Value -eq 100) {
+        Write-Log '  [WARN] Конфликт MMCSS: SystemResponsiveness=100 полностью отключал приоритет аудио/игровых потоков MMCSS -> исправляем на 10.' Yellow
+        $script:QaStats.Warnings++
+    } elseif ([int]$srState.Value -lt 10 -or [int]$srState.Value -gt 100) {
+        Write-Log "  [WARN] Конфликт MMCSS: SystemResponsiveness=$($srState.Value) игнорировался ядром и сбрасывался в 20 -> исправляем на 10." Yellow
+        $script:QaStats.Warnings++
+    }
+}
+$ntState = Get-RegState -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' -Name 'NetworkThrottlingIndex'
+if ($ntState.ValueExists) {
+    if ($ntState.Kind -ne 'DWord') {
+        Write-Log "  [WARN] Конфликт MMCSS: NetworkThrottlingIndex имеет неверный тип ($($ntState.Kind) вместо DWord) -> исправляем на DWord -1 (0xFFFFFFFF)." Yellow
+        $script:QaStats.Warnings++
+    } elseif ([int]$ntState.Value -eq 0) {
+        Write-Log '  [WARN] Конфликт MMCSS: NetworkThrottlingIndex=0 ограничивался драйвером до 1 пакета -> исправляем на -1 (без лимита).' Yellow
+        $script:QaStats.Warnings++
+    }
+}
+
+# Nohuto: включение MSI Mode (MSISupported = 1) по ClassGUID (работает даже если параметр Class отсутствует на Win11 26H2)
+$msiClassGuids = @(
+    '{4d36e968-e325-11ce-bfc1-08002be10318}', # Display (GPU)
+    '{36fc9e60-c465-11cf-8056-444553540000}', # USB (xHCI / USB4)
+    '{4d36e97b-e325-11ce-bfc1-08002be10318}', # SCSIAdapter (NVMe)
+    '{4d36e96a-e325-11ce-bfc1-08002be10318}', # HDC (SATA AHCI)
+    '{4d36e972-e325-11ce-bfc1-08002be10318}'  # Net (NIC)
+)
+$msiClassesFallback = @('Display', 'USB', 'SCSIAdapter', 'HDC', 'Net')
 $pciDevices = @(Get-ChildItem -Path 'HKLM:\SYSTEM\CurrentControlSet\Enum\PCI\*\*' -ErrorAction SilentlyContinue)
 foreach ($pdev in $pciDevices) {
     $pdevHklmPath = $pdev.Name -replace '^HKEY_LOCAL_MACHINE\\', 'HKLM:\'
+    $cgState = Get-RegState -Path $pdevHklmPath -Name 'ClassGUID'
     $clsState = Get-RegState -Path $pdevHklmPath -Name 'Class'
-    if (-not $clsState.ValueExists -or ($clsState.Value -notin $msiClasses)) { continue }
+    $matchByGuid = $cgState.ValueExists -and ($cgState.Value.ToString().ToLowerInvariant() -in $msiClassGuids)
+    $matchByClass = (-not $cgState.ValueExists) -and $clsState.ValueExists -and ($clsState.Value -in $msiClassesFallback)
+    if (-not ($matchByGuid -or $matchByClass)) { continue }
     $msiPath = Join-Path $pdevHklmPath 'Device Parameters\Interrupt Management\MessageSignaledInterruptProperties'
     if (Test-Path -LiteralPath $msiPath) {
         Set-RegVerified -Path $msiPath -Name 'MSISupported' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
