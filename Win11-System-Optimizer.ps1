@@ -818,7 +818,7 @@ function Install-NvidiaGlobalProfile {
       <ProfileSetting><SettingNameInfo>Maximum pre-rendered frames</SettingNameInfo><SettingID>8102046</SettingID><SettingValue>1</SettingValue><ValueType>Dword</ValueType></ProfileSetting>
       <ProfileSetting><SettingNameInfo>Threaded optimization</SettingNameInfo><SettingID>549528094</SettingID><SettingValue>0</SettingValue><ValueType>Dword</ValueType></ProfileSetting>
       <ProfileSetting><SettingNameInfo>Preferred refresh rate</SettingNameInfo><SettingID>6600001</SettingID><SettingValue>1</SettingValue><ValueType>Dword</ValueType></ProfileSetting>
-      <ProfileSetting><SettingNameInfo>Vertical Sync</SettingNameInfo><SettingID>11041231</SettingID><SettingValue>1199655232</SettingValue><ValueType>Dword</ValueType></ProfileSetting>
+      <ProfileSetting><SettingNameInfo>Vertical Sync</SettingNameInfo><SettingID>11041231</SettingID><SettingValue>138504007</SettingValue><ValueType>Dword</ValueType></ProfileSetting>
       <ProfileSetting><SettingNameInfo>rBAR - Feature</SettingNameInfo><SettingID>983226</SettingID><SettingValue>1</SettingValue><ValueType>Dword</ValueType></ProfileSetting>
       <ProfileSetting><SettingNameInfo>rBAR - Options</SettingNameInfo><SettingID>983227</SettingID><SettingValue>1</SettingValue><ValueType>Dword</ValueType></ProfileSetting>
       <ProfileSetting><SettingNameInfo>rBAR - Size Limit</SettingNameInfo><SettingID>983228</SettingID><SettingValue>1073741824</SettingValue><ValueType>Dword</ValueType></ProfileSetting>
