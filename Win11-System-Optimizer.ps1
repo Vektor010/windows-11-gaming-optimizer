@@ -75,9 +75,13 @@ try {
 $script:QaStats = @{
     Applied        = 0
     Verified       = 0
+    Configured     = 0
     AlreadyValid   = 0
     AuditPending   = 0
     NotApplied     = 0
+    NotApplicable  = 0
+    Conflict       = 0
+    Unknown        = 0
     Warnings       = 0
     Errors         = 0
     NotTestable    = 0
@@ -98,16 +102,26 @@ function Write-Log {
     }
     if ($t -match '^\[FAIL\]|^\[ERROR\]|^\[ОШИБКА\]') {
         $script:QaStats.Errors++
+    } elseif ($t -match '^\[CONFLICT\]') {
+        $script:QaStats.Conflict++
+        $script:QaStats.Warnings++
+    } elseif ($t -match '^\[UNKNOWN\]') {
+        $script:QaStats.Unknown++
+        $script:QaStats.Warnings++
     } elseif ($t -match '^\[WARN\]|^\[WARNING\]|^\[ВНИМАНИЕ\]') {
         $script:QaStats.Warnings++
-    } elseif ($t -match '^\[PASS\]|^\[SET\]|^\[ПРИМЕНЕНО\]') {
+    } elseif ($t -match '^\[VERIFIED\]') {
+        $script:QaStats.Verified++
+    } elseif ($t -match '^\[APPLIED\]|^\[PASS\]|^\[SET\]|^\[ПРИМЕНЕНО\]') {
         $script:QaStats.Applied++
         $script:QaStats.Verified++
-    } elseif ($t -match '^\[SKIPPED\]|^\[OK\]|^\[УЖЕ НАСТРОЕНО\]') {
+    } elseif ($t -match '^\[CONFIGURED\]|^\[SKIPPED\]|^\[OK\]|^\[УЖЕ НАСТРОЕНО\]') {
+        $script:QaStats.Configured++
         $script:QaStats.AlreadyValid++
     } elseif ($t -match '^\[AUDIT\]|^\[ПРОВЕРКА\]') {
         $script:QaStats.AuditPending++
     } elseif ($t -match '^\[NOT APPLICABLE\]|^\[NOT TESTABLE\]|^\[SKIP\]|^\[ПРОПУЩЕНО\]') {
+        $script:QaStats.NotApplicable++
         $script:QaStats.NotTestable++
     }
     if ($script:IsEn) {
@@ -249,18 +263,23 @@ function Set-RegVerified {
         [Parameter(Mandatory)][Microsoft.Win32.RegistryValueKind]$Kind,
         [AllowEmptyCollection()][Parameter(Mandatory)][System.Collections.Generic.List[object]]$BackupList,
         [switch]$DryRun,
-        [switch]$RebootRequired
+        [switch]$RebootRequired,
+        [switch]$DefaultWhenAbsent
     )
     $dispName = if ($Name -eq '') { '(Default)' } else { $Name }
     $before = Get-RegState -Path $Path -Name $Name
     if ($before.PSObject.Properties['AccessDenied'] -and $before.AccessDenied) {
-        Write-Log "  [SKIP] Нет прав на чтение (защищено системой): $Path\$dispName" DarkGray
+        Write-Log "  [UNKNOWN] Нет прав на чтение (защищено системой): $Path\$dispName" DarkGray
+        return
+    }
+    if (-not $before.ValueExists -and $DefaultWhenAbsent) {
+        Write-Log "  [CONFIGURED] $Path\$dispName = <отсутствует = штатный дефолт Windows>" DarkGray
         return
     }
     $alreadyOk = $before.ValueExists -and ($before.Kind -eq $Kind.ToString()) -and ("$($before.Value)" -eq "$Value")
 
     if ($alreadyOk) {
-        Write-Log "  [SKIPPED] $Path\$dispName уже = $Value ($Kind)" DarkGray
+        Write-Log "  [CONFIGURED] $Path\$dispName уже = $Value ($Kind)" DarkGray
         return
     }
 
@@ -1495,8 +1514,7 @@ $activeMatch = [regex]::Match($activeOut, '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-f
 if ($activeMatch.Success) { $activeSchemeBefore = $activeMatch.Value }
 
 if ($activeSchemeBefore -and ($activeSchemeBefore.ToLowerInvariant() -notin $stockPowerGuids)) {
-    Write-Log "  [WARN] Обнаружена нестандартная схема питания ($activeSchemeBefore) — не перезаписываем её на High Performance, настраиваем только безопасные параметры текущей схемы." Yellow
-    $script:QaStats.Warnings++
+    Write-Log "  [CONFLICT] Обнаружена нестандартная схема питания ($activeSchemeBefore) — не переключаем без разрешения, настраиваем только безопасные параметры текущей схемы." Yellow
 } elseif ($schemes -match $hpGuid) {
     if ($activeSchemeBefore -ieq $hpGuid) {
         Write-Log '  [OK] Схема High Performance уже активна.' DarkGray
@@ -1581,20 +1599,16 @@ if ($hibState.ValueExists -and [int]$hibState.Value -ne 0) {
 # security/docs/vbs-hvci.md & system/docs/hyper-v.md (отключение гипервизора для прямого доступа к железу в играх)
 $bcdOut = (& bcdedit.exe /enum '{current}' 2>$null | Out-String)
 if ($bcdOut -match '(?im)^\s*useplatformclock\s+Yes') {
-    Write-Log '  [WARN] Конфликт BCD: включён useplatformclock Yes (заставляет QPC работать через HPET вместо TSC — замедляет игры).' Yellow
-    $script:QaStats.Warnings++
+    Write-Log '  [CONFLICT] Конфликт BCD: включён useplatformclock Yes (заставляет QPC работать через HPET вместо TSC — замедляет игры).' Yellow
 }
 if ($bcdOut -match '(?im)^\s*useplatformtick\s+Yes') {
-    Write-Log '  [WARN] Конфликт BCD: включён useplatformtick Yes (отключает LAPIC-таймер).' Yellow
-    $script:QaStats.Warnings++
+    Write-Log '  [CONFLICT] Конфликт BCD: включён useplatformtick Yes (отключает LAPIC-таймер).' Yellow
 }
 if ($bcdOut -match '(?im)^\s*disabledynamictick\s+Yes') {
-    Write-Log '  [WARN] Обнаружен сторонний флаг BCD: disabledynamictick Yes (устаревший твик; не перезаписываем автоматически).' Yellow
-    $script:QaStats.Warnings++
+    Write-Log '  [CONFLICT] Обнаружен сторонний флаг BCD: disabledynamictick Yes (устаревший твик; не перезаписываем автоматически).' Yellow
 }
 if ($bcdOut -match '(?im)^\s*msi\s+ForceDisable') {
-    Write-Log '  [WARN] Конфликт BCD: msi ForceDisable принудительно блокирует режим MSI Mode на PCIe-устройствах!' Yellow
-    $script:QaStats.Warnings++
+    Write-Log '  [CONFLICT] Конфликт BCD: msi ForceDisable принудительно блокирует режим MSI Mode на PCIe-устройствах!' Yellow
 }
 if ($bcdOut -match '(?im)^\s*hypervisorlaunchtype\s+(\S+)') {
     $hvCur = $matches[1].Trim()
@@ -2013,7 +2027,6 @@ $regEntries = @(
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control'; Name = 'SvcHostSplitThresholdInKB'; Value = 3670016; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\TaggedEnergy'; Name = 'DisableTaggedEnergyLogging'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling'; Name = 'PowerThrottlingOff'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
-    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\StorPort'; Name = 'TelemetryPerformanceEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\StorPort'; Name = 'TelemetryCriticalEventEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\usbflags'; Name = 'DisableHCS0Idle'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters'; Name = 'SMB1'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
@@ -2152,68 +2165,85 @@ foreach ($udp in $usbDevParamKeys) {
     }
 }
 
-# Проверка HAGS (на Windows 11 отсутствие HwSchMode = включённый HAGS по умолчанию), HwSchThreadOffloadMode (24H2+), конфликтов MPO и MMCSS
+# Проверка HAGS (на Windows 11 отсутствие HwSchMode = включённый HAGS по умолчанию), HwSchThreadOffloadMode (24H2+), StorPort (отсутствие = off по умолчанию), конфликтов MPO и MMCSS
+Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\StorPort' -Name 'TelemetryPerformanceEnabled' -Value 0 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun -DefaultWhenAbsent
 $osBuildInt = [int]((Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'CurrentBuildNumber' -ErrorAction SilentlyContinue).CurrentBuildNumber)
 $hagsState = Get-RegState -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name 'HwSchMode'
 if (-not $hagsState.ValueExists -or [int]$hagsState.Value -in @(0, 2)) {
-    Write-Log "  [OK] HAGS (HwSchMode) уже включён (фактически: $(if ($hagsState.ValueExists) { $hagsState.Value } else { '<отсутствует = 0/вкл. на Win11>' }))." DarkGray
-    $script:QaStats.AlreadyValid++
+    Write-Log "  [CONFIGURED] HAGS (HwSchMode) уже включён (фактически: $(if ($hagsState.ValueExists) { $hagsState.Value } else { '<отсутствует = 0/вкл. на Win11>' }))." DarkGray
 } else {
     Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name 'HwSchMode' -Value 2 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
 }
 if ($osBuildInt -ge 26100) {
-    Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler' -Name 'HwSchThreadOffloadMode' -Value 2 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
+    Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler' -Name 'HwSchThreadOffloadMode' -Value 2 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun -DefaultWhenAbsent
 } else {
-    Write-Log "  [SKIPPED] HwSchThreadOffloadMode применяется только на Windows 11 24H2+ (текущий билд: $osBuildInt)." DarkGray
+    Write-Log "  [NOT APPLICABLE] HwSchThreadOffloadMode применяется только на Windows 11 24H2+ (текущий билд: $osBuildInt)." DarkGray
 }
 
 $mpoGfx = Get-RegState -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name 'DisableOverlays'
 $mpoDwm = Get-RegState -Path 'HKLM:\SOFTWARE\Microsoft\Windows\Dwm' -Name 'OverlayTestMode'
 if (($mpoGfx.ValueExists -and [int]$mpoGfx.Value -eq 1) -or ($mpoDwm.ValueExists -and [int]$mpoDwm.Value -eq 5)) {
-    Write-Log '  [WARN] Обнаружен сторонний конфликт: MPO (Multiplane Overlay) отключён — в оконном/borderless режиме возможна лишняя задержка кадра DWM.' Yellow
-    $script:QaStats.Warnings++
+    Write-Log '  [CONFLICT] Обнаружен сторонний конфликт: MPO (Multiplane Overlay) отключён — в оконном/borderless режиме возможна лишняя задержка кадра DWM.' Yellow
+} else {
+    Write-Log '  [CONFIGURED] MPO (Multiplane Overlay) активен по умолчанию (Hardware Independent Flip).' DarkGray
 }
 
 $srState = Get-RegState -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' -Name 'SystemResponsiveness'
 if ($srState.ValueExists -and $srState.Kind -eq 'DWord') {
     if ([int]$srState.Value -eq 100) {
-        Write-Log '  [WARN] Конфликт MMCSS: SystemResponsiveness=100 полностью отключал приоритет аудио/игровых потоков MMCSS -> исправляем на 10.' Yellow
-        $script:QaStats.Warnings++
+        Write-Log '  [CONFLICT] Конфликт MMCSS: SystemResponsiveness=100 полностью отключал приоритет аудио/игровых потоков MMCSS -> исправляем на 10.' Yellow
     } elseif ([int]$srState.Value -lt 10 -or [int]$srState.Value -gt 100) {
-        Write-Log "  [WARN] Конфликт MMCSS: SystemResponsiveness=$($srState.Value) игнорировался ядром и сбрасывался в 20 -> исправляем на 10." Yellow
-        $script:QaStats.Warnings++
+        Write-Log "  [CONFLICT] Конфликт MMCSS: SystemResponsiveness=$($srState.Value) игнорировался ядром и сбрасывался в 20 -> исправляем на 10." Yellow
     }
 }
 $ntState = Get-RegState -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile' -Name 'NetworkThrottlingIndex'
 if ($ntState.ValueExists) {
     if ($ntState.Kind -ne 'DWord') {
-        Write-Log "  [WARN] Конфликт MMCSS: NetworkThrottlingIndex имеет неверный тип ($($ntState.Kind) вместо DWord) -> исправляем на DWord -1 (0xFFFFFFFF)." Yellow
-        $script:QaStats.Warnings++
+        Write-Log "  [CONFLICT] Конфликт MMCSS: NetworkThrottlingIndex имеет неверный тип ($($ntState.Kind) вместо DWord) -> исправляем на DWord -1 (0xFFFFFFFF)." Yellow
     } elseif ([int]$ntState.Value -eq 0) {
-        Write-Log '  [WARN] Конфликт MMCSS: NetworkThrottlingIndex=0 ограничивался драйвером до 1 пакета -> исправляем на -1 (без лимита).' Yellow
-        $script:QaStats.Warnings++
+        Write-Log '  [CONFLICT] Конфликт MMCSS: NetworkThrottlingIndex=0 ограничивался драйвером до 1 пакета -> исправляем на -1 (без лимита).' Yellow
     }
 }
 
-# Nohuto: включение MSI Mode (MSISupported = 1) по ClassGUID (работает даже если параметр Class отсутствует на Win11 26H2)
-$msiClassGuids = @(
-    '{4d36e968-e325-11ce-bfc1-08002be10318}', # Display (GPU)
-    '{36fc9e60-c465-11cf-8056-444553540000}', # USB (xHCI / USB4)
-    '{4d36e97b-e325-11ce-bfc1-08002be10318}', # SCSIAdapter (NVMe)
-    '{4d36e96a-e325-11ce-bfc1-08002be10318}', # HDC (SATA AHCI)
-    '{4d36e972-e325-11ce-bfc1-08002be10318}'  # Net (NIC)
-)
-$msiClassesFallback = @('Display', 'USB', 'SCSIAdapter', 'HDC', 'Net')
+# Nohuto: диагностика всех PCIe-устройств с MessageSignaledInterruptProperties по ClassGUID и применение MSISupported=1 только к поддерживаемым игровым классам
+$msiTargetGuids = @{
+    '{4d36e968-e325-11ce-bfc1-08002be10318}' = 'Display'
+    '{36fc9e60-c465-11cf-8056-444553540000}' = 'USB'
+    '{4d36e97b-e325-11ce-bfc1-08002be10318}' = 'SCSIAdapter'
+    '{4d36e96a-e325-11ce-bfc1-08002be10318}' = 'HDC'
+    '{4d36e972-e325-11ce-bfc1-08002be10318}' = 'Net'
+}
 $pciDevices = @(Get-ChildItem -Path 'HKLM:\SYSTEM\CurrentControlSet\Enum\PCI\*\*' -ErrorAction SilentlyContinue)
 foreach ($pdev in $pciDevices) {
     $pdevHklmPath = $pdev.Name -replace '^HKEY_LOCAL_MACHINE\\', 'HKLM:\'
+    $msiPath = Join-Path $pdevHklmPath 'Device Parameters\Interrupt Management\MessageSignaledInterruptProperties'
+    if (-not (Test-Path -LiteralPath $msiPath)) { continue }
+
     $cgState = Get-RegState -Path $pdevHklmPath -Name 'ClassGUID'
     $clsState = Get-RegState -Path $pdevHklmPath -Name 'Class'
-    $matchByGuid = $cgState.ValueExists -and ($cgState.Value.ToString().ToLowerInvariant() -in $msiClassGuids)
-    $matchByClass = (-not $cgState.ValueExists) -and $clsState.ValueExists -and ($clsState.Value -in $msiClassesFallback)
-    if (-not ($matchByGuid -or $matchByClass)) { continue }
-    $msiPath = Join-Path $pdevHklmPath 'Device Parameters\Interrupt Management\MessageSignaledInterruptProperties'
-    if (Test-Path -LiteralPath $msiPath) {
+    $descState = Get-RegState -Path $pdevHklmPath -Name 'DeviceDesc'
+    $devName = if ($descState.ValueExists) { ($descState.Value.ToString() -replace '^.*;', '') } else { $pdev.PSChildName }
+
+    $guidStr = if ($cgState.ValueExists) { $cgState.Value.ToString().ToLowerInvariant() } else { '' }
+    $resolvedClass = if ($guidStr -and $msiTargetGuids.ContainsKey($guidStr)) {
+        $msiTargetGuids[$guidStr]
+    } elseif ($clsState.ValueExists) {
+        $clsState.Value.ToString()
+    } else {
+        $guidStr
+    }
+
+    $msiValState = Get-RegState -Path $msiPath -Name 'MSISupported'
+    $msgLimState = Get-RegState -Path $msiPath -Name 'MessageNumberLimit'
+    $msiCapable = $msiValState.ValueExists -or ($msgLimState.ValueExists -and [int]$msgLimState.Value -gt 0)
+    $isTargetClass = ($guidStr -and $msiTargetGuids.ContainsKey($guidStr)) -or ($clsState.ValueExists -and ($clsState.Value -in $msiTargetGuids.Values))
+
+    if (-not $msiCapable) {
+        Write-Log "  [NOT APPLICABLE] PCI [$resolvedClass] $devName : драйвер не подтверждает поддержку MSI (не изменяем)." DarkGray
+    } elseif (-not $isTargetClass) {
+        $curMsiText = if ($msiValState.ValueExists) { "$($msiValState.Value)" } else { '<absent>' }
+        Write-Log "  [NOT APPLICABLE] PCI [$resolvedClass] $devName : нецелевой класс (MSISupported=$curMsiText, не трогаем автоматически)." DarkGray
+    } else {
         Set-RegVerified -Path $msiPath -Name 'MSISupported' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
     }
 }
@@ -3247,6 +3277,7 @@ $qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Applied & Verified
 $qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Already Configured' } else { 'Уже было настроено' });         Value = "$($script:QaStats.AlreadyValid)"; Color = 'Gray' })
 $qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { if ($Mode -eq 'Audit') { 'Pending Apply' } else { 'Not Applied' } } else { if ($Mode -eq 'Audit') { 'Ожидает применения' } else { 'Не применено' } }); Value = "$notAppliedVal"; Color = $(if ($notAppliedVal -gt 0) { 'Yellow' } else { 'Gray' }) })
 $qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Skipped (N/A)' } else { 'Пропущено (не применимо)' });        Value = "$($script:QaStats.NotTestable)"; Color = 'DarkGray' })
+$qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Status Breakdown' } else { 'Статусы диагностики' });          Value = ("CONFIGURED={0} | APPLIED={1} | VERIFIED={2} | N/A={3} | CONFLICT={4} | UNKNOWN={5}" -f $script:QaStats.Configured, $script:QaStats.Applied, $script:QaStats.Verified, $script:QaStats.NotApplicable, $script:QaStats.Conflict, $script:QaStats.Unknown); Color = 'White' })
 $qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Errors' } else { 'Ошибки' });                                 Value = "$($script:QaStats.Errors)"; Color = $(if ($script:QaStats.Errors -gt 0) { 'Red' } else { 'Green' }) })
 $qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Warnings' } else { 'Предупреждения' });                       Value = "$($script:QaStats.Warnings)"; Color = $(if ($script:QaStats.Warnings -gt 0) { 'Yellow' } else { 'Gray' }) })
 $qaRows.Add([pscustomobject]@{ Label = $pctLabel;                                                                           Value = ("{0}% | {1}: {2} {3}" -f $passPct.ToString('0.#', $icGlobal), $timeWord, $elapsedSec.ToString('0.0', $icGlobal), $timeUnit); Color = 'Cyan' })
