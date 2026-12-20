@@ -9,6 +9,12 @@ param(
 )
 
 # --- 1. ОКРУЖЕНИЕ, ИНЖЕНЕРНЫЙ ЛОГ И ОЧИСТКА TEMP ---
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+[Console]::InputEncoding  = $utf8NoBom
+[Console]::OutputEncoding = $utf8NoBom
+$OutputEncoding           = $utf8NoBom
+$PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
+try { if ([Environment]::UserInteractive) { & chcp.com 65001 2>$null | Out-Null } } catch {}
 $script:InstallTimer = [System.Diagnostics.Stopwatch]::StartNew()
 $script:EnableDebug = $DebugMode -or ($env:NEXCORE_DEBUG -eq "1")
 $script:ScriptDir = if ($PSScriptRoot) { $PSScriptRoot } elseif ($MyInvocation.MyCommand.Path) { Split-Path -Parent $MyInvocation.MyCommand.Path } else { (Get-Location).Path }

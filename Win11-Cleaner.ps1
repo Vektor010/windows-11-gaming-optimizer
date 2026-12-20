@@ -18,7 +18,12 @@ $script:IsEn = switch ($Lang) {
 }
 
 $ErrorActionPreference = 'Continue'
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+[Console]::InputEncoding  = $utf8NoBom
+[Console]::OutputEncoding = $utf8NoBom
+$OutputEncoding           = $utf8NoBom
+$PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
+try { if ([Environment]::UserInteractive) { & chcp.com 65001 2>$null | Out-Null } } catch {}
 $ic = [System.Globalization.CultureInfo]::InvariantCulture
 $script:Sw = [System.Diagnostics.Stopwatch]::StartNew()
 

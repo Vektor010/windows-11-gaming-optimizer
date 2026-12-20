@@ -7,7 +7,12 @@
 #>
 
 $ErrorActionPreference = 'Stop'
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+[Console]::InputEncoding  = $utf8NoBom
+[Console]::OutputEncoding = $utf8NoBom
+$OutputEncoding           = $utf8NoBom
+$PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
+try { if ([Environment]::UserInteractive) { & chcp.com 65001 2>$null | Out-Null } } catch {}
 $scriptSw = [System.Diagnostics.Stopwatch]::StartNew()
 $netStats = @{ Applied = 0; AlreadyValid = 0; Warnings = 0; Errors = 0; NotApplicable = 0 }
 
