@@ -1,9 +1,8 @@
 @echo off
 set "OPT_BAT=%~f0"
 set "OPT_DIR=%~dp0"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell.exe -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-Command','& { $raw=[IO.File]::ReadAllText($env:OPT_BAT,[Text.Encoding]::UTF8); $m=\"###PS_MENU###\"; Invoke-Expression ($raw.Substring($raw.LastIndexOf($m)+$m.Length)) }' -Verb RunAs"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Start-Process powershell.exe -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-EncodedCommand','JAByAD0AWwBJAE8ALgBGAGkAbABlAF0AOgA6AFIAZQBhAGQAQQBsAGwAVABlAHgAdAAoACQAZQBuAHYAOgBPAFAAVABfAEIAQQBUACwAWwBUAGUAeAB0AC4ARQBuAGMAbwBkAGkAbgBnAF0AOgA6AFUAVABGADgAKQA7ACQAbQA9ACcAIwAjACMAUABTAF8ATQBFAE4AVQAjACMAIwAnADsASQBuAHYAbwBrAGUALQBFAHgAcAByAGUAcwBzAGkAbwBuACAAKAAkAHIALgBTAHUAYgBzAHQAcgBpAG4AZwAoACQAcgAuAEwAYQBzAHQASQBuAGQAZQB4AE8AZgAoACQAbQApACsAJABtAC4ATABlAG4AZwB0AGgAKQApAA==' -Verb RunAs"
 exit /b
-
 ###PS_MENU###
 $OptDir = $env:OPT_DIR
 if (-not $OptDir -and $env:OPT_BAT) { $OptDir = Split-Path -Parent $env:OPT_BAT }
