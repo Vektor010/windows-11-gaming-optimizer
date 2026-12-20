@@ -1211,7 +1211,13 @@ function Invoke-UwpDebloat {
         'MicrosoftTeams',
         'MicrosoftWindows.Client.WebExperience',
         'MicrosoftWindows.CrossDevice',
-        'MSTeams'
+        'MSTeams',
+        'Microsoft.Copilot',
+        'Microsoft.Windows.Ai.Copilot.Provider',
+        'Microsoft.Edge.GameAssist',
+        'Microsoft.Office.ActionsServer',
+        'Microsoft.WritingAssistant',
+        'aimgr'
     )
 
     $hasClassicNotepadCap = $false
@@ -1223,6 +1229,10 @@ function Invoke-UwpDebloat {
     }
     if ($hasClassicNotepadCap -and (Test-Path -LiteralPath (Join-Path $env:SystemRoot 'System32\notepad.exe') -PathType Leaf)) {
         $bloatList += 'Microsoft.WindowsNotepad'
+        if (-not $DryRun) {
+            Remove-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\notepad.exe' -Force -ErrorAction SilentlyContinue
+            Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Classes\Applications\notepad.exe' -Name 'NoOpenWith' -Force -ErrorAction SilentlyContinue
+        }
     }
 
     if (-not (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue)) {
@@ -1929,7 +1939,12 @@ $regEntries = @(
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR'; Name = 'CursorCaptureEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR'; Name = 'MicrophoneCaptureEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard'; Name = 'LsaCfgFlags'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
-    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsStore'; Name = 'AutoDownload'; Value = 2; Kind = [Microsoft.Win32.RegistryValueKind]::DWord }
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\WindowsStore'; Name = 'AutoDownload'; Value = 2; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    # Запрет автовозврата AI/Bloat UWP-пакетов политикой Windows 11 24H2/25H2 (RemoveDefaultMicrosoftStorePackages)
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Appx\RemoveDefaultMicrosoftStorePackages'; Name = 'Enabled'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Appx\RemoveDefaultMicrosoftStorePackages\Microsoft.Copilot_8wekyb3d8bbwe'; Name = 'RemovePackage'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Appx\RemoveDefaultMicrosoftStorePackages\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe'; Name = 'RemovePackage'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Appx\RemoveDefaultMicrosoftStorePackages\Clipchamp.Clipchamp_yxz26nhyzhsrt'; Name = 'RemovePackage'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord }
 )
 
 foreach ($entry in $regEntries) {
@@ -2709,7 +2724,7 @@ $pvDll = Join-Path $env:ProgramFiles 'Windows Photo Viewer\PhotoViewer.dll'
 if (Test-Path -LiteralPath $pvDll -PathType Leaf) {
     $pvCmd = '%SystemRoot%\System32\rundll32.exe "%ProgramFiles%\Windows Photo Viewer\PhotoViewer.dll", ImageView_Fullscreen %1'
     Set-RegVerified -Path 'HKLM:\SOFTWARE\Classes\PhotoViewer.FileAssoc.Tiff\shell\open\command' -Name '' -Value $pvCmd -Kind ExpandString -BackupList $backupItems -DryRun:$isDryRun
-    $pvExts = @('.bmp', '.dib', '.gif', '.jfif', '.jpe', '.jpeg', '.jpg', '.png', '.tif', '.tiff', '.wdp')
+    $pvExts = @('.bmp', '.cr2', '.dib', '.gif', '.jfif', '.jpe', '.jpeg', '.jpg', '.jxr', '.png', '.tif', '.tiff', '.wdp')
     foreach ($ext in $pvExts) {
         Set-RegVerified -Path 'HKLM:\SOFTWARE\Microsoft\Windows Photo Viewer\Capabilities\FileAssociations' -Name $ext -Value 'PhotoViewer.FileAssoc.Tiff' -Kind String -BackupList $backupItems -DryRun:$isDryRun
     }
