@@ -1851,6 +1851,9 @@ $regEntries = @(
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\BitLocker'; Name = 'PreventDeviceEncryption'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments'; Name = 'SaveZoneInformation'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Attachments'; Name = 'SaveZoneInformation'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Policies\Associations'; Name = 'LowRiskFileTypes'; Value = '.exe;.bat;.cmd;.ps1;.msi;.msp;.reg;.vbs;.js;.zip;.7z;.rar'; Kind = [Microsoft.Win32.RegistryValueKind]::String },
+    @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Associations'; Name = 'LowRiskFileTypes'; Value = '.exe;.bat;.cmd;.ps1;.msi;.msp;.reg;.vbs;.js;.zip;.7z;.rar'; Kind = [Microsoft.Win32.RegistryValueKind]::String },
+    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings\Zones\3'; Name = '1806'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     # security/docs/windows-update.md (Security Only: без автообновлений, драйверов, опционального хлама и CFR-фич)
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'; Name = 'ExcludeWUDriversInQualityUpdate'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DriverSearching'; Name = 'DontSearchWindowsUpdate'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
