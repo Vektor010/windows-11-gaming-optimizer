@@ -2262,14 +2262,61 @@ $winTelemetryTasks = @(
     @{ TaskPath = '\Microsoft\Windows\Device Information\'; TaskName = 'Device' },
     @{ TaskPath = '\Microsoft\Windows\Device Information\'; TaskName = 'Device User' },
     @{ TaskPath = '\Microsoft\Windows\DUSM\'; TaskName = 'dusmtask' },
-    # Фоновые автообновления Microsoft Edge (ручное обновление через edge://settings/help сохраняется)
-    @{ TaskPath = '\'; TaskName = 'MicrosoftEdgeUpdateTaskMachineCore' },
-    @{ TaskPath = '\'; TaskName = 'MicrosoftEdgeUpdateTaskMachineUA' }
+    # AI (Windows 11 25H2: Recall & ClickToDo кэширование/конфигурация)
+    @{ TaskPath = '\Microsoft\Windows\WindowsAI\Recall\'; TaskName = 'InitialConfiguration' },
+    @{ TaskPath = '\Microsoft\Windows\WindowsAI\Recall\'; TaskName = 'PolicyConfiguration' },
+    @{ TaskPath = '\Microsoft\Windows\WindowsAI\Settings\'; TaskName = 'InitialConfiguration' },
+    @{ TaskPath = '\Microsoft\Windows\WindowsAI\ClickToDo\'; TaskName = 'ModelCachingIdle' },
+    @{ TaskPath = '\Microsoft\Windows\WindowsAI\ClickToDo\'; TaskName = 'ModelCachingLimit' },
+    @{ TaskPath = '\Microsoft\Windows\WindowsAI\ClickToDo\'; TaskName = 'ModelCachingUpdate' },
+    # Feedback, Diagnostics, App Experience, Office Telemetry
+    @{ TaskPath = '\Microsoft\Windows\Feedback\Siuf\'; TaskName = 'DmClient' },
+    @{ TaskPath = '\Microsoft\Windows\Feedback\Siuf\'; TaskName = 'DmClientOnScenarioDownload' },
+    @{ TaskPath = '\Microsoft\Windows\PerformanceTrace\'; TaskName = 'WhesvcToast' },
+    @{ TaskPath = '\Microsoft\Windows\Diagnosis\'; TaskName = 'RecommendedTroubleshootingScanner' },
+    @{ TaskPath = '\Microsoft\Windows\Diagnosis\'; TaskName = 'UnexpectedCodePath' },
+    @{ TaskPath = '\Microsoft\Windows\Flighting\OneSettings\'; TaskName = 'RefreshCache' },
+    @{ TaskPath = '\Microsoft\Windows\AccountHealth\'; TaskName = 'RecoverabilityToastTask' },
+    @{ TaskPath = '\Microsoft\Windows\CloudExperienceHost\'; TaskName = 'CreateObjectTask' },
+    @{ TaskPath = '\Microsoft\Windows\Application Experience\'; TaskName = 'MareBackup' },
+    @{ TaskPath = '\Microsoft\Windows\Application Experience\'; TaskName = 'Microsoft Compatibility Appraiser Exp' },
+    @{ TaskPath = '\Microsoft\Windows\Application Experience\'; TaskName = 'PcaWallpaperAppDetect' },
+    @{ TaskPath = '\Microsoft\Windows\Application Experience\'; TaskName = 'SdbinstMergeDbTask' },
+    @{ TaskPath = '\Microsoft\Windows\Application Experience\'; TaskName = 'StartupAppTask' },
+    @{ TaskPath = '\Microsoft\Office\'; TaskName = 'OfficeTelemetryAgentFallBack' },
+    @{ TaskPath = '\Microsoft\Office\'; TaskName = 'OfficeTelemetryAgentFallBack2016' },
+    @{ TaskPath = '\Microsoft\Office\'; TaskName = 'OfficeTelemetryAgentLogOn' },
+    @{ TaskPath = '\Microsoft\Office\'; TaskName = 'OfficeTelemetryAgentLogOn2016' },
+    # UpdateOrchestrator & WindowsUpdate (фоновые автосканирования/перезагрузки без поломки Store)
+    @{ TaskPath = '\Microsoft\Windows\UpdateOrchestrator\'; TaskName = 'Report policies' },
+    @{ TaskPath = '\Microsoft\Windows\UpdateOrchestrator\'; TaskName = 'Schedule Maintenance Work' },
+    @{ TaskPath = '\Microsoft\Windows\UpdateOrchestrator\'; TaskName = 'Schedule Scan' },
+    @{ TaskPath = '\Microsoft\Windows\UpdateOrchestrator\'; TaskName = 'Schedule Scan Static Task' },
+    @{ TaskPath = '\Microsoft\Windows\UpdateOrchestrator\'; TaskName = 'Schedule Wake To Work' },
+    @{ TaskPath = '\Microsoft\Windows\UpdateOrchestrator\'; TaskName = 'Schedule Work' },
+    @{ TaskPath = '\Microsoft\Windows\UpdateOrchestrator\'; TaskName = 'Start Oobe Expedite Work' },
+    @{ TaskPath = '\Microsoft\Windows\UpdateOrchestrator\'; TaskName = 'StartOobeAppsScanAfterUpdate' },
+    @{ TaskPath = '\Microsoft\Windows\UpdateOrchestrator\'; TaskName = 'UUS Failover Task' },
+    @{ TaskPath = '\Microsoft\Windows\WindowsUpdate\'; TaskName = 'Scheduled Start' },
+    @{ TaskPath = '\Microsoft\Windows\WindowsUpdate\'; TaskName = 'Refresh Group Policy Cache' },
+    # Offline Files, Work Folders, RemoteAssistance, MemoryDiagnostic, Chkdsk
+    @{ TaskPath = '\Microsoft\Windows\Offline Files\'; TaskName = 'Background Synchronization' },
+    @{ TaskPath = '\Microsoft\Windows\Offline Files\'; TaskName = 'Logon Synchronization' },
+    @{ TaskPath = '\Microsoft\Windows\Work Folders\'; TaskName = 'Work Folders Logon Synchronization' },
+    @{ TaskPath = '\Microsoft\Windows\Work Folders\'; TaskName = 'Work Folders Maintenance Work' },
+    @{ TaskPath = '\Microsoft\Windows\RemoteAssistance\'; TaskName = 'RemoteAssistanceTask' },
+    @{ TaskPath = '\Microsoft\Windows\MemoryDiagnostic\'; TaskName = 'AutomaticOfflineMemoryDiagnostic' },
+    @{ TaskPath = '\Microsoft\Windows\Chkdsk\'; TaskName = 'ProactiveScan' },
+    @{ TaskPath = '\Microsoft\Windows\Chkdsk\'; TaskName = 'SyspartRepair' }
 )
 $searchTasks = @(Get-ScheduledTask -TaskPath '\Microsoft\Windows\Search\*' -ErrorAction SilentlyContinue)
+$rootWildcardTasks = @(Get-ScheduledTask -TaskPath '\' -ErrorAction SilentlyContinue | Where-Object {
+    $_.TaskName -like 'OneDrive *' -or $_.TaskName -like 'MicrosoftEdgeUpdateTaskMachine*'
+})
 $allTasks = [System.Collections.Generic.List[object]]::new()
 foreach ($t in $nvTasks) { $allTasks.Add($t) }
 foreach ($t in $searchTasks) { $allTasks.Add($t) }
+foreach ($t in $rootWildcardTasks) { $allTasks.Add($t) }
 foreach ($wt in $winTelemetryTasks) {
     $found = Get-ScheduledTask -TaskPath $wt.TaskPath -TaskName $wt.TaskName -ErrorAction SilentlyContinue
     if ($found) { $allTasks.Add($found) }
