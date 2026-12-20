@@ -1846,6 +1846,7 @@ $regEntries = @(
     @{ Path = 'HKCU:\Control Panel\Desktop'; Name = 'AutoEndTasks'; Value = '0'; Kind = [Microsoft.Win32.RegistryValueKind]::String },
     @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'; Name = 'SystemResponsiveness'; Value = 20; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'; Name = 'NetworkThrottlingIndex'; Value = 10; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters'; Name = 'DisabledComponents'; Value = 255; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\PriorityControl'; Name = 'Win32PrioritySeparation'; Value = 38; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'; Name = 'DirectXUserGlobalSettings'; Value = 'SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;'; Kind = [Microsoft.Win32.RegistryValueKind]::String },
     @{ Path = 'HKCU:\Software\Microsoft\GameBar'; Name = 'AutoGameModeEnabled'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
