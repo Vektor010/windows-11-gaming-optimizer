@@ -3239,7 +3239,6 @@ public static class WinOptUiNotify {
             }
         } catch {}
     }
-    Invoke-RamCleanup
     $snapAfter = Get-SystemSnapshot
     $scriptSw.Stop()
     $elapsedSec = [math]::Round($scriptSw.Elapsed.TotalSeconds, 1)
@@ -3331,6 +3330,21 @@ $qaRows.Add([pscustomobject]@{ Label = $(if ($script:IsEn) { 'Final Status' } el
 $qaTitle = if ($script:IsEn) { "VERIFICATION SUMMARY ({0})" -f $modeDisp } else { "ПРОВЕРКА ПРИМЕНЕНИЯ ({0})" -f $modeDisp }
 Write-StatSection -Title $qaTitle -Rows $qaRows -LabelWidth 33 -LineWidth 82
 Write-Host ''
+
+if (-not $isDryRun) {
+    if ($script:IsEn) {
+        Write-Host '  NEXT STEPS:' -ForegroundColor Yellow
+        Write-Host '  1. Reboot your PC now so kernel/driver tweaks (MSI Mode, Hypervisor, Memory Compression, USB, IPv6, StorPort) take full effect.' -ForegroundColor White
+        Write-Host '  2. Run [2] Apply a second time if you just turned off Tamper Protection (to finish disabling Defender services) or want to remove Windows Terminal.' -ForegroundColor Gray
+        Write-Host '  3. Need Microsoft Store later? Open the menu and press [S] (Fix Store).' -ForegroundColor Gray
+    } else {
+        Write-Host '  ЧТО ДЕЛАТЬ ДАЛЬШЕ:' -ForegroundColor Yellow
+        Write-Host '  1. Обязательно перезагрузите ПК — без перезагрузки не заработают твики ядра и драйверов (MSI Mode, гипервизор, сжатие памяти, сон USB, IPv6, StorPort).' -ForegroundColor White
+        Write-Host '  2. Запустите [2] повторно (при необходимости), если вы отключили Защиту от подделки только сейчас (чтобы добить службы Defender) или чтобы удалить лишний Windows Terminal.' -ForegroundColor Gray
+        Write-Host '  3. Если позже понадобится Microsoft Store — откройте меню и нажмите [S] («Исправить Store»).' -ForegroundColor Gray
+    }
+    Write-Host ''
+}
 
 Write-Log $(if ($script:IsEn) { "=== Completed ($modeDisp) ===" } else { "=== Завершено ($modeDisp) ===" }) Green
 if (-not $NoPause -and [Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
