@@ -189,6 +189,38 @@ foreach ($nr in $netRegTweaks) {
     }
 }
 
+# Очистка кэша DNS и обновление DHCP IP (если не RDP и активен DHCP)
+try {
+    if (Get-Command Clear-DnsClientCache -ErrorAction SilentlyContinue) {
+        Clear-DnsClientCache -ErrorAction SilentlyContinue
+    } else {
+        & ipconfig.exe /flushdns 2>&1 | Out-Null
+    }
+    & ipconfig.exe /registerdns 2>&1 | Out-Null
+    Write-Host '  [ПРИМЕНЕНО] Кэш DNS очищен и перерегистрирован (flushdns + registerdns).' -ForegroundColor Green
+} catch {
+    Write-Host "  [ПРЕДУПРЕЖДЕНИЕ] Ошибка очистки DNS: $($_.Exception.Message)" -ForegroundColor Yellow
+    $netStats.Warnings++
+}
+
+$hasDhcpUp = @($physicalUp | Where-Object {
+    (Get-NetIPInterface -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp -eq 'Enabled'
+})
+if ($env:SESSIONNAME -like 'RDP-*') {
+    Write-Host '  [ПРОПУЩЕНО] Обновление IP (ipconfig /release + /renew) пропущено в активной RDP-сессии.' -ForegroundColor DarkGray
+} elseif ($hasDhcpUp.Count -gt 0) {
+    try {
+        & ipconfig.exe /release 2>&1 | Out-Null
+        & ipconfig.exe /renew 2>&1 | Out-Null
+        Write-Host '  [ПРИМЕНЕНО] Аренда IP-адреса DHCP обновлена (ipconfig /release + /renew).' -ForegroundColor Green
+    } catch {
+        Write-Host "  [ПРЕДУПРЕЖДЕНИЕ] Ошибка обновления DHCP IP: $($_.Exception.Message)" -ForegroundColor Yellow
+        $netStats.Warnings++
+    }
+} else {
+    Write-Host '  [ПРОПУЩЕНО] Адаптер на статическом IP — ipconfig /release + /renew пропущено.' -ForegroundColor DarkGray
+}
+
 $scriptSw.Stop()
 $icNet = [System.Globalization.CultureInfo]::InvariantCulture
 $elapsedNet = ([math]::Round($scriptSw.Elapsed.TotalSeconds, 1)).ToString('0.0', $icNet)

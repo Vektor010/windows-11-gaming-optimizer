@@ -1270,7 +1270,7 @@ function Invoke-UwpDebloat {
             foreach ($prov in $provisioned) {
                 if ($runningInsideWt -and $prov.DisplayName -like 'Microsoft.WindowsTerminal*') {
                     Write-Log "  [WARN] Скрипт запущен внутри Windows Terminal — удаление Provisioned $($prov.DisplayName) отложено." Yellow
-                    $script:QaStats.NotApplied++
+                    $script:QaStats.NotTestable++
                     continue
                 }
                 try {
@@ -1291,7 +1291,7 @@ function Invoke-UwpDebloat {
                 if ($pkg.Name -like 'Microsoft.WindowsTerminal*') {
                     if ($runningInsideWt) {
                         Write-Log "  [WARN] Скрипт запущен внутри Windows Terminal — удаление $($pkg.Name) отложено (запустите через классический powershell.exe, чтобы не прерывать сессию)." Yellow
-                        $script:QaStats.NotApplied++
+                        $script:QaStats.NotTestable++
                         continue
                     }
                     Get-Process -Name 'WindowsTerminal', 'OpenConsole' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
