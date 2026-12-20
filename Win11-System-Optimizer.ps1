@@ -1543,7 +1543,7 @@ $powerTweaks = @(
     @{ Sub = '0012ee47-9041-4b5d-9b77-535fba8b1442'; Set = '80e3c60e-bb94-4ad8-bbe0-0d3195efc663'; Val = 0;   Desc = 'Disk Burst Ignore Time (AC)' },
     @{ Sub = '238c9fa8-0aad-41ed-83f4-97be242c8f20'; Set = '29f6c1db-86da-48c5-9fdb-f2b67b1f44da'; Val = 0;   Desc = 'Sleep Idle Timeout (AC: Never)' },
     @{ Sub = '238c9fa8-0aad-41ed-83f4-97be242c8f20'; Set = '9d7815a6-7ee4-497e-8888-515a05f02364'; Val = 0;   Desc = 'Hibernate Idle Timeout (AC: Never)' },
-    @{ Sub = '7516b95f-f776-4464-8c53-06167f40cc99'; Set = '3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e'; Val = 0;    Desc = 'Display Idle Timeout (AC: Never)' }
+    @{ Sub = '7516b95f-f776-4464-8c53-06167f40cc99'; Set = '3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e'; Val = 1200; Desc = 'Display Idle Timeout (AC: 20 min)' }
 )
 
 $powerChanged = $false
