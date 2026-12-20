@@ -1694,7 +1694,6 @@ $regEntries = @(
     @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows Defender Security Center\Virus and threat protection'; Name = 'SummaryNotificationDisabled'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows Defender Security Center\Virus and threat protection'; Name = 'NoActionNotificationDisabled'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Microsoft\Windows Defender Security Center\Virus and threat protection'; Name = 'FilesBlockedNotificationDisabled'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
-    @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.SecurityAndMaintenance'; Name = 'Enabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SOFTWARE\Microsoft\FTH'; Name = 'Enabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     # visibility/docs/transparency.md
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'; Name = 'EnableTransparency'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
@@ -2413,22 +2412,28 @@ if ($allTasks.Count -eq 0) {
         } elseif ($isDryRun) {
             Write-Log "  [AUDIT] Задача $($t.TaskPath)$($t.TaskName): $($t.State) -> Disabled" Yellow
         } else {
-            $backupItems.Add([pscustomobject]@{
-                Type     = 'ScheduledTask'
-                TaskPath = $t.TaskPath
-                TaskName = $t.TaskName
-                State    = $t.State.ToString()
-            })
-            if ($t.State -eq 'Running') {
-                Stop-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction SilentlyContinue
+            try {
+                if ($t.State -eq 'Running') {
+                    Stop-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction SilentlyContinue
+                }
+                Disable-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction Stop | Out-Null
+                $tAfter = Get-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction SilentlyContinue
+                if (-not $tAfter -or ($tAfter.State -ne 'Disabled' -and $tAfter.Settings.Enabled -ne $false)) {
+                    Write-Log "  [WARN] Задача $($t.TaskPath)$($t.TaskName) не отключена (State=$($tAfter.State)) — пропущено." Yellow
+                    $script:QaStats.Warnings++
+                } else {
+                    $backupItems.Add([pscustomobject]@{
+                        Type     = 'ScheduledTask'
+                        TaskPath = $t.TaskPath
+                        TaskName = $t.TaskName
+                        State    = $t.State.ToString()
+                    })
+                    Write-Log "  [PASS] Задача $($t.TaskPath)$($t.TaskName) -> Disabled" Green
+                }
+            } catch {
+                Write-Log "  [WARN] Задача $($t.TaskPath)$($t.TaskName) защищена системой ($($_.Exception.Message)) — пропущено." Yellow
+                $script:QaStats.Warnings++
             }
-            Disable-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath | Out-Null
-            $tAfter = Get-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction SilentlyContinue
-            if (-not $tAfter -or ($tAfter.State -ne 'Disabled' -and $tAfter.Settings.Enabled -ne $false)) {
-                Write-Log "  [FAIL] Задача $($t.TaskPath)$($t.TaskName) не отключена (State=$($tAfter.State), Enabled=$($tAfter.Settings.Enabled))" Red
-                throw "Верификация задачи $($t.TaskName) не пройдена"
-            }
-            Write-Log "  [PASS] Задача $($t.TaskPath)$($t.TaskName) -> Disabled" Green
         }
     }
 }
@@ -2442,20 +2447,23 @@ foreach ($svcName in @('WSearch', 'DiagTrack', 'dmwappushservice', 'WerSvc', 'Sy
     } elseif ($isDryRun) {
         Write-Log "  [AUDIT] Служба ${svcName}: Status=$($svc.Status), StartType=$($svc.StartType) -> Stopped, Disabled" Yellow
     } else {
-        $backupItems.Add([pscustomobject]@{
-            Type        = 'Service'
-            ServiceName = $svcName
-            StartType   = $svc.StartType.ToString()
-            Status      = $svc.Status.ToString()
-        })
+        $prevStartType = $svc.StartType.ToString()
+        $prevStatus = $svc.Status.ToString()
         if ($svc.Status -ne 'Stopped') { Stop-Service -Name $svcName -Force -ErrorAction SilentlyContinue }
         if ($svc.StartType -ne 'Disabled') { Set-Service -Name $svcName -StartupType Disabled -ErrorAction SilentlyContinue }
         $svcAfter = Get-Service -Name $svcName
         if ($svcAfter.Status -ne 'Stopped' -or $svcAfter.StartType -ne 'Disabled') {
-            Write-Log "  [FAIL] Верификация $svcName не пройдена (Status=$($svcAfter.Status), StartType=$($svcAfter.StartType))" Red
-            throw "Верификация $svcName не пройдена (Status=$($svcAfter.Status), StartType=$($svcAfter.StartType))"
+            Write-Log "  [WARN] Служба $svcName защищена или не остановлена (Status=$($svcAfter.Status), StartType=$($svcAfter.StartType)) — пропущено." Yellow
+            $script:QaStats.Warnings++
+        } else {
+            $backupItems.Add([pscustomobject]@{
+                Type        = 'Service'
+                ServiceName = $svcName
+                StartType   = $prevStartType
+                Status      = $prevStatus
+            })
+            Write-Log "  [SET] Служба $svcName -> Stopped, Disabled" Green
         }
-        Write-Log "  [SET] Служба $svcName -> Stopped, Disabled" Green
     }
 }
 foreach ($manualSvcName in @('edgeupdatem', 'MicrosoftEdgeElevationService')) {
@@ -2467,20 +2475,23 @@ foreach ($manualSvcName in @('edgeupdatem', 'MicrosoftEdgeElevationService')) {
     } elseif ($isDryRun) {
         Write-Log "  [AUDIT] Служба ${manualSvcName}: Status=$($mSvc.Status), StartType=$($mSvc.StartType) -> Stopped, Manual" Yellow
     } else {
-        $backupItems.Add([pscustomobject]@{
-            Type        = 'Service'
-            ServiceName = $manualSvcName
-            StartType   = $mSvc.StartType.ToString()
-            Status      = $mSvc.Status.ToString()
-        })
+        $prevStartType = $mSvc.StartType.ToString()
+        $prevStatus = $mSvc.Status.ToString()
         if ($mSvc.Status -ne 'Stopped') { Stop-Service -Name $manualSvcName -Force -ErrorAction SilentlyContinue }
         if ($mSvc.StartType -ne 'Manual') { Set-Service -Name $manualSvcName -StartupType Manual -ErrorAction SilentlyContinue }
         $mSvcAfter = Get-Service -Name $manualSvcName
         if ($mSvcAfter.Status -ne 'Stopped' -or $mSvcAfter.StartType -ne 'Manual') {
-            Write-Log "  [FAIL] Верификация $manualSvcName не пройдена (Status=$($mSvcAfter.Status), StartType=$($mSvcAfter.StartType))" Red
-            throw "Верификация $manualSvcName не пройдена (Status=$($mSvcAfter.Status), StartType=$($mSvcAfter.StartType))"
+            Write-Log "  [WARN] Служба $manualSvcName защищена или не остановлена (Status=$($mSvcAfter.Status), StartType=$($mSvcAfter.StartType)) — пропущено." Yellow
+            $script:QaStats.Warnings++
+        } else {
+            $backupItems.Add([pscustomobject]@{
+                Type        = 'Service'
+                ServiceName = $manualSvcName
+                StartType   = $prevStartType
+                Status      = $prevStatus
+            })
+            Write-Log "  [SET] Служба $manualSvcName -> Stopped, Manual" Green
         }
-        Write-Log "  [SET] Служба $manualSvcName -> Stopped, Manual" Green
     }
 }
 if (-not $isDryRun) {
@@ -2499,10 +2510,12 @@ if (-not $winDefSvc -and -not $tamperState.ValueExists) {
             Write-Log "  [AUDIT] Включена Защита от подделки (TamperProtection=$($tamperState.Value)) — при Apply откроется окно для её отключения." Yellow
         } else {
             Write-Log "  [INFO] Включена Защита от подделки (TamperProtection=$($tamperState.Value)) — без её отключения Windows блокирует остановку Defender." Yellow
-            try { Start-Process 'windowsdefender://threatsettings/' -ErrorAction SilentlyContinue } catch {}
-            $null = Read-Host '  >>> В открывшемся окне выключите [Защита от подделки] и нажмите Enter (или просто Enter, чтобы пропустить)'
-            $tamperState = Get-RegState -Path 'HKLM:\SOFTWARE\Microsoft\Windows Defender\Features' -Name 'TamperProtection'
-            $tamperLocked = $tamperState.ValueExists -and ("$($tamperState.Value)" -notin @('0', '4'))
+            if (-not $NoPause) {
+                try { Start-Process 'windowsdefender://threatsettings/' -ErrorAction SilentlyContinue } catch {}
+                $null = Read-Host '  >>> В открывшемся окне выключите [Защита от подделки] и нажмите Enter (или просто Enter, чтобы пропустить)'
+                $tamperState = Get-RegState -Path 'HKLM:\SOFTWARE\Microsoft\Windows Defender\Features' -Name 'TamperProtection'
+                $tamperLocked = $tamperState.ValueExists -and ("$($tamperState.Value)" -notin @('0', '4'))
+            }
         }
     }
 
