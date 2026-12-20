@@ -2390,7 +2390,7 @@ if ($allTasks.Count -eq 0) {
     }
 }
 
-foreach ($svcName in @('WSearch', 'DiagTrack', 'dmwappushservice', 'WerSvc', 'SysMain', 'MapsBroker', 'RetailDemo', 'RemoteRegistry', 'Fax', 'wisvc', 'lfsvc', 'WbioSrvc', 'TrkWks', 'edgeupdate', 'WMPNetworkSvc', 'diagnosticshub.standardcollector.service', 'InventorySvc', 'ADPSvc', 'whesvc', 'wuqisvc', 'uhssvc', 'PushToInstall', 'CscService', 'fhsvc', 'WpcMonSvc', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc', 'XboxGipSvc', 'WSAIFabricSvc', 'IsoEnvBroker', 'IsolationSession', 'IsoSessionCore', 'MicrosoftCopilotElevationService', 'diagsvc', 'PhoneSvc', 'AssignedAccessManagerSvc', 'Netlogon', 'WalletService', 'shpamsvc', 'TabletInputService')) {
+foreach ($svcName in @('WSearch', 'DiagTrack', 'dmwappushservice', 'WerSvc', 'SysMain', 'MapsBroker', 'RetailDemo', 'RemoteRegistry', 'Fax', 'wisvc', 'lfsvc', 'WbioSrvc', 'TrkWks', 'edgeupdate', 'WMPNetworkSvc', 'diagnosticshub.standardcollector.service', 'InventorySvc', 'ADPSvc', 'whesvc', 'wuqisvc', 'uhssvc', 'PushToInstall', 'CscService', 'fhsvc', 'WpcMonSvc', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc', 'XboxGipSvc', 'WSAIFabricSvc', 'IsoEnvBroker', 'IsolationSession', 'IsoSessionCore', 'MicrosoftCopilotElevationService', 'diagsvc', 'PhoneSvc', 'AssignedAccessManagerSvc', 'Netlogon', 'WalletService', 'shpamsvc', 'TabletInputService', 'SCardSvr', 'ScDeviceEnum', 'SCPolicySvc')) {
     $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
     if (-not $svc) {
         Write-Log "  [SKIP] Служба $svcName отсутствует в системе." Yellow
