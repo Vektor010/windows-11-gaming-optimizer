@@ -1921,6 +1921,33 @@ if ($env:SESSIONNAME -like 'RDP-*') {
     Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' -Name 'fDenyTSConnections' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
 }
 
+# Immediate IPv6 (ms_tcpip6) binding removal on adapters (complements Tcpip6\Parameters\DisabledComponents=255)
+if ($env:SESSIONNAME -like 'RDP-*') {
+    Write-Log '  [SKIPPED] Active RDP session — skipping live ms_tcpip6 unbind (DisabledComponents=255 applies on reboot).' DarkGray
+} elseif (Get-Command Get-NetAdapterBinding -ErrorAction SilentlyContinue) {
+    $v6Bindings = @(Get-NetAdapterBinding -ComponentID 'ms_tcpip6' -ErrorAction SilentlyContinue | Where-Object { $_.Enabled })
+    if ($v6Bindings.Count -eq 0) {
+        Write-Log '  [OK] Привязка IPv6 (ms_tcpip6) уже отключена на всех адаптерах.' DarkGray
+        $script:QaStats.AlreadyValid++
+    } else {
+        foreach ($v6b in $v6Bindings) {
+            if ($isDryRun) {
+                Write-Log "  [AUDIT] Будет отключён IPv6 (ms_tcpip6) на адаптере: $($v6b.Name)" Yellow
+                $script:QaStats.AuditPending++
+            } else {
+                try {
+                    Disable-NetAdapterBinding -Name $v6b.Name -ComponentID 'ms_tcpip6' -ErrorAction Stop | Out-Null
+                    Write-Log "  [PASS] Отключён IPv6 (ms_tcpip6) на адаптере: $($v6b.Name)" Green
+                    $script:QaStats.Applied++
+                } catch {
+                    Write-Log "  [WARN] Не удалось отключить ms_tcpip6 на $($v6b.Name): $($_.Exception.Message)" Yellow
+                    $script:QaStats.Warnings++
+                }
+            }
+        }
+    }
+}
+
 # Page Combining: по стандарту оптимизации отключаем только при достаточном объёме ОЗУ (>= 32 ГБ)
 $totalRamBytes = (Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction SilentlyContinue).TotalPhysicalMemory
 if ($totalRamBytes -ge 30GB) {
