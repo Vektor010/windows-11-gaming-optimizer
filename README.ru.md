@@ -263,8 +263,9 @@
 
 1. Скачайте **`Win11-Gaming-Optimizer-v1.0.1.zip`** из [**Releases → Latest (`v1.0.1`)**](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest) (или клонируйте репозиторий).
 2. Нажмите правой кнопкой по архиву → **Извлечь все...** (например, в `C:\Win11-Optimizer`).
-3. **Самый простой способ:** просто дважды кликните **`Start-Optimizer.bat`** (в Windows файлы `.ps1` по умолчанию открываются в Блокноте — `.bat` лаунчер сам запросит права администратора, снимет блокировку с загруженных скриптов и откроет меню `1–9`).
-4. Либо запустите вручную в **Windows PowerShell от имени администратора**:
+3. **Самый простой способ:** просто дважды кликните **`Start-Optimizer.bat`** (в Windows файлы `.ps1` по умолчанию открываются в Блокноте — `.bat` лаунчер сам запросит права администратора, снимет блокировку с загруженных скриптов и откроет меню: `[1–9]`, `[S]` для быстрого включения служб Microsoft Store при необходимости, `[L]` для смены языка `RU/EN`).
+4. **Про Windows Defender (`Защита от подделки` / `Tamper Protection`):** при запуске `[2]` (`Apply`), если включена Защита от подделки, скрипт сам откроет окно Безопасности Windows — выключите тумблер и нажмите `Enter`, чтобы отключить фоновое сканирование Defender (либо просто нажмите `Enter`, чтобы оставить Defender включённым). **После применения перезагрузите ПК**, чтобы вступили в силу твики ядра и драйверов (`MSI Mode`, гипервизор, сон USB, сжатие памяти, `IPv6`).
+5. Либо запустите вручную в **Windows PowerShell от имени администратора**:
 
 ```powershell
 # Шаг 1: Безопасная проверка (НИЧЕГО не меняет на ПК)
@@ -274,7 +275,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Apply
 ```
 
-### Вариант Б · Клонирование через Git
+### Вариант Б · Быстрый запуск одной командой в PowerShell (скачает `v1.0.1` и откроет меню)
+
+```powershell
+irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.1/Win11-Gaming-Optimizer-v1.0.1.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
+```
+
+### Вариант В · Клонирование через Git
 
 ```powershell
 git clone https://github.com/Vektor010/windows-11-gaming-optimizer.git
