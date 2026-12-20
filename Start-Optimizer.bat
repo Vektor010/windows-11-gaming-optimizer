@@ -19,17 +19,17 @@ while ($true) {
     Write-Host ("  Win11 Gaming & Latency Optimizer  [Язык вывода / Lang: {0}]" -f $langMode) -ForegroundColor Cyan
     Write-Host '============================================================================' -ForegroundColor DarkCyan
     Write-Host ''
-    Write-Host '  [1] Аудит системы           (Проверка без изменений)'
-    Write-Host '  [2] Применить твики        (Оптимизация + Бэкап + Логи)'
-    Write-Host '  [3] Откат системы           (Восстановление из backups\backup_initial.json)'
-    Write-Host '  [4] Оптимизация сети        (Сетевая карта + TCP/IP)'
-    Write-Host '  [5] Анализ очистки          (Показать размер кэша без удаления)'
-    Write-Host '  [6] Глубокая очистка        (Temp, шейдеры DirectX/GPU, EventLogs)'
-    Write-Host '  [7] Очистка NVIDIA          (Отключение телеметрии и фоновых задач)'
-    Write-Host '  [8] MSI Afterburner         (Установка + RTSS + готовый OSD-профиль)'
-    Write-Host '  [9] Русский язык Windows    (Установка пакета ru-RU на EN-сборку)'
-    Write-Host '  [S] Исправить Store         (Включить службы Microsoft Store / Play Market)'
-    Write-Host '  [L] Переключить язык        (RU / EN / Auto)'
+    Write-Host ('  [1] {0,-22} {1}' -f 'Аудит системы',        '(Проверка без изменений)')
+    Write-Host ('  [2] {0,-22} {1}' -f 'Применить твики',      '(Оптимизация + Бэкап + Логи)')
+    Write-Host ('  [3] {0,-22} {1}' -f 'Откат системы',        '(Восстановление из backups\backup_initial.json)')
+    Write-Host ('  [4] {0,-22} {1}' -f 'Оптимизация сети',     '(Сетевая карта + TCP/IP)')
+    Write-Host ('  [5] {0,-22} {1}' -f 'Анализ очистки',       '(Показать размер кэша без удаления)')
+    Write-Host ('  [6] {0,-22} {1}' -f 'Глубокая очистка',     '(Temp, шейдеры DirectX/GPU, EventLogs)')
+    Write-Host ('  [7] {0,-22} {1}' -f 'Очистка NVIDIA',       '(Отключение телеметрии и фоновых задач)')
+    Write-Host ('  [8] {0,-22} {1}' -f 'MSI Afterburner',      '(Установка + RTSS + готовый OSD-профиль)')
+    Write-Host ('  [9] {0,-22} {1}' -f 'Русский язык Windows', '(Установка пакета ru-RU на EN-сборку)')
+    Write-Host ('  [S] {0,-22} {1}' -f 'Исправить Store',      '(Включить службы Microsoft Store / Play Market)')
+    Write-Host ('  [L] {0,-22} {1}' -f 'Переключить язык',     '(RU / EN / Auto)')
     Write-Host '  [0] Выход'
     Write-Host ''
     $c = Read-Host 'Выберите пункт [0-9, S, L]'
