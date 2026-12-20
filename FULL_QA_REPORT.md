@@ -497,3 +497,16 @@
 | 435 | L2746 | REG_VER | `HKCU:\Software\Valve\Steam\SmoothScrollWebViews` | `0` | https://noverse.dev/docs/win-config/ | PASS (Verify loop) | PASS | PASS | PASS (5/5) | [NOT RUN] | KEEP |
 | 436 | L2747 | REG_VER | `HKCU:\Software\Valve\Steam\DPIScaling` | `0` | https://noverse.dev/docs/win-config/ | PASS (Verify loop) | PASS | PASS | PASS (5/5) | [NOT RUN] | KEEP |
 | 437 | L2787 | REG_VER | `HKLM:\SOFTWARE\Classes\PhotoViewer.FileAssoc.Tiff\shell\open\command\` | `$pvCmd` | https://noverse.dev/docs/win-config/ | PASS (Verify loop) | PASS | PASS | PASS (5/5) | [NOT RUN] | KEEP |
+
+---
+
+## 6. Explicitly Unverified / `[NOT RUN]` Items & VM Limitations
+
+In strict accordance with QA rules, items not independently verified outside the script's own verification loop or blocked by AppOnFly session expiration (`01:56` remaining -> expired) / VM hardware are listed explicitly below:
+
+1. **Exhaustive per-item external snapshot of all 353 `$regEntries`, all 53 Services, and all 74 Scheduled Tasks (`qa_deep_verify`):** **[NOT RUN]** — AppOnFly trial session expired (`00:00`) before the script could complete. *(Note: 31 representative registry tweaks, 14 services, 3 scheduled tasks, Power Plan, and `Win11-Network-Optimizer.ps1` `11/11` WERE independently verified across all 5 full `Apply -> Rollback` cycles.)*
+2. **`Win11-Cleaner.ps1 -DryRun` / Clean execution on Server 2025:** **[NOT RUN]** — session expired prior to download/execution.
+3. **`Win11-Nvidia-Debloater.ps1`:** **[NOT RUN / NOT APPLICABLE ON VM]** — independent `Win32_VideoController` check showed only `Microsoft Hyper-V Video` and `Microsoft Remote Display Adapter` (no NVIDIA GPU in AppOnFly VM).
+4. **`Win11-StartAllBack-Config.ps1`:** **[NOT RUN / NOT APPLICABLE ON VM]** — independent check confirmed `HKCU:\Software\StartIsBack` is `False` (StartAllBack not installed).
+5. **`MSI-Afterburner-Moi.ps1`:** **[NOT RUN]** — GUI/installer suite not executed on AppOnFly VM.
+6. **Post-Reboot Persistence Verification:** **[NOT RUN]** — strictly skipped as instructed (rebooting terminates AppOnFly trial VMs with `HTTP 403`).
