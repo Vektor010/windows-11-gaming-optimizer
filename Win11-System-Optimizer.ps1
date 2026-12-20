@@ -871,6 +871,55 @@ function Install-NvidiaGlobalProfile {
     }
 }
 
+function Invoke-AsSystemCommand {
+    param([Parameter(Mandatory)][string]$CommandText)
+    $tmpTask = 'Win11Opt_SysRun_' + ([Guid]::NewGuid().ToString('N').Substring(0, 8))
+    $enc = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($CommandText))
+    try {
+        $psExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+        $act   = New-ScheduledTaskAction -Execute $psExe -Argument "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $enc"
+        $prin  = New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+        $set   = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+        $null  = Register-ScheduledTask -TaskName $tmpTask -TaskPath '\' -Action $act -Principal $prin -Settings $set -Force -ErrorAction Stop
+        Start-ScheduledTask -TaskName $tmpTask -TaskPath '\' -ErrorAction Stop
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        while ($sw.Elapsed.TotalSeconds -lt 15) {
+            $tk = Get-ScheduledTask -TaskName $tmpTask -TaskPath '\' -ErrorAction SilentlyContinue
+            if (-not $tk -or $tk.State -ne 'Running') { break }
+            Start-Sleep -Milliseconds 150
+        }
+        return $true
+    } catch {
+        return $false
+    } finally {
+        Unregister-ScheduledTask -TaskName $tmpTask -TaskPath '\' -Confirm:$false -ErrorAction SilentlyContinue
+    }
+}
+
+function Invoke-AsTrustedInstallerCommand {
+    param([Parameter(Mandatory)][string]$CommandText)
+    $defaultPath = Join-Path $env:WINDIR 'servicing\TrustedInstaller.exe'
+    $curBin = $defaultPath
+    try {
+        $svcCim = Get-CimInstance -ClassName Win32_Service -Filter "Name='TrustedInstaller'" -ErrorAction SilentlyContinue
+        if ($svcCim -and -not [string]::IsNullOrWhiteSpace($svcCim.PathName)) { $curBin = $svcCim.PathName }
+    } catch {}
+    $enc   = [Convert]::ToBase64String([System.Text.Encoding]::Unicode.GetBytes($CommandText))
+    $psExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    try {
+        try { Stop-Service -Name 'TrustedInstaller' -Force -ErrorAction Stop -WarningAction Stop } catch { & taskkill.exe /im trustedinstaller.exe /f 2>$null | Out-Null }
+        & sc.exe config TrustedInstaller "binPath= `"cmd.exe /c $psExe -NoProfile -ExecutionPolicy Bypass -EncodedCommand $enc`"" 2>$null | Out-Null
+        & sc.exe start TrustedInstaller 2>$null | Out-Null
+        Start-Sleep -Milliseconds 700
+        return $true
+    } catch {
+        return $false
+    } finally {
+        & sc.exe config TrustedInstaller "binPath= `"$curBin`"" 2>$null | Out-Null
+        try { Stop-Service -Name 'TrustedInstaller' -Force -ErrorAction Stop -WarningAction Stop } catch { & taskkill.exe /im trustedinstaller.exe /f 2>$null | Out-Null }
+    }
+}
+
 function Invoke-Rollback {
     param([string]$FilePath)
 
@@ -985,7 +1034,18 @@ function Invoke-Rollback {
                 'ScheduledTask' {
                     $tsk = Get-ScheduledTask -TaskPath $item.TaskPath -TaskName $item.TaskName -ErrorAction SilentlyContinue
                     if ($tsk -and $item.State -ne 'Disabled') {
-                        Enable-ScheduledTask -TaskPath $item.TaskPath -TaskName $item.TaskName -ErrorAction Stop | Out-Null
+                        try {
+                            Enable-ScheduledTask -TaskPath $item.TaskPath -TaskName $item.TaskName -ErrorAction Stop | Out-Null
+                        } catch {
+                            $tpEsc = $item.TaskPath.Replace("'", "''")
+                            $tnEsc = $item.TaskName.Replace("'", "''")
+                            $cmd = "Enable-ScheduledTask -TaskPath '$tpEsc' -TaskName '$tnEsc' -ErrorAction SilentlyContinue | Out-Null"
+                            $null = Invoke-AsSystemCommand -CommandText $cmd
+                            $tskCheck = Get-ScheduledTask -TaskPath $item.TaskPath -TaskName $item.TaskName -ErrorAction SilentlyContinue
+                            if ($tskCheck -and $tskCheck.State -eq 'Disabled') {
+                                $null = Invoke-AsTrustedInstallerCommand -CommandText $cmd
+                            }
+                        }
                         Write-Log "  [RESTORE] Задача $($item.TaskPath)$($item.TaskName) -> Enabled" Green
                         $restoredCount++
                     }
@@ -2414,6 +2474,7 @@ foreach ($wt in $winTelemetryTasks) {
 if ($allTasks.Count -eq 0) {
     Write-Log '  [OK] Целевые задачи телеметрии отсутствуют.' DarkGray
 } else {
+    $elevatedTasks = [System.Collections.Generic.List[object]]::new()
     foreach ($t in $allTasks) {
         if ($t.State -eq 'Disabled' -or $t.Settings.Enabled -eq $false) {
             Write-Log "  [OK] Задача $($t.TaskPath)$($t.TaskName) уже Disabled." DarkGray
@@ -2427,8 +2488,7 @@ if ($allTasks.Count -eq 0) {
                 Disable-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction Stop | Out-Null
                 $tAfter = Get-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -ErrorAction SilentlyContinue
                 if (-not $tAfter -or ($tAfter.State -ne 'Disabled' -and $tAfter.Settings.Enabled -ne $false)) {
-                    Write-Log "  [WARN] Задача $($t.TaskPath)$($t.TaskName) не отключена (State=$($tAfter.State)) — пропущено." Yellow
-                    $script:QaStats.Warnings++
+                    $elevatedTasks.Add($t)
                 } else {
                     $backupItems.Add([pscustomobject]@{
                         Type     = 'ScheduledTask'
@@ -2439,8 +2499,52 @@ if ($allTasks.Count -eq 0) {
                     Write-Log "  [PASS] Задача $($t.TaskPath)$($t.TaskName) -> Disabled" Green
                 }
             } catch {
-                Write-Log "  [WARN] Задача $($t.TaskPath)$($t.TaskName) защищена системой ($($_.Exception.Message)) — пропущено." Yellow
-                $script:QaStats.Warnings++
+                $elevatedTasks.Add($t)
+            }
+        }
+    }
+    if ($elevatedTasks.Count -gt 0 -and -not $isDryRun) {
+        $buildElevatedCmd = {
+            param($taskList)
+            $cmds = foreach ($et in $taskList) {
+                $tpEsc = $et.TaskPath.Replace("'", "''")
+                $tnEsc = $et.TaskName.Replace("'", "''")
+                "Stop-ScheduledTask -TaskPath '$tpEsc' -TaskName '$tnEsc' -ErrorAction SilentlyContinue; Disable-ScheduledTask -TaskPath '$tpEsc' -TaskName '$tnEsc' -ErrorAction SilentlyContinue | Out-Null"
+            }
+            $cmds -join '; '
+        }
+        $null = Invoke-AsSystemCommand -CommandText (& $buildElevatedCmd $elevatedTasks)
+        $stillLocked = [System.Collections.Generic.List[object]]::new()
+        foreach ($et in $elevatedTasks) {
+            $tAfter = Get-ScheduledTask -TaskName $et.TaskName -TaskPath $et.TaskPath -ErrorAction SilentlyContinue
+            if ($tAfter -and ($tAfter.State -eq 'Disabled' -or $tAfter.Settings.Enabled -eq $false)) {
+                $backupItems.Add([pscustomobject]@{
+                    Type     = 'ScheduledTask'
+                    TaskPath = $et.TaskPath
+                    TaskName = $et.TaskName
+                    State    = $et.State.ToString()
+                })
+                Write-Log "  [PASS] Задача $($et.TaskPath)$($et.TaskName) -> Disabled (SYSTEM)" Green
+            } else {
+                $stillLocked.Add($et)
+            }
+        }
+        if ($stillLocked.Count -gt 0) {
+            $null = Invoke-AsTrustedInstallerCommand -CommandText (& $buildElevatedCmd $stillLocked)
+            foreach ($et in $stillLocked) {
+                $tAfter = Get-ScheduledTask -TaskName $et.TaskName -TaskPath $et.TaskPath -ErrorAction SilentlyContinue
+                if ($tAfter -and ($tAfter.State -eq 'Disabled' -or $tAfter.Settings.Enabled -eq $false)) {
+                    $backupItems.Add([pscustomobject]@{
+                        Type     = 'ScheduledTask'
+                        TaskPath = $et.TaskPath
+                        TaskName = $et.TaskName
+                        State    = $et.State.ToString()
+                    })
+                    Write-Log "  [PASS] Задача $($et.TaskPath)$($et.TaskName) -> Disabled (TrustedInstaller)" Green
+                } else {
+                    Write-Log "  [WARN] Задача $($et.TaskPath)$($et.TaskName) защищена ядром даже от SYSTEM/TI — пропущено." Yellow
+                    $script:QaStats.Warnings++
+                }
             }
         }
     }
