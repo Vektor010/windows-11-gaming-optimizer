@@ -245,6 +245,6 @@ More details: **[`docs/FAQ.md`](docs/FAQ.md)** · **[`docs/TROUBLESHOOTING.md`](
 
 **⭐ If this repository helped your setup — drop a [Star](https://github.com/Vektor010/windows-11-gaming-optimizer/stargazers) and join our [Telegram](https://t.me/nexcorepc/) community!**
 
-Released under the **[MIT License](LICENSE)**.
-
 </div>
+
+<p align="center">Released under the <a href="LICENSE"><b>MIT License</b></a>.</p>

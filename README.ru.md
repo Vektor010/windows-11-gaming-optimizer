@@ -245,6 +245,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Restore-Win11-Animatio
 
 **⭐ Если проект оказался полезен — поставь [Star](https://github.com/Vektor010/windows-11-gaming-optimizer/stargazers) репозиторию и заходи в наш [Telegram](https://t.me/nexcorepc/)!**
 
-Проект распространяется под **[лицензией MIT](LICENSE)**.
-
 </div>
+
+<p align="center">Проект распространяется под <a href="LICENSE"><b>лицензией MIT</b></a>.</p>
