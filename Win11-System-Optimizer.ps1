@@ -2070,6 +2070,9 @@ $regEntries = @(
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control'; Name = 'SvcHostSplitThresholdInKB'; Value = 3670016; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\EnergyEstimation\TaggedEnergy'; Name = 'DisableTaggedEnergyLogging'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling'; Name = 'PowerThrottlingOff'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    # power/docs/timer-coalescing.md + power-values.md (отключение задержки/склеивания I/O-таймеров)
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'CoalescingTimerInterval'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
+    @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power'; Name = 'DeepIoCoalescingEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\StorPort'; Name = 'TelemetryCriticalEventEnabled'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Control\usbflags'; Name = 'DisableHCS0Idle'; Value = 1; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
     @{ Path = 'HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters'; Name = 'SMB1'; Value = 0; Kind = [Microsoft.Win32.RegistryValueKind]::DWord },
