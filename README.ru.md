@@ -232,23 +232,20 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Restore-Win11-Animatio
 
 <div align="center">
 
-### ⭐ Поддержать проект
+### 🌐 Сообщество и обновления · NexCore PC / Vektor010
 
-Если **Win11 Gaming & Latency Optimizer** оказался полезен — поставьте **звезду (Star)** репозиторию на GitHub!
+> Подписывайся, чтобы не пропускать новые утилиты, конфиги, тесты и обновления:
 
-<br/>
-
-[![Star on GitHub](https://img.shields.io/github/stars/Vektor010/windows-11-gaming-optimizer?style=for-the-badge&logo=github&logoColor=FACC15&label=Star%20Repo&color=43D9A3&labelColor=080D18)](https://github.com/Vektor010/windows-11-gaming-optimizer/stargazers)
-&nbsp;
 [![Telegram](https://img.shields.io/badge/Telegram-%40nexcorepc-080D18?style=for-the-badge&logo=telegram&logoColor=42DDF5)](https://t.me/nexcorepc/)
-&nbsp;
 [![YouTube](https://img.shields.io/badge/YouTube-%40Skylake159-080D18?style=for-the-badge&logo=youtube&logoColor=FF2E93)](https://www.youtube.com/@Skylake159/videos)
-&nbsp;
 [![Steam](https://img.shields.io/badge/Steam-159rus-080D18?style=for-the-badge&logo=steam&logoColor=A78BFA)](https://steamcommunity.com/id/159rus/)
-&nbsp;
 [![GitHub](https://img.shields.io/badge/GitHub-Vektor010-080D18?style=for-the-badge&logo=github&logoColor=42DDF5)](https://github.com/Vektor010)
 
 <br/>
+
+<sub>⭐ Если проект оказался полезен — поставь <b>Star</b> репозиторию и заходи в наш Telegram! Это лучшая мотивация для новых обновлений.</sub>
+
+<br/><br/>
 
 Проект распространяется под **[лицензией MIT](LICENSE)**.
 
