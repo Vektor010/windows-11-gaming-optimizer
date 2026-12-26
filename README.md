@@ -141,7 +141,7 @@ Each of the 5 modules is independent—you only run what you need.
 </div>
 
 - **What is it?** The primary Windows 11 tuning engine with 390+ live checks covering CPU/GPU scheduling, memory, privacy, services, Steam, and classic desktop responsiveness.
-- **What does it change?** Configures `Win32PrioritySeparation = 38`, Hardware-Accelerated GPU Scheduling (`HwSchMode = 2`), disables `MemoryCompression` and `DisablePageCombining` (on 32+ GB RAM), disables Windows telemetry/AI Recall/ClickToDo/ads, disables `DiagTrack`/`SysMain`/`WerSvc`/`WSearch`/Xbox background services, restores the Windows 10 right-click menu and instant animations, and optionally applies silent `NoSteamWebHelper` (`umpdc.dll`) + one-shot NTP clock sync.
+- **What does it change?** Configures `Win32PrioritySeparation = 38`, Hardware-Accelerated GPU Scheduling (`HwSchMode = 2`), disables `MemoryCompression` and `DisablePageCombining` (on 32+ GB RAM), disables I/O timer coalescing (`CoalescingTimerInterval = 0`), disables Windows telemetry (including `24H2+/26H2` `AppCompat` policies)/AI Recall/ClickToDo/ads, disables `DiagTrack`/`SysMain`/`WerSvc`/`WSearch`/Xbox/NVIDIA Container (creating `Nvcpl.lnk`), imports [`NV-Global-Gaming.nip`](nvidia-profiles/NV-Global-Gaming.nip), restores the Windows 10 right-click menu and instant animations (easily restored via **`[V]`** — [`Restore-Win11-Animations-Snap.ps1`](Restore-Win11-Animations-Snap.ps1)), and optionally applies silent `NoSteamWebHelper` (`umpdc.dll`) + one-shot NTP clock sync.
 - **Why does it matter?** Reduces background CPU wakes, disk I/O contention, and UI input delay so foreground games and apps get consistent resources.
 - **What changes in practice?** Snappier menus and context clicks, fewer background processes, no Start Menu ads/AI popups, and reduced Steam background RAM usage.
 - **Trade-offs & limitations:** Disabling `WSearch` removes instant background file indexing; disabling Xbox services (`Xbl*`/`Xbox*`) stops background Xbox Live sync; disabling hibernation removes Fast Startup. Microsoft Store, Wi-Fi, Bluetooth, MPO, and Windows Firewall stay intact.
@@ -167,12 +167,12 @@ Each of the 5 modules is independent—you only run what you need.
 </div>
 
 - **What is it?** An idempotent network adapter and protocol optimizer.
-- **What does it change?** Disables adapter power-saving (`EEE`), Interrupt Moderation, Flow Control, NetBIOS, LLMNR, and WPAD while keeping Checksum/LSO offloads, RSS, Windows Firewall, and your existing router/ISP configuration untouched.
+- **What does it change?** Disables adapter power-saving (`EEE`), Interrupt Moderation, Flow Control, NetBIOS, LLMNR, and WPAD, **enables RSS (`*RSS = 1`)** across CPU cores while keeping Checksum/LSO offloads, Windows Firewall, and your existing router/ISP configuration untouched. Saves initial settings to `backups\network_backup.json` on first run.
 - **Why does it matter?** Prevents your network card from entering low-power micro-sleep states or flooding the local link with legacy discovery packets.
 - **What changes in practice?** More consistent packet delivery timing without modifying ISP or router settings.
 - **Trade-offs & limitations:** Disabling NetBIOS/LLMNR only affects legacy local Windows hostname discovery on old LAN shares.
 - **How to verify:** Re-running the script reports `AlreadyValid` for every applied adapter property.
-- **How to undo:** Re-enable the specific adapter advanced properties in Device Manager (`ncpa.cpl` → Adapter → Configure → Advanced).
+- **How to undo:** Run `Win11-Network-Optimizer.ps1 -Rollback` to restore all saved settings from `backups\network_backup.json`.
 
 ---
 
@@ -195,7 +195,7 @@ Each of the 5 modules is independent—you only run what you need.
 ### Module 4 · Deep System & Shader Cleaner (`Win11-Cleaner.ps1`)
 
 - **What is it?** A safe cleanup utility for GPU shader caches, Windows temporary folders, and crash logs.
-- **What does it change?** Clears DirectX / NVIDIA / AMD shader caches, `%TEMP%`, `C:\Windows\Temp`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `thumbcache`, and Steam/Edge/Discord cache folders.
+- **What does it change?** Clears DirectX / NVIDIA / AMD shader caches, `%TEMP%`, `C:\Windows\Temp`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `thumbcache`, and Steam/Edge/Discord cache folders (warns if `cs2`, `steam`, or `Discord` are currently running).
 - **Why does it matter?** Reclaims gigabytes of wasted SSD space and removes corrupted shader caches after driver updates.
 - **What changes in practice?** More free disk space; browser passwords, bookmarks, cookies, and active logins remain completely safe.
 - **Trade-offs & limitations:** The first launch of a game after clearing shaders will briefly recompile its shader cache.

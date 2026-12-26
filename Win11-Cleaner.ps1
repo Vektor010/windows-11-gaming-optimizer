@@ -145,6 +145,12 @@ $freeBeforeBytes = if ($sysDrive) { [int64]$sysDrive.Free } else { [int64]0 }
 $modeTag = if ($DryRun) { 'ПРОВЕРКА' } else { 'ОЧИСТКА' }
 Write-Host "[INFO] Запуск комплексной очистки системы ($modeTag)..." -ForegroundColor Cyan
 
+$runningBlockers = @(Get-Process -Name 'cs2', 'steam', 'Discord' -ErrorAction SilentlyContinue | Select-Object -ExpandProperty ProcessName -Unique)
+if ($runningBlockers.Count -gt 0) {
+    $procList = $runningBlockers -join ', '
+    Write-Host "[WARN] Запущены программы: $procList — часть заблокированных файлов кэша будет пропущена. Для полной очистки закройте их заранее." -ForegroundColor Yellow
+}
+
 # [1/7] DNS
 Write-Host '[1/7] Сброс локального кэша DNS (Clear-DnsClientCache)...' -ForegroundColor Yellow
 if ($DryRun) {

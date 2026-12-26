@@ -3,8 +3,12 @@
 .SYNOPSIS
     Отдельный идемпотентный твик интернета/сети (без изменения DNS).
     Отключает энергосбережение физического адаптера, Interrupt Moderation, Flow Control, NetBIOS и LLMNR.
-    Статические оффлоады (Checksum, LSO) и RSS сохраняются. Запускать от имени Администратора.
+    Включает RSS (Receive Side Scaling) и сохраняет статические оффлоады (Checksum, LSO).
+    Создаёт backups\network_backup.json и поддерживает откат (-Rollback). Запускать от имени Администратора.
 #>
+param(
+    [switch]$Rollback
+)
 
 $ErrorActionPreference = 'Stop'
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
@@ -57,12 +61,67 @@ if (-not $isAdmin) {
 }
 
 $physicalUp = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' -and $_.HardwareInterface -eq $true })
-if ($physicalUp.Count -eq 0) {
+if ($physicalUp.Count -eq 0 -and -not $Rollback) {
     Write-Host '[NOT APPLICABLE] Активный физический сетевой адаптер не найден.' -ForegroundColor Yellow
     exit 0
 }
 
+$netRoot = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
+$netBackupDir = Join-Path $netRoot 'backups'
+$netBackupFile = Join-Path $netBackupDir 'network_backup.json'
+
+if ($Rollback) {
+    if (-not (Test-Path -LiteralPath $netBackupFile -PathType Leaf)) {
+        Write-Host "[WARN] Файл бэкапа сети не найден: $netBackupFile" -ForegroundColor Yellow
+        exit 1
+    }
+    Write-Host "Выполняется откат сетевых настроек из $netBackupFile..." -ForegroundColor Cyan
+    $bk = [System.IO.File]::ReadAllText($netBackupFile, $utf8NoBom) | ConvertFrom-Json
+    $restarted = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+    $restored = 0
+    foreach ($it in @($bk.Items)) {
+        try {
+            switch ($it.Type) {
+                'AdapterProp' {
+                    Set-NetAdapterAdvancedProperty -Name $it.Adapter -RegistryKeyword $it.Keyword -RegistryValue $it.OldValue -NoRestart -ErrorAction Stop
+                    $null = $restarted.Add($it.Adapter)
+                    $restored++
+                }
+                'AdapterBinding' {
+                    if ($it.Enabled) {
+                        Enable-NetAdapterBinding -Name $it.Adapter -ComponentID $it.Id -ErrorAction Stop
+                    } else {
+                        Disable-NetAdapterBinding -Name $it.Adapter -ComponentID $it.Id -ErrorAction Stop
+                    }
+                    $restored++
+                }
+                'RegDword' {
+                    if (-not $it.Existed) {
+                        Remove-ItemProperty -LiteralPath $it.Path -Name $it.Name -ErrorAction SilentlyContinue
+                    } else {
+                        if (-not (Test-Path -LiteralPath $it.Path)) { New-Item -Path $it.Path -Force | Out-Null }
+                        Set-ItemProperty -LiteralPath $it.Path -Name $it.Name -Value ([int]$it.OldValue) -Type DWord -Force
+                    }
+                    $restored++
+                }
+            }
+        } catch {
+            Write-Host "  [WARN] Ошибка отката ($($it.Type)): $($_.Exception.Message)" -ForegroundColor Yellow
+        }
+    }
+    foreach ($ad in $restarted) {
+        Restart-NetAdapter -Name $ad -ErrorAction SilentlyContinue
+        Write-Host "  [RESTORE] Перезапущен адаптер $ad" -ForegroundColor Green
+    }
+    Write-Host "[PASS] Откат сети завершён (восстановлено параметров: $restored)." -ForegroundColor Green
+    exit 0
+}
+
+$needNetBackup = -not (Test-Path -LiteralPath $netBackupFile -PathType Leaf)
+$netBackupItems = [System.Collections.Generic.List[object]]::new()
+
 $changes = @(
+    @{ Keyword = '*RSS';                 Value = 1; Desc = 'Receive Side Scaling (RSS)' },
     @{ Keyword = '*EEE';                 Value = 0; Desc = 'Energy-Efficient Ethernet' },
     @{ Keyword = 'AdvancedEEE';          Value = 0; Desc = 'Advanced EEE' },
     @{ Keyword = 'EnableGreenEthernet';  Value = 0; Desc = 'Green Ethernet' },
@@ -90,8 +149,11 @@ foreach ($adapter in $physicalUp) {
         if (-not $prop) { continue }
 
         $current = ($prop.RegistryValue | Select-Object -First 1)
+        if ($needNetBackup) {
+            $netBackupItems.Add([pscustomobject]@{ Type = 'AdapterProp'; Adapter = $adapter.Name; Keyword = $c.Keyword; OldValue = "$current" })
+        }
         if ("$current" -eq "$($c.Value)") {
-            Write-Host "  [УЖЕ НАСТРОЕНО] $($c.Desc): уже Disabled" -ForegroundColor DarkGray
+            Write-Host "  [УЖЕ НАСТРОЕНО] $($c.Desc): уже = $($c.Value)" -ForegroundColor DarkGray
             $netStats.AlreadyValid++
             continue
         }
@@ -103,7 +165,7 @@ foreach ($adapter in $physicalUp) {
             $netStats.Errors++
             throw "Верификация не пройдена для $($adapter.Name)\$($c.Keyword)"
         }
-        Write-Host "  [ПРИМЕНЕНО] $($c.Desc) -> Disabled (проверено)" -ForegroundColor Green
+        Write-Host "  [ПРИМЕНЕНО] $($c.Desc) -> $($c.Value) (проверено)" -ForegroundColor Green
         $netStats.Applied++
         $changedCount++
     }
@@ -127,6 +189,9 @@ foreach ($adapter in $physicalUp) {
     foreach ($b in $bindingsToDisable) {
         $curBind = Get-NetAdapterBinding -Name $adapter.Name -ComponentID $b.Id -ErrorAction SilentlyContinue
         if (-not $curBind) { continue }
+        if ($needNetBackup) {
+            $netBackupItems.Add([pscustomobject]@{ Type = 'AdapterBinding'; Adapter = $adapter.Name; Id = $b.Id; Enabled = [bool]$curBind.Enabled })
+        }
         if (-not $curBind.Enabled) {
             Write-Host "  [УЖЕ НАСТРОЕНО] $($b.Desc): уже Disabled" -ForegroundColor DarkGray
             $netStats.AlreadyValid++
@@ -146,7 +211,11 @@ foreach ($adapter in $physicalUp) {
     # NetBIOS over TCP/IP = Disabled (2)
     $netbtPath = "HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_$($adapter.InterfaceGuid)"
     if (Test-Path -LiteralPath $netbtPath) {
-        $nb = (Get-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -ErrorAction SilentlyContinue).NetbiosOptions
+        $nbProp = Get-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -ErrorAction SilentlyContinue
+        $nb = if ($nbProp) { $nbProp.NetbiosOptions } else { $null }
+        if ($needNetBackup) {
+            $netBackupItems.Add([pscustomobject]@{ Type = 'RegDword'; Path = $netbtPath; Name = 'NetbiosOptions'; Existed = ($null -ne $nb); OldValue = $(if ($null -ne $nb) { [int]$nb } else { 0 }) })
+        }
         if ($nb -ne 2) {
             Set-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -Value 2 -Type DWord -Force
             $nbAfter = (Get-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -ErrorAction SilentlyContinue).NetbiosOptions
@@ -177,7 +246,11 @@ $netRegTweaks = @(
 )
 foreach ($nr in $netRegTweaks) {
     if (-not (Test-Path -LiteralPath $nr.Path)) { New-Item -Path $nr.Path -Force | Out-Null }
-    $curVal = (Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue).($nr.Name)
+    $curProp = Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue
+    $curVal = if ($curProp) { $curProp.($nr.Name) } else { $null }
+    if ($needNetBackup) {
+        $netBackupItems.Add([pscustomobject]@{ Type = 'RegDword'; Path = $nr.Path; Name = $nr.Name; Existed = ($null -ne $curVal); OldValue = $(if ($null -ne $curVal) { [int]$curVal } else { 0 }) })
+    }
     if ($curVal -ne $nr.Value) {
         Set-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -Value $nr.Value -Type DWord -Force
         $afterVal = (Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue).($nr.Name)
@@ -224,6 +297,13 @@ if ($env:SESSIONNAME -like 'RDP-*') {
     }
 } else {
     Write-Host '  [ПРОПУЩЕНО] Адаптер на статическом IP — ipconfig /release + /renew пропущено.' -ForegroundColor DarkGray
+}
+
+if ($needNetBackup -and $netBackupItems.Count -gt 0) {
+    if (-not (Test-Path -LiteralPath $netBackupDir)) { New-Item -ItemType Directory -Path $netBackupDir -Force | Out-Null }
+    $bkPayload = [pscustomobject]@{ CreatedAt = (Get-Date -Format 's'); Items = $netBackupItems } | ConvertTo-Json -Depth 4
+    [System.IO.File]::WriteAllText($netBackupFile, $bkPayload, $utf8NoBom)
+    Write-Host "  [ИНФО] Исходные настройки сети сохранены: $netBackupFile" -ForegroundColor DarkGray
 }
 
 $scriptSw.Stop()
