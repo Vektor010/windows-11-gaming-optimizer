@@ -1111,6 +1111,12 @@ function Invoke-Rollback {
         }
     }
 
+    $nvcplLnkRollback = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Nvcpl.lnk'
+    if (Test-Path -LiteralPath $nvcplLnkRollback) {
+        Remove-Item -LiteralPath $nvcplLnkRollback -Force -ErrorAction SilentlyContinue
+        Write-Log '  [RESTORE] Удалён ярлык Nvcpl.lnk с рабочего стола' DarkGray
+    }
+
     Write-Log ("=== Откат завершён (восстановлено: {0}, предупреждений/ошибок: {1}) ===" -f $restoredCount, $rollbackErrors) $(if ($rollbackErrors -gt 0) { 'Yellow' } else { 'Green' })
     if ($rollbackErrors -eq 0 -and (Split-Path -Leaf $FilePath) -eq 'backup_initial.json') {
         $restoredArchive = Join-Path $BackupDir ("backup_restored_{0}.json" -f $Timestamp)
@@ -2929,7 +2935,7 @@ foreach ($nvName in @('NVDisplay.ContainerLocalSystem', 'NvTelemetryContainer'))
     }
 }
 
-$nvcplScript = Join-Path $Root 'nvidia\nvcpl.ps1'
+$nvcplScript = @((Join-Path $Root 'nvidia-profiles\nvcpl.ps1'), (Join-Path $Root 'nvidia\nvcpl.ps1')) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
 $nvSvc = Get-Service -Name 'NVDisplay.ContainerLocalSystem' -ErrorAction SilentlyContinue
 if ($nvSvc) {
     $desktopLnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Nvcpl.lnk'
@@ -2947,7 +2953,7 @@ if ($nvSvc) {
         Write-Log '  [AUDIT] Будет выполнена настройка Nvcpl (скачивание nvcplui.exe и создание ярлыка Nvcpl.lnk).' Yellow
     } else {
         try {
-            if (Test-Path -LiteralPath $nvcplScript -PathType Leaf) {
+            if ($nvcplScript -and (Test-Path -LiteralPath $nvcplScript -PathType Leaf)) {
                 $psExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
                 $null = Invoke-CheckedExe $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $nvcplScript)
             } else {

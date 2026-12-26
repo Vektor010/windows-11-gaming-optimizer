@@ -28,11 +28,12 @@ while ($true) {
     Write-Host ('  [7] {0,-22} {1}' -f 'Очистка NVIDIA',       '(Отключение телеметрии и фоновых задач)')
     Write-Host ('  [8] {0,-22} {1}' -f 'MSI Afterburner',      '(Установка + RTSS + готовый OSD-профиль)')
     Write-Host ('  [9] {0,-22} {1}' -f 'Русский язык Windows', '(Установка пакета ru-RU на EN-сборку)')
+    Write-Host ('  [V] {0,-22} {1}' -f 'Вернуть анимации/окна', '(Анимации Windows 11, тени значков, Snap)')
     Write-Host ('  [S] {0,-22} {1}' -f 'Исправить Store',      '(Включить службы Microsoft Store / Play Market)')
-    Write-Host ('  [L] {0,-22} {1}' -f 'Переключить язык',     '(RU / EN / Auto)')
+    Write-Host ('  [L] {0,-22} {1}' -f 'Переключить язык',     '(RU / EN / Auto для Оптимизатора и Очистки)')
     Write-Host '  [0] Выход'
     Write-Host ''
-    $c = Read-Host 'Выберите пункт [0-9, S, L]'
+    $c = Read-Host 'Выберите пункт [0-9, V, S, L]'
     if ($null -eq $c) { exit 0 }
     switch ($c.Trim().ToUpperInvariant()) {
         '1' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-System-Optimizer.ps1') -Mode Audit -Lang $langMode }
@@ -44,6 +45,7 @@ while ($true) {
         '7' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-Nvidia-Debloater.ps1') }
         '8' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'MSI-Afterburner-Moi.ps1') }
         '9' { & cmd.exe /c "`"$(Join-Path $OptDir 'Install_Russian_Windows.bat')`"" }
+        'V' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Restore-Win11-Animations-Snap.ps1') }
         'S' {
             Write-Host ''
             Write-Host '[*] Включение служб Microsoft Store...' -ForegroundColor Yellow
