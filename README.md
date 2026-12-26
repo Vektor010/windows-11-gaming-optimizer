@@ -1,33 +1,27 @@
 <div align="center">
 
-<img src="assets/hero_banner_v2.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — Futuristic 3D Dashboard"/>
-
-<br/>
+<img src="assets/hero_banner_v2.gif" width="100%" alt="Win11 Gaming & Latency Optimizer — Windows 11 Optimization Suite"/>
 
 # ⚡ Win11 Gaming & Latency Optimizer
 
-**Safe, Open-Source Windows 11 Optimization Suite in Pure PowerShell 5.1**  
-*Lower background overhead, reduce input latency, clean NVIDIA & shader caches, and restore your original system anytime with one snapshot.*
+**Transparent, Open-Source Windows 11 Gaming Optimization & Debloat Suite in Pure PowerShell 5.1**  
+*Reduce background CPU/RAM overhead, tune input lag & network latency, apply clean NVIDIA settings, and restore your baseline anytime with a single snapshot.*
 
 <br/>
 
 [![English](https://img.shields.io/badge/Language-English-42DDF5?style=for-the-badge&labelColor=080D18)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-A78BFA?style=for-the-badge&labelColor=080D18)](README.ru.md)
 [![Release](https://img.shields.io/github/v/release/Vektor010/windows-11-gaming-optimizer?style=for-the-badge&color=43D9A3&labelColor=080D18)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
-[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-568CFF?style=for-the-badge&labelColor=080D18)](#-9-quick-start--installation--launch)
-[![License](https://img.shields.io/badge/License-MIT-568CFF?style=for-the-badge&labelColor=080D18)](LICENSE)
-
-<br/>
-
-<img src="assets/stats_card.svg" width="100%" alt="Win11 Gaming Optimizer Key Metrics"/>
+[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-568CFF?style=for-the-badge&labelColor=080D18)](#-quick-start)
+[![License: MIT](https://img.shields.io/badge/License-MIT-568CFF?style=for-the-badge&labelColor=080D18)](LICENSE)
 
 </div>
 
 ---
 
-## 🚀 One-Command Quick Launch (For Everyone — Zero Manual Setup)
+## 🚀 Quick Launch (One Command for Everyone)
 
-Open **PowerShell as Administrator** (`Win + X` → *Terminal (Admin)*), paste this command, and press **Enter** — it automatically downloads **`v1.0.2`**, extracts it, and opens the menu:
+Open **PowerShell as Administrator** (`Win + X` → *Terminal (Admin)*), paste this line, and press **Enter** — it downloads **`v1.0.2`**, extracts it to your Desktop, and opens the interactive menu (`Start-Optimizer.bat`):
 
 ```powershell
 irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.2/Win11-Gaming-Optimizer-v1.0.2.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
@@ -37,415 +31,210 @@ irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/
 
 ## 📑 Contents
 
-1. [Project Overview](#-1-project-overview)
-2. [What Is This Program in Simple Words?](#-2-what-is-this-program-in-simple-words)
-3. [Who Is It For?](#-3-who-is-it-for)
-4. [What Problems Does It Solve?](#-4-what-problems-does-it-solve)
-5. [Key Features](#-5-key-features)
-6. [What Changes in Windows (Module by Module)](#-6-what-changes-in-windows-module-by-module)
-7. [Supported Windows Versions](#-7-supported-windows-versions)
-8. [System Requirements](#-8-system-requirements)
-9. [Quick Start — Installation & Launch](#-9-quick-start--installation--launch)
-10. [Usage Examples](#-10-usage-examples)
-11. [Safety & Backup](#-11-safety--backup)
-12. [Verifying Applied Changes](#-12-verifying-applied-changes)
-13. [Restoring Original Settings (Rollback)](#-13-restoring-original-settings-rollback)
-14. [Beginner FAQ](#-14-beginner-faq)
-15. [Troubleshooting Common Issues](#-15-troubleshooting-common-issues)
-16. [Complete Technical Documentation](#-16-complete-technical-documentation)
-17. [License & Contributing](#-17-license--contributing)
+1. [What Is This Project?](#-what-is-this-project)
+2. [Why Use This Instead of Closed Tweakers?](#-why-use-this-instead-of-closed-tweakers)
+3. [Suite Architecture (5 Core Modules + 3 Utilities)](#-suite-architecture-5-core-modules--3-utilities)
+4. [How It Works: Audit → Apply → Verify → Rollback](#-how-it-works-audit--apply--verify--rollback)
+5. [Real-World Verification & Evidence](#-real-world-verification--evidence)
+6. [Transparency: Reversible vs. Irreversible & Security Risks](#-transparency-reversible-vs-irreversible--security-risks)
+7. [Compatibility & Requirements](#-compatibility--requirements)
+8. [Manual Usage & CLI Examples](#-manual-usage--cli-examples)
+9. [Troubleshooting & FAQ](#-troubleshooting--faq)
+10. [Technical Documentation & License](#-technical-documentation--license)
 
 ---
 
-<a id="-1-project-overview"></a>
-## 1. Project Overview
+## 🎯 What Is This Project?
 
-**Win11 Gaming & Latency Optimizer** is a transparent, modular collection of five PowerShell 5.1 scripts designed to strip unnecessary Windows 11 background load, optimize GPU/CPU/network behavior for gaming responsiveness, and preserve critical OS functionality such as **Microsoft Store, Windows Firewall, Wi-Fi, Bluetooth, and Anti-Cheats**.
+Out of the box, Windows 11 runs background telemetry collectors, AI Copilot/Recall services, search indexing, memory compression, and aggressive power-saving timers on USB ports, NVMe drives, and network adapters. On gaming PCs, those background tasks compete with games for CPU time, memory bandwidth, and interrupt latency.
 
----
+**Win11 Gaming & Latency Optimizer** is a readable, auditable PowerShell 5.1 toolkit designed to strip unnecessary Windows 11 bloat and tune latency-sensitive subsystems while **explicitly preserving Microsoft Store, Windows Firewall, Wi-Fi, Bluetooth, and Anti-Cheats**.
 
-<a id="-2-what-is-this-program-in-simple-words"></a>
-## 2. What Is This Program in Simple Words (and What Does It Give You?)
-
-Even on a fast gaming PC, a fresh Windows 11 install runs dozens of hidden tasks by default: telemetry collectors, search indexing, ad suggestions, RAM compression, and aggressive power-saving on USB ports, SSDs, and network cards. In games, that turns into **micro-stutters (`1% Low` drops), extra mouse latency, and wasted background CPU/RAM**.
-
-**Win11 Gaming & Latency Optimizer** cleans this up transparently in plain-text PowerShell 5.1—no shady `.exe` files, and no broken Windows features:
-
-- **Smoother Frame Pacing & Snappier Mouse:** Switches GPU, USB, and NVMe controllers to direct `MSI Mode` interrupts and disables USB/SSD micro-sleep—reducing frame-time spikes and input delay.
-- **More Free RAM & Less Background Noise:** Disables telemetry, AI Copilot/Recall clutter, unnecessary services (`DiagTrack`, `WSearch`, `SysMain`, Xbox), and Steam's heavy built-in browser helper.
-- **Consistent Ping Without Breaking Online Games:** Disables network adapter power-saving (`EEE Off`), enables `RSS` multi-core packet scaling (`*RSS = 1`), and keeps Windows Firewall enabled so anti-cheats and game servers keep working.
-- **100% Beginner-Safe:**
-  1. **Preview first** with zero changes (`-Mode Audit`).
-  2. **Automatic snapshot backup** before the first change (`backups\backup_initial.json`).
-  3. **One-click full undo** (`-Mode Rollback`), plus a dedicated **`[V]`** menu option (`Restore-Win11-Animations-Snap.ps1`) if you ever want Windows 11 animations, icon shadows, and Snap multitasking back.
-
-> [!TIP]
-> **New to PowerShell? Run everything with one command:** open **PowerShell as Administrator** and paste this line to download `v1.0.2` and launch the interactive menu:
-> ```powershell
-> irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.2/Win11-Gaming-Optimizer-v1.0.2.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
-> ```
+### What Changes in Practice?
+- **Lower Interrupt & Input Latency:** Enables PCIe `MSI Mode` on supported GPUs/USB/NVMe devices, sets `MMCSS Games` priorities, disables `CoalescingTimerInterval`, and stops USB/NVMe idle sleep.
+- **Reduced Background Load:** Disables telemetry (`DiagTrack`), `WSearch`, `SysMain`, Xbox background sync, and optionally trims Steam's heavy Chromium helper (`umpdc.dll`).
+- **Cleaner Network Behavior:** Disables adapter energy-saving (`EEE`), `Interrupt Moderation`, `Flow Control`, `NetBIOS`, `LLMNR`, and `WPAD` while enabling `RSS` (`*RSS = 1`) across CPU cores.
+- **Beginner-Safe Workflow:** Inspect your system with zero writes first (`-Mode Audit`), save an automatic baseline snapshot (`backups\backup_initial.json`), and undo anytime (`-Mode Rollback`).
 
 ---
 
-<a id="-3-who-is-it-for"></a>
-## 3. Who Is It For?
+## ⚖️ Why Use This Instead of Closed Tweakers?
 
-- **Gamers** who want cleaner frame pacing, lower input/render queue latency, and zero background ad/telemetry interruptions.
-- **Beginners** who have never used PowerShell and want step-by-step instructions with a guaranteed undo button.
-- **Custom Windows Build Users** who want a script that checks 518 parameters live instead of blindly overwriting existing tweaks.
-- **Engineers & Auditors** who want readable, plain-text PowerShell code rather than black-box executables.
-
----
-
-<a id="-4-what-problems-does-it-solve"></a>
-## 4. What Problems Does It Solve?
-
-- Background CPU/RAM spikes from telemetry (`DiagTrack`), Windows Search (`WSearch`), RAM compression (`MemoryCompression`), and Steam's built-in Chromium helper.
-- Micro-stutters caused by network adapter energy saving (`EEE`) and unoptimized interrupt/offload settings.
-- Bloated NVIDIA driver installations that leave telemetry containers running in the background.
-- Gigabytes of leftover DirectX/NVIDIA/AMD shader caches, crash dumps, and temporary files.
-- Slow Windows 11 right-click context menus and UI transition animations.
-
----
-
-<a id="-5-key-features"></a>
-## 5. Key Features
-
-| Capability | Win11 Gaming Optimizer | Typical Closed Tweakers |
+| Feature | Win11 Gaming Optimizer | Typical Closed `.exe` Tweakers |
 | :--- | :---: | :---: |
-| **Source Code** | ✅ 100% Open PowerShell 5.1 | ❌ Closed `.exe` Binaries |
-| **Live Verification** | ✅ 518 Read-Back Checks | ❌ Blind Registry Writes |
-| **Backup Safety** | ✅ Single `backup_initial.json` | ❌ Partial / Overwritten |
-| **Store, Firewall & Anti-Cheats** | ✅ Explicitly Preserved | ❌ Frequently Broken |
-| **Bilingual Output** | ✅ Auto RU / EN (`-Lang`) | ❌ Single Language |
-
-<table>
-<tr>
-<td width="50%" align="center">
-  <b>🔴 BEFORE · Stock / Overloaded Build</b><br/><br/>
-  <img src="assets/before_telemetry_v2.jpg" width="100%" alt="Before Windows 11 Optimization"/>
-</td>
-<td width="50%" align="center">
-  <b>🟢 AFTER · Verified Gaming Baseline</b><br/><br/>
-  <img src="assets/after_telemetry_v2.jpg" width="100%" alt="After Windows 11 Optimization"/>
-</td>
-</tr>
-</table>
-
-> *Note: The Before / After renders above are illustrative 3D visualizations of cluttered vs. clean system states, not FPS benchmark captures.*
+| **Source Code** | ✅ 100% plain-text PowerShell 5.1 | ❌ Opaque binaries |
+| **Live Read-Back Verification** | ✅ 518 checks (`CONFIGURED / APPLIED / VERIFIED`) | ❌ Blind registry writes |
+| **Custom Build Protection** | ✅ Preserves custom power plans & BCD flags (`CONFLICT` status) | ❌ Overwrites user tuning |
+| **Backup & Rollback** | ✅ Single-snapshot `backup_initial.json` (never overwritten) | ❌ Partial or missing undo |
+| **Store, Firewall & Anti-Cheats** | ✅ Explicitly preserved (`EnableFirewall = 1`, Store `[S]` helper) | ❌ Frequently broken |
+| **Bilingual Support** | ✅ Auto / RU / EN (`-Lang`) | ❌ Single language |
 
 ---
 
-<a id="-6-what-changes-in-windows-module-by-module"></a>
-## 6. What Changes in Windows (Module by Module)
+## 🧩 Suite Architecture (5 Core Modules + 3 Utilities)
 
-Each of the 5 modules is independent—you only run what you need.
+All scripts are independent — use the interactive launcher [`Start-Optimizer.bat`](Start-Optimizer.bat) or run individual scripts directly.
 
-| Script | Purpose | Safe Preview Flag |
-| :--- | :--- | :--- |
-| [`Win11-System-Optimizer.ps1`](Win11-System-Optimizer.ps1) | Core Windows 11 performance, privacy, UX & Steam | `-Mode Audit` |
-| [`Win11-Network-Optimizer.ps1`](Win11-Network-Optimizer.ps1) | Network adapter & TCP/IP latency tuning | Built-in summary |
-| [`Win11-Nvidia-Debloater.ps1`](Win11-Nvidia-Debloater.ps1) | Clean NVIDIA driver install + gaming `.nip` profile | `-CheckOnly` |
-| [`Win11-Cleaner.ps1`](Win11-Cleaner.ps1) | Temporary files, crash dumps & GPU shader cleanup | `-DryRun` |
-| [`Win11-StartAllBack-Config.ps1`](Win11-StartAllBack-Config.ps1) | Classic taskbar & Explorer layout for StartAllBack | `-Mode Audit` |
-| [`MSI-Afterburner-Moi.ps1`](MSI-Afterburner-Moi.ps1) | Automated MSI Afterburner + RTSS installer & per-core OSD preset | Config read-back verify |
-| [`Restore-Win11-Animations-Snap.ps1`](Restore-Win11-Animations-Snap.ps1) | Restores Windows 11 animations, icon shadows, ClearType & Snap Windows (`[V]`) | — |
-| [`Install_Russian_Windows.bat`](Install_Russian_Windows.bat) | Clean Russian (`ru-RU`) language pack installer for stock & stripped builds | Auto-detects `Install-Language` / LXP |
+### Core Optimization Modules
 
-<div align="center">
-<img src="assets/divider.svg" width="100%" alt=""/>
-</div>
+| Module | Purpose | Preview / Dry-Run | Rollback |
+| :--- | :--- | :---: | :---: |
+| [`Win11-System-Optimizer.ps1`](Win11-System-Optimizer.ps1) | 518 checks: CPU/GPU scheduling, MSI Mode, USB/NVMe power, memory, telemetry, services, Steam & UI | `-Mode Audit` | `-Mode Rollback` |
+| [`Win11-Network-Optimizer.ps1`](Win11-Network-Optimizer.ps1) | NIC power-saving off, `*RSS = 1`, NetBIOS/LLMNR/WPAD off, DNS flush (keeps Firewall on) | Built-in summary | `-Rollback` |
+| [`Win11-Nvidia-Debloater.ps1`](Win11-Nvidia-Debloater.ps1) | Strips NVIDIA telemetry containers from driver installer via 7-Zip & imports [`NV-Global-Gaming.nip`](nvidia-profiles/NV-Global-Gaming.nip) | `-CheckOnly` | Restore in NVCP |
+| [`Win11-Cleaner.ps1`](Win11-Cleaner.ps1) | Clears DirectX/NVIDIA/AMD shader caches, `%TEMP%`, WER/dumps & app caches (warns if `cs2`/`steam`/`Discord` run) | `-DryRun` | Auto-regenerates (`-KeepShaders` skips GPU caches) |
+| [`Win11-StartAllBack-Config.ps1`](Win11-StartAllBack-Config.ps1) | Applies classic taskbar/Explorer layout for StartAllBack (`HKCU\Software\StartIsBack`) | `-Mode Audit` | `.reg` backup beside script |
 
-### Module 1 · System, Kernel, Gaming & Privacy (`Win11-System-Optimizer.ps1`)
+### Companion Utilities
 
-<div align="center">
-  <img src="assets/system_hardware_v2.gif" width="100%" alt="System Optimization 3D Hardware Visualization"/>
-</div>
+| Utility | Purpose | Menu Key |
+| :--- | :--- | :---: |
+| [`Restore-Win11-Animations-Snap.ps1`](Restore-Win11-Animations-Snap.ps1) | One-click restore of Windows 11 animations, icon drop shadows, ClearType & Snap Windows multitasking | `[V]` |
+| [`MSI-Afterburner-Moi.ps1`](MSI-Afterburner-Moi.ps1) | Installs & configures MSI Afterburner + RTSS with per-core OSD (`Alt + 1`, anti-cheat exclusions) | `[8]` |
+| [`Install_Russian_Windows.bat`](Install_Russian_Windows.bat) | Installs the `ru-RU` language pack on stock or stripped custom Windows 11 builds | `[9]` |
 
-- **What is it?** The primary Windows 11 tuning engine with 518 live checks covering CPU/GPU scheduling, memory, privacy, services, Steam, and classic desktop responsiveness.
-- **What does it change?** Configures `Win32PrioritySeparation = 38`, Hardware-Accelerated GPU Scheduling (`HwSchMode = 2`), disables `MemoryCompression` and `DisablePageCombining` (on 32+ GB RAM), disables I/O timer coalescing (`CoalescingTimerInterval = 0`), disables Windows telemetry (including `24H2+/26H2` `AppCompat` policies)/AI Recall/ClickToDo/ads, disables `DiagTrack`/`SysMain`/`WerSvc`/`WSearch`/Xbox/NVIDIA Container (creating `Nvcpl.lnk`), imports [`NV-Global-Gaming.nip`](nvidia-profiles/NV-Global-Gaming.nip), restores the Windows 10 right-click menu and instant animations (easily restored via **`[V]`** — [`Restore-Win11-Animations-Snap.ps1`](Restore-Win11-Animations-Snap.ps1)), and optionally applies silent `NoSteamWebHelper` (`umpdc.dll`) + one-shot NTP clock sync.
-- **Why does it matter?** Reduces background CPU wakes, disk I/O contention, and UI input delay so foreground games and apps get consistent resources.
-- **What changes in practice?** Snappier menus and context clicks, fewer background processes, no Start Menu ads/AI popups, and reduced Steam background RAM usage.
-- **Trade-offs & limitations:** Disabling `WSearch` removes instant background file indexing; disabling Xbox services (`Xbl*`/`Xbox*`) stops background Xbox Live sync; disabling hibernation removes Fast Startup. Microsoft Store, Wi-Fi, Bluetooth, MPO, and Windows Firewall stay intact.
-- **How to verify:** Run `-Mode Audit` after applying—all verified items appear as `AlreadyValid` with a final compliance percentage.
-- **How to undo:** Run `Win11-System-Optimizer.ps1 -Mode Rollback`.
-
-<details>
-<summary><b>🎮 See Gaming Frame Pacing &amp; Privacy 3D Visuals</b></summary>
-<br/>
-<div align="center">
-  <img src="assets/gaming_rig_v2.gif" width="100%" alt="Gaming Performance 3D Hardware Visualization"/>
-  <br/><br/>
-  <img src="assets/security_tpm_v2.gif" width="100%" alt="Privacy and Hardware Security 3D Visualization"/>
-</div>
-</details>
+> Full registry, service, and scheduled-task reference: **[`docs/TWEAKS.md`](docs/TWEAKS.md)** ([RU](docs/TWEAKS.ru.md)).
 
 ---
 
-### Module 2 · Network & Latency (`Win11-Network-Optimizer.ps1`)
-
-<div align="center">
-  <img src="assets/network_nic_v2.gif" width="100%" alt="Network and Latency 3D Hardware Visualization"/>
-</div>
-
-- **What is it?** An idempotent network adapter and protocol optimizer.
-- **What does it change?** Disables adapter power-saving (`EEE`), Interrupt Moderation, Flow Control, NetBIOS, LLMNR, and WPAD, **enables RSS (`*RSS = 1`)** across CPU cores while keeping Checksum/LSO offloads, Windows Firewall, and your existing router/ISP configuration untouched. Saves initial settings to `backups\network_backup.json` on first run.
-- **Why does it matter?** Prevents your network card from entering low-power micro-sleep states or flooding the local link with legacy discovery packets.
-- **What changes in practice?** More consistent packet delivery timing without modifying ISP or router settings.
-- **Trade-offs & limitations:** Disabling NetBIOS/LLMNR only affects legacy local Windows hostname discovery on old LAN shares.
-- **How to verify:** Re-running the script reports `AlreadyValid` for every applied adapter property.
-- **How to undo:** Run `Win11-Network-Optimizer.ps1 -Rollback` to restore all saved settings from `backups\network_backup.json`.
-
----
-
-### Module 3 · NVIDIA Clean Driver & Profile (`Win11-Nvidia-Debloater.ps1`)
-
-<div align="center">
-  <img src="assets/nvidia_gpu_v2.gif" width="100%" alt="NVIDIA Optimization 3D GPU Visualization"/>
-</div>
-
-- **What is it?** An automated helper that installs a clean NVIDIA driver package without telemetry bloat and imports [`nvidia-profiles/NV-Global-Gaming.nip`](nvidia-profiles/NV-Global-Gaming.nip).
-- **What does it change?** Strips NVIDIA telemetry containers/tasks from the installer via 7-Zip, applies stable TDR settings (`TdrLevel = 3`, `TdrDebugMode = 2`), and loads clean 3D gaming defaults.
-- **Why does it matter?** Removes unnecessary background telemetry services while keeping the display driver and NVIDIA Control Panel clean.
-- **What changes in practice?** Fewer NVIDIA background processes and pre-configured low-latency 3D global defaults.
-- **Trade-offs & limitations:** Requires **7-Zip** and an NVIDIA `.exe` driver installer (not needed for AMD/Intel GPUs).
-- **How to verify:** Run `-CheckOnly` before installing, or check NVIDIA Control Panel → Manage 3D Settings afterwards.
-- **How to undo:** Restore default 3D settings in NVIDIA Control Panel or reinstall the standard NVIDIA package.
-
----
-
-### Module 4 · Deep System & Shader Cleaner (`Win11-Cleaner.ps1`)
-
-- **What is it?** A safe cleanup utility for GPU shader caches, Windows temporary folders, and crash logs.
-- **What does it change?** Clears DirectX / NVIDIA / AMD shader caches, `%TEMP%`, `C:\Windows\Temp`, `CrashDumps`, `WER`, `SoftwareDistribution\Download`, `thumbcache`, and Steam/Edge/Discord cache folders (warns if `cs2`, `steam`, or `Discord` are currently running).
-- **Why does it matter?** Reclaims gigabytes of wasted SSD space and removes corrupted shader caches after driver updates.
-- **What changes in practice?** More free disk space; browser passwords, bookmarks, cookies, and active logins remain completely safe.
-- **Trade-offs & limitations:** The first launch of a game after clearing shaders will briefly recompile its shader cache.
-- **How to verify:** Run with `-DryRun` first to inspect exact target paths and reclaimable MB before deleting anything.
-- **How to undo:** Caches regenerate automatically as you use Windows and games (use `-KeepShaders` to skip shaders).
-
----
-
-### Module 5 · Classic Desktop Shell (`Win11-StartAllBack-Config.ps1`)
-
-- **What is it?** Optional configuration helper for **StartAllBack** users (`HKCU\Software\StartIsBack`).
-- **What does it change?** Sets a clean classic taskbar and Explorer appearance and exports a `.reg` backup beforehand.
-- **Why does it matter?** Gives StartAllBack users a reproducible, clutter-free taskbar layout in one command.
-- **What changes in practice?** Applies classic StartAllBack styling and restarts `explorer.exe` if changes were made.
-- **Trade-offs & limitations:** Only useful if **StartAllBack** is installed.
-- **How to verify:** Run `Win11-StartAllBack-Config.ps1 -Mode Audit`.
-- **How to undo:** Double-click the `.reg` backup created alongside the script.
-
-### Module 6 · MSI Afterburner & RTSS Telemetry Preset (`MSI-Afterburner-Moi.ps1`)
-
-- **What is it?** Automated installer and configurator for **MSI Afterburner + RivaTuner Statistics Server (RTSS)** with the per-core **"Moi"** OSD preset.
-- **What does it change?** Downloads and silently installs MSI Afterburner and RTSS if missing, writes `MSIAfterburner.cfg` (per-core `CPU0–CPU7`, GPU, RAM, and FPS sensors, `StartMinimized=1`, `EnableServer=0`), configures RTSS `Profiles\Global` with anti-cheat exclusions and `EnableOSD=0` by default, sets `Alt + 1` to toggle OSD (`Alt + F1` / `Alt + F2` for GPU profiles), and cleans temporary `%TEMP%` files.
-- **Why does it matter?** Gives you clean, instant on-demand hardware monitoring (`Alt + 1`) without RTSS hanging in the background or cluttering the screen on startup.
-- **What changes in practice?** MSI Afterburner starts minimized in the tray; RTSS stays decoupled (`EnableServer=0`) until you launch it manually or press `Alt + 1` when active.
-- **Trade-offs & limitations:** Overwrites existing `MSIAfterburner.cfg` and RTSS `Profiles\Global` settings; downloads official setup packages if not already installed.
-- **How to verify:** Step 8 automatically reads back `MSIAfterburner.cfg`, `Profiles\Global`, and `HotkeyHandler.cfg` to confirm `EnableServer`, `EnableOSD=0`, and `Alt + 1`.
-- **How to undo:** Uninstall MSI Afterburner / RTSS via Windows Settings or edit/reset settings inside MSI Afterburner.
-
-### Module 7 · Russian Language Pack Installer (`Install_Russian_Windows.bat`)
-
-- **What is it?** A one-click `.bat` + PowerShell helper to install the **Russian (`ru-RU`)** Windows 11 language pack cleanly on both stock builds and stripped custom builds (where Windows Settings / Store are disabled).
-- **What does it change?** Temporarily starts package services (`AppXSvc`, `ClipSVC`, `InstallService`, `LicenseManager`, `StateRepository`), installs `ru-RU` via `Install-Language` (or downloads the matching `Microsoft.LanguageExperiencePackru-RU` `.appx` on stripped builds), configures `ru-RU` + `en-US` layouts, UI language, culture, region, and non-Unicode system locale, registers `Pictures\Screenshots` (`Win + PrtScn`), disables NIC `EEE` / `Green Ethernet` / `IPv6`, and disables temporary Store/Xbox/EdgeUpdate background services afterwards.
-- **Why does it matter?** Stripped gaming builds often fail to download language packs from Windows Settings—this automates the exact package installation cleanly.
-- **What changes in practice?** Full Russian Windows 11 UI and Cyrillic support in legacy programs after a reboot.
-- **Trade-offs & limitations:** Sets `GeoId 203` (Russia) and `ru-RU` UI/system locale; disables `IPv6` and Xbox/Store background services afterwards (`wuauserv`/`BITS` set to Manual).
-- **How to verify:** Check Windows Settings → Time & language → Language & region after rebooting.
-- **How to undo:** Switch display language back to English in Windows Settings or run `Win11-System-Optimizer.ps1 -Mode Rollback` for OS tweaks.
-
-> Want every exact registry path and value? See **[Full Tweaks Reference (`docs/TWEAKS.md`)](docs/TWEAKS.md)**.
-
----
-
-<a id="-7-supported-windows-versions"></a>
-## 7. Supported Windows Versions
-
-- **Windows 11 24H2 / 25H2 / 26H2** (Home, Pro, Enterprise, IoT LTSC)
-- **Custom Stripped Windows 11 Builds** (automatically adapts when optional apps or components are missing)
-
----
-
-<a id="-8-system-requirements"></a>
-## 8. System Requirements
-
-- **OS:** Windows 11 (64-bit)
-- **Runtime:** Built-in **Windows PowerShell 5.1** and **.NET Framework 4.8** (no extra installs needed)
-- **Permissions:** Administrator privileges (`Run as administrator`)
-- **Optional (NVIDIA module only):** 7-Zip and an NVIDIA driver `.exe` installer
-
----
-
-<a id="-9-quick-start--installation--launch"></a>
-## 9. Quick Start — Installation & Launch
-
-### Option A · Download Ready-to-Run ZIP (Recommended for Beginners)
-
-1. Go to [**Releases → Latest (`v1.0.2`)**](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest) and download **`Win11-Gaming-Optimizer-v1.0.2.zip`** (or clone the repo).
-2. Right-click the ZIP → **Extract All...** (e.g. to `C:\Win11-Optimizer`).
-3. **Easiest way:** Double-click **`Start-Optimizer.bat`** (Windows opens `.ps1` files in Notepad by default—the `.bat` launcher automatically requests Admin rights, unblocks downloaded `.ps1` files, and gives you a simple menu: `[1–9]`, `[S]` to re-enable Microsoft Store services anytime, `[L]` to switch `RU/EN`).
-4. **Windows Defender (`Tamper Protection`) note:** When running `[2]` (`Apply`), if Tamper Protection is enabled, the script opens Windows Security so you can toggle it off manually and press `Enter` to disable Defender background scanning (or simply press `Enter` to keep Defender active). **Reboot your PC** after applying so kernel/driver tweaks (`MSI Mode`, Hypervisor, USB idle, Memory Compression, IPv6) take full effect.
-5. Or run manually in **Windows PowerShell (Administrator)**:
-
-```powershell
-# Step 1: Safe scan (changes NOTHING on your PC)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit
-
-# Step 2: Apply tweaks (saves backups\backup_initial.json automatically)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Apply
-```
-
-### Option B · One-Line PowerShell Quick Launch (Downloads `v1.0.2` & Opens Menu)
-
-```powershell
-irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.2/Win11-Gaming-Optimizer-v1.0.2.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
-```
-
-### Option C · Clone via Git
-
-```powershell
-git clone https://github.com/Vektor010/windows-11-gaming-optimizer.git
-cd windows-11-gaming-optimizer
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit
-```
-
----
-
-<a id="-10-usage-examples"></a>
-## 10. Usage Examples
-
-```powershell
-# Preview disk cleanup without deleting any files
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -DryRun
-
-# Clean temporary files while keeping GPU shader caches intact
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -KeepShaders
-
-# Optimize network adapter settings (keeps Windows Firewall active)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Network-Optimizer.ps1
-
-# Check 7-Zip and NVIDIA installer readiness without modifying drivers
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Nvidia-Debloater.ps1 -CheckOnly
-
-# Install & configure MSI Afterburner + RTSS ("Moi" per-core OSD, toggle with Alt+1)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\MSI-Afterburner-Moi.ps1
-
-# Force English or Russian console output (auto-detected by default)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit -Lang EN
-```
-
----
-
-<a id="-11-safety--backup"></a>
-## 11. Safety & Backup
+## 🔄 How It Works: Audit → Apply → Verify → Rollback
 
 <div align="center">
   <img src="assets/architecture.svg" width="100%" alt="Audit Snapshot Apply Verify Rollback Pipeline"/>
 </div>
 
-- **Single-Snapshot Rule:** On your first `-Mode Apply`, `Win11-System-Optimizer.ps1` atomically writes your original registry keys, services, scheduled tasks, power plan, hibernation/memory-compression state, and Steam files into `backups\backup_initial.json`.
-- **Never Overwritten:** Re-running `-Mode Apply` later will **never** overwrite `backup_initial.json`, so your true baseline stays intact.
+1. **Audit (`-Mode Audit`):** Scans your live system (registry, services, tasks, power plan, PCIe MSI capability, BCD) without modifying anything and classifies each check as `CONFIGURED`, `APPLIED`, `VERIFIED`, `NOT APPLICABLE`, `CONFLICT`, or `UNKNOWN`.
+2. **Snapshot (`backup_initial.json`):** On your first `-Mode Apply`, original values are written atomically to `backups\backup_initial.json`. Re-running `-Mode Apply` never overwrites this baseline.
+3. **Apply & Read-Back Verify:** Every registry write, service state, and task change is immediately re-read from Windows to confirm it actually took effect.
+4. **Rollback (`-Mode Rollback`):** Restores captured registry keys, services, tasks, power scheme, Steam files, and cleans up `Nvcpl.lnk` from Desktop.
 
 ---
 
-<a id="-12-verifying-applied-changes"></a>
-## 12. Verifying Applied Changes
+## 📊 Real-World Verification & Evidence
 
 <div align="center">
-  <img src="assets/audit_hud.png" width="100%" alt="PowerShell Audit HUD Verification Output"/>
+  <img src="assets/audit_hud.png" width="100%" alt="Win11-System-Optimizer Live Audit Summary Output"/>
 </div>
 
-Every write in `Win11-System-Optimizer.ps1` is immediately followed by a **read-back check**—it never assumes a registry write succeeded. After applying tweaks and rebooting, run:
+- **Diagnostic Accuracy:** Verified across 12 synthetic test scenarios and live Windows 11 26H2 (Build 26300) — **518 total checks**, `0` syntax errors, `0` audit errors.
+- **No Unverified FPS Claims:** FPS and input latency improvements vary significantly by hardware, cooling, game engine, and background load. No universal FPS percentage gain is guaranteed.
+
+<details>
+<summary><b>🏆 Optional Reference Case: CS2 1920×1440 Benchmark & Test Bench Specs (RTX 5080 + Ryzen 7 9850X3D)</b></summary>
+
+<br/>
+
+Tested on **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`FMax 5650 MHz`, PBO CO `-12/-4/-14/-7/-13/-13/-18/-16`) · **NVIDIA RTX 5080** (`PCIe 5.0 x16`, `NV-Global-Gaming.nip`) · **64 GB DDR5 6000 MT/s** (`CL28-36-36-40-76 1T`, `FCLK=2000`, `tRFC 360`, `tREFI 65535`):
+
+| Stage | Avg FPS | 1% Low (`P1`) | `FrameTotal` (`Avg / P99`) |
+| :--- | :---: | :---: | :---: |
+| Baseline (Borderless + Reflex Boost + old `.nip`) | `1018.3` | `394.2` | `0.98 / 2.54 ms` |
+| Exclusive Fullscreen + Reflex Off + Engine Tune | `1096.0` | `389.5` | `0.91 / 2.57 ms` |
+| **Final (`NV-Global-Gaming.nip` + App-Controlled AF)** | **`1122.2`** | **`425.0`** | **`0.89 / 2.35 ms`** |
+
+<div align="center">
+  <img src="assets/cs2_vprof_1122fps.png" width="85%" alt="CS2 VProf Benchmark 1122.2 FPS Avg / 425.0 P1"/>
+  <br/><br/>
+  <img src="assets/bios_ram_pbo_timings.png" width="85%" alt="ZenTimings and Ryzen SDT BIOS/RAM/PBO Configuration"/>
+</div>
+
+</details>
+
+---
+
+## 🛡️ Transparency: Reversible vs. Irreversible & Security Risks
+
+### What Rollback Restores vs. What It Does Not
+
+| Operation | Reversible via `-Mode Rollback`? | Notes |
+| :--- | :---: | :--- |
+| Registry tweaks, services & scheduled tasks | ✅ Yes | Restored from `backups\backup_initial.json` |
+| Power plan, hibernation, `MemoryCompression` & Steam `umpdc.dll` | ✅ Yes | Restored from `backups\backup_initial.json` |
+| Network adapter properties, bindings & NetBIOS/LLMNR | ✅ Yes | Use `Win11-Network-Optimizer.ps1 -Rollback` |
+| Visual animations, icon shadows & Snap multitasking | ✅ Yes | Restored via `-Mode Rollback` or menu **`[V]`** |
+| Removed UWP bloatware packages | ❌ No | Must be reinstalled from **Microsoft Store** if needed |
+| Deleted temp files & GPU shader caches (`Win11-Cleaner.ps1`) | ❌ No | Automatically regenerated by Windows and games |
+| Stripped NVIDIA driver install (`Win11-Nvidia-Debloater.ps1`) | ❌ No | Reinstall official NVIDIA package to restore telemetry |
+
+### Security & Custom Build Warnings
+> [!WARNING]
+> **Windows Defender, VBS/HVCI & Driver Blocklist:** Applying `-Mode Apply` disables `VBS`/`HVCI` (`KernelShadowStacks`), `VulnerableDriverBlocklistEnable`, and optionally disables Windows Defender background services (only if you manually turn off **Tamper Protection** when prompted). This reduces OS security in exchange for lower gaming overhead—**use only on dedicated gaming PCs**, never on work/banking machines.
+
+- **Custom Stripped Builds:** `Win11-System-Optimizer.ps1` detects custom power plans (e.g., `CactusOS AMD`) and custom BCD flags (`disabledynamictick Yes`) as `CONFLICT` and **refuses to overwrite them automatically**.
+- **Reboot Required:** Kernel, driver, and memory tweaks (`MSI Mode`, `MemoryCompression`, `IPv6`, USB idle) require a full system reboot after `-Mode Apply`.
+
+---
+
+## 💻 Compatibility & Requirements
+
+- **OS:** Windows 11 64-bit (`24H2`, `25H2`, `26H2` — Home, Pro, Enterprise, IoT LTSC, and stripped custom builds)
+- **Runtime:** Built-in **Windows PowerShell 5.1** & **.NET Framework 4.8** (no external dependencies)
+- **Privileges:** Administrator (`Start-Optimizer.bat` auto-elevates via UAC)
+- **Optional:** **7-Zip** + NVIDIA `.exe` installer (only for `Win11-Nvidia-Debloater.ps1`)
+
+---
+
+## 🛠️ Manual Usage & CLI Examples
+
+If you downloaded and extracted the ZIP manually (or cloned via `git`), run from **PowerShell (Administrator)**:
 
 ```powershell
+# 1. Safe Audit (reads 518 checks, modifies NOTHING)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit
-```
 
-You will receive a column-aligned summary showing `AlreadyValid`, `Applied`, `Pending`, `Skipped`, and `Errors`.
+# 2. Apply tweaks (saves backups\backup_initial.json on first run)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Apply
 
----
+# 3. Verify after reboot
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Audit
 
-<a id="-13-restoring-original-settings-rollback"></a>
-## 13. Restoring Original Settings (Rollback)
-
-<div align="center">
-  <img src="assets/rollback_nvme_v2.gif" width="100%" alt="Backup and Rollback NVMe 3D Visualization"/>
-</div>
-
-To restore every value captured in `backups\backup_initial.json`:
-
-```powershell
+# 4. Full Rollback to baseline
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Rollback
+
+# Network tuning & network rollback
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Network-Optimizer.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Network-Optimizer.ps1 -Rollback
+
+# Disk & shader cache cleanup (preview first, or skip GPU shaders)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -DryRun
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-Cleaner.ps1 -KeepShaders
+
+# Restore Windows 11 animations, icon shadows & Snap multitasking anytime
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Restore-Win11-Animations-Snap.ps1
 ```
 
-Full recovery instructions: **[Rollback Guide (`docs/ROLLBACK.md`)](docs/ROLLBACK.md)**.
+---
+
+## ❓ Troubleshooting & FAQ
+
+- **"Running scripts is disabled on this system"** → Always use `Start-Optimizer.bat` or `-ExecutionPolicy Bypass`.
+- **"Access Denied"** → Run PowerShell **as Administrator**.
+- **Brief stutter on first game launch after cleaning** → Normal shader recompilation; use `-KeepShaders` next time if preferred.
+- **Want Windows 11 animations or window snapping back?** → Press **`[V]`** in `Start-Optimizer.bat` or run `Restore-Win11-Animations-Snap.ps1`.
+- **Microsoft Store won't download apps?** → Press **`[S]`** in `Start-Optimizer.bat` to re-enable Store services.
+
+More details: **[`docs/FAQ.md`](docs/FAQ.md)** · **[`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)**
 
 ---
 
-<a id="-14-beginner-faq"></a>
-## 14. Beginner FAQ
-
-- **Do I need PowerShell experience?** No—just copy and paste the 2 commands in Quick Start into Administrator PowerShell.
-- **Will it delete my browser passwords or cookies?** No—`Win11-Cleaner.ps1` leaves passwords, bookmarks, cookies, and active sessions untouched.
-- **Will it break Microsoft Store or Windows Firewall?** No—both are explicitly preserved.
-
-Read all answers: **[Full Beginner FAQ (`docs/FAQ.md`)](docs/FAQ.md)**.
-
----
-
-<a id="-15-troubleshooting-common-issues"></a>
-## 15. Troubleshooting Common Issues
-
-- **"Running scripts is disabled on this system"** → Use `-ExecutionPolicy Bypass` as shown in Quick Start.
-- **"Access Denied"** → Open PowerShell **as Administrator**.
-- **Brief shader compilation stutter after cleanup** → Normal on first game launch; use `-KeepShaders` next time if you prefer.
-
-Read all fixes: **[Troubleshooting Guide (`docs/TROUBLESHOOTING.md`)](docs/TROUBLESHOOTING.md)**.
-
----
-
-<a id="-16-complete-technical-documentation"></a>
-## 16. Complete Technical Documentation
+## 📚 Technical Documentation & License
 
 | Document | Contents |
 | :--- | :--- |
 | **[`docs/TWEAKS.md`](docs/TWEAKS.md)** ([RU](docs/TWEAKS.ru.md)) | Complete list of registry paths, services, scheduled tasks & cleaner targets |
 | **[`docs/ROLLBACK.md`](docs/ROLLBACK.md)** ([RU](docs/ROLLBACK.ru.md)) | Backup JSON schema, atomic `.tmp` writes & recovery lifecycle |
-| **[`docs/FAQ.md`](docs/FAQ.md)** ([RU](docs/FAQ.ru.md)) | Beginner-friendly Q&A without jargon |
+| **[`docs/FAQ.md`](docs/FAQ.md)** ([RU](docs/FAQ.ru.md)) | Beginner-friendly Q&A |
 | **[`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)** ([RU](docs/TROUBLESHOOTING.ru.md)) | Fixes for common PowerShell & Windows 11 issues |
+| **[`CHANGELOG.md`](CHANGELOG.md)** | Verified release history (`v1.0.0` – `v1.0.2`) |
+| **[`CONTRIBUTING.md`](CONTRIBUTING.md)** / **[`SECURITY.md`](SECURITY.md)** | Contribution guidelines & security policy |
 
----
-
-<a id="-17-license--contributing"></a>
-## 17. License & Contributing
-
-- **License:** Released under the [MIT License](LICENSE).
-- **Contributing:** Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`SECURITY.md`](SECURITY.md) before opening a Pull Request or Issue.
-- **Changelog:** See [`CHANGELOG.md`](CHANGELOG.md) for verified release history.
-
----
-
-## 🏷️ Search Tags (Topics)
-
-`windows-11` · `windows-optimizer` · `gaming-optimization` · `input-lag` · `latency-optimization` · `windows-tweaks` · `powershell` · `windows-debloat` · `nvidia-optimization` · `network-optimization` · `registry-tweaks` · `telemetry-blocker` · `custom-windows` · `rollback`
-
----
+Released under the **[MIT License](LICENSE)**.
 
 <div align="center">
-
-### 🌐 Community, Updates & Socials · NexCore PC / Vektor010
-
-> Subscribe to catch new utilities, configs, benchmarks, and updates:
 
 [![Telegram](https://img.shields.io/badge/Telegram-%40nexcorepc-080D18?style=for-the-badge&logo=telegram&logoColor=42DDF5)](https://t.me/nexcorepc/)
 [![YouTube](https://img.shields.io/badge/YouTube-%40Skylake159-080D18?style=for-the-badge&logo=youtube&logoColor=FF2E93)](https://www.youtube.com/@Skylake159/videos)
 [![Steam](https://img.shields.io/badge/Steam-159rus-080D18?style=for-the-badge&logo=steam&logoColor=A78BFA)](https://steamcommunity.com/id/159rus/)
 [![GitHub](https://img.shields.io/badge/GitHub-Vektor010-080D18?style=for-the-badge&logo=github&logoColor=42DDF5)](https://github.com/Vektor010)
-
-<br/>
-
-<sub>⭐ If this repository helped your setup — drop a <b>Star</b> and join our Telegram community! Your support motivates new updates and releases.</sub>
 
 </div>
