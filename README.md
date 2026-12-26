@@ -261,7 +261,7 @@ Each of the 5 modules is independent—you only run what you need.
 
 ### Option A · Download Ready-to-Run ZIP (Recommended for Beginners)
 
-1. Go to [**Releases → Latest (`v1.0.1`)**](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest) and download **`Win11-Gaming-Optimizer-v1.0.1.zip`** (or clone the repo).
+1. Go to [**Releases → Latest (`v1.0.2`)**](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest) and download **`Win11-Gaming-Optimizer-v1.0.2.zip`** (or clone the repo).
 2. Right-click the ZIP → **Extract All...** (e.g. to `C:\Win11-Optimizer`).
 3. **Easiest way:** Double-click **`Start-Optimizer.bat`** (Windows opens `.ps1` files in Notepad by default—the `.bat` launcher automatically requests Admin rights, unblocks downloaded `.ps1` files, and gives you a simple menu: `[1–9]`, `[S]` to re-enable Microsoft Store services anytime, `[L]` to switch `RU/EN`).
 4. **Windows Defender (`Tamper Protection`) note:** When running `[2]` (`Apply`), if Tamper Protection is enabled, the script opens Windows Security so you can toggle it off manually and press `Enter` to disable Defender background scanning (or simply press `Enter` to keep Defender active). **Reboot your PC** after applying so kernel/driver tweaks (`MSI Mode`, Hypervisor, USB idle, Memory Compression, IPv6) take full effect.
@@ -275,10 +275,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Win11-System-Optimizer.ps1 -Mode Apply
 ```
 
-### Option B · One-Line PowerShell Quick Launch (Downloads `v1.0.1` & Opens Menu)
+### Option B · One-Line PowerShell Quick Launch (Downloads `v1.0.2` & Opens Menu)
 
 ```powershell
-irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.1/Win11-Gaming-Optimizer-v1.0.1.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
+irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.2/Win11-Gaming-Optimizer-v1.0.2.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
 ```
 
 ### Option C · Clone via Git

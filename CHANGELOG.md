@@ -2,6 +2,19 @@
 
 All notable changes to **Win11 Gaming & Latency Optimizer** are documented in this file.
 
+## [1.0.2] - 2026-12-26
+
+### Added
+- **Restore Visuals & Multitasking (`Restore-Win11-Animations-Snap.ps1`):** Added standalone restore script and launcher menu option `[V]` in `Start-Optimizer.bat` to restore Windows 11 animations, icon drop shadows, ClearType font smoothing, transparency, and Snap Windows multitasking in one click.
+- **Network Optimizer Rollback & RSS (`Win11-Network-Optimizer.ps1`):** Added initial snapshot backup (`backups\network_backup.json`), full `-Rollback` restore mode, and forced Receive Side Scaling (`*RSS = 1`) on physical network adapters.
+- **I/O Timer Coalescing Disabled (`Win11-System-Optimizer.ps1`):** Added `CoalescingTimerInterval = 0` and `DeepIoCoalescingEnabled = 0` under `HKLM:\SYSTEM\CurrentControlSet\Control\Power`.
+- **24H2+/26H2 AppCompat Telemetry Policies (`Win11-System-Optimizer.ps1`):** Added `DisableAPISampling = 1` (plus `DisableAPISamping = 1` for pre-`26100.8737` builds), `DisableApplicationFootprint = 1`, `DisableInstallTracing = 1`, and `DisableWin32AppBackup = 1`.
+- **Active Process Warning (`Win11-Cleaner.ps1`):** Warns if `cs2`, `steam`, or `Discord` are running before cleanup so locked cache files are expected.
+
+### Fixed & Changed
+- **Clean NVIDIA Profile (`NV-Global-Gaming.nip`):** Removed undocumented driver flags & `Ambient Occlusion = 0` that broke shadows in DX12/RT games, restored `rBAR` + `2048 MB Shader Heap`, kept `High performance (20)`, `Application-controlled AF (0)`, and `VSync Force Off`.
+- **Rollback & Menu Polish:** `Win11-System-Optimizer.ps1 -Mode Rollback` now cleans up `Nvcpl.lnk` from Desktop; fixed local `nvidia-profiles\nvcpl.ps1` lookup; updated `README.md`, `README.ru.md`, and `SHA256SUMS.txt` for `v1.0.2`.
+
 ## [1.0.1] - 2026-12-20
 
 ### Added
