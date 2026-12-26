@@ -9,11 +9,12 @@
 
 <br/>
 
-[![English](https://img.shields.io/badge/Language-English-42DDF5?style=for-the-badge&labelColor=080D18)](README.md)
-[![Русский](https://img.shields.io/badge/Язык-Русский-A78BFA?style=for-the-badge&labelColor=080D18)](README.ru.md)
-[![Release](https://img.shields.io/github/v/release/Vektor010/windows-11-gaming-optimizer?style=for-the-badge&color=43D9A3&labelColor=080D18)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
-[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%20%7C%20.NET%204.8-568CFF?style=for-the-badge&labelColor=080D18)](#-quick-start)
-[![License: MIT](https://img.shields.io/badge/License-MIT-568CFF?style=for-the-badge&labelColor=080D18)](LICENSE)
+[![English](https://img.shields.io/badge/Language-English-42DDF5?style=flat-square&labelColor=080D18)](README.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-A78BFA?style=flat-square&labelColor=080D18)](README.ru.md)
+[![Release](https://img.shields.io/github/v/release/Vektor010/windows-11-gaming-optimizer?style=flat-square&color=43D9A3&labelColor=080D18)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/Vektor010/windows-11-gaming-optimizer/total?style=flat-square&color=568CFF&label=Downloads&labelColor=080D18)](https://github.com/Vektor010/windows-11-gaming-optimizer/releases)
+[![Stars](https://img.shields.io/github/stars/Vektor010/windows-11-gaming-optimizer?style=flat-square&color=FACC15&label=Stars&labelColor=080D18)](https://github.com/Vektor010/windows-11-gaming-optimizer/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-568CFF?style=flat-square&labelColor=080D18)](LICENSE)
 
 </div>
 
@@ -230,19 +231,13 @@ More details: **[`docs/FAQ.md`](docs/FAQ.md)** · **[`docs/TROUBLESHOOTING.md`](
 
 ---
 
-<div align="center">
+## 🌐 Community & Support
 
-### 🌐 Community, Updates & Socials · NexCore PC / Vektor010
+If **Win11 Gaming & Latency Optimizer** helped your setup, consider giving the repository a **Star** — it helps others discover the project and motivates future updates.
 
-> Subscribe to catch new utilities, configs, benchmarks, and updates:
+- **Found a bug or idea?** [Open an Issue](https://github.com/Vektor010/windows-11-gaming-optimizer/issues) or check [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Updates, configs & benchmarks:** **[Telegram (`@nexcorepc`)](https://t.me/nexcorepc/)** · **[YouTube (`@Skylake159`)](https://www.youtube.com/@Skylake159/videos)** · **[Steam](https://steamcommunity.com/id/159rus/)** · **[GitHub](https://github.com/Vektor010)**
 
-[![Telegram](https://img.shields.io/badge/Telegram-%40nexcorepc-080D18?style=for-the-badge&logo=telegram&logoColor=42DDF5)](https://t.me/nexcorepc/)
-[![YouTube](https://img.shields.io/badge/YouTube-%40Skylake159-080D18?style=for-the-badge&logo=youtube&logoColor=FF2E93)](https://www.youtube.com/@Skylake159/videos)
-[![Steam](https://img.shields.io/badge/Steam-159rus-080D18?style=for-the-badge&logo=steam&logoColor=A78BFA)](https://steamcommunity.com/id/159rus/)
-[![GitHub](https://img.shields.io/badge/GitHub-Vektor010-080D18?style=for-the-badge&logo=github&logoColor=42DDF5)](https://github.com/Vektor010)
+## 📄 License
 
-<sub>⭐ If this repository helped your setup — drop a <b>Star</b> and join our Telegram community! Your support motivates new updates and releases.</sub>
-
-<sub>Released under the <a href="LICENSE">MIT License</a>.</sub>
-
-</div>
+Distributed under the **[MIT License](LICENSE)**. See `LICENSE` for more information.
