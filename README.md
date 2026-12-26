@@ -243,7 +243,8 @@ More details: **[`docs/FAQ.md`](docs/FAQ.md)** · **[`docs/TROUBLESHOOTING.md`](
 [![Steam](https://img.shields.io/badge/Steam-159rus-080D18?style=for-the-badge&logo=steam&logoColor=A78BFA)](https://steamcommunity.com/id/159rus/)
 [![GitHub](https://img.shields.io/badge/GitHub-Vektor010-080D18?style=for-the-badge&logo=github&logoColor=42DDF5)](https://github.com/Vektor010)
 
-**⭐ If this repository helped your setup — drop a [Star](https://github.com/Vektor010/windows-11-gaming-optimizer/stargazers) and join our [Telegram](https://t.me/nexcorepc/) community!**  
+**⭐ If this repository helped your setup — drop a [Star](https://github.com/Vektor010/windows-11-gaming-optimizer/stargazers) and join our [Telegram](https://t.me/nexcorepc/) community!**
+
 Released under the **[MIT License](LICENSE)**.
 
 </div>
