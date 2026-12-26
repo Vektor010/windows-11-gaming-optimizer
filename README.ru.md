@@ -230,6 +230,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Restore-Win11-Animatio
 
 ---
 
+## 🏷️ Теги поиска (Topics)
+
+`windows-11` · `windows-11-optimization` · `windows-11-debloat` · `gaming-tweaks` · `input-lag` · `latency-optimization` · `fps-optimization` · `nvidia-optimization` · `network-optimization` · `powershell` · `windows-tweaks` · `telemetry-blocker` · `rollback` · `custom-windows`
+
+---
+
 <div align="center">
 
 [![Telegram](https://img.shields.io/badge/Telegram-%40nexcorepc-080D18?style=for-the-badge&logo=telegram&logoColor=42DDF5)](https://t.me/nexcorepc/)
@@ -237,7 +243,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Restore-Win11-Animatio
 [![Steam](https://img.shields.io/badge/Steam-159rus-080D18?style=for-the-badge&logo=steam&logoColor=A78BFA)](https://steamcommunity.com/id/159rus/)
 [![GitHub](https://img.shields.io/badge/GitHub-Vektor010-080D18?style=for-the-badge&logo=github&logoColor=42DDF5)](https://github.com/Vektor010)
 
-<sub>⭐ Если проект оказался полезен — поставь <b>Star</b> репозиторию и заходи в наш Telegram!</sub><br/>
-<sub>Проект распространяется под <a href="LICENSE">лицензией MIT</a>.</sub>
+**⭐ Если проект оказался полезен — поставь [Star](https://github.com/Vektor010/windows-11-gaming-optimizer/stargazers) репозиторию и заходи в наш [Telegram](https://t.me/nexcorepc/)!**  
+Проект распространяется под **[лицензией MIT](LICENSE)**.
 
 </div>
