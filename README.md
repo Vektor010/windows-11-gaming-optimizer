@@ -55,14 +55,25 @@
 ---
 
 <a id="-2-what-is-this-program-in-simple-words"></a>
-## 2. What Is This Program in Simple Words?
+## 2. What Is This Program in Simple Words (and What Does It Give You?)
 
-Out of the box, Windows 11 runs dozens of background telemetry tasks, ad suggestions, AI indexing features, and power-saving hardware timers that compete with games for CPU and memory.
+Even on a fast gaming PC, a fresh Windows 11 install runs dozens of hidden tasks by default: telemetry collectors, search indexing, ad suggestions, RAM compression, and aggressive power-saving on USB ports, SSDs, and network cards. In games, that turns into **micro-stutters (`1% Low` drops), extra mouse latency, and wasted background CPU/RAM**.
 
-Instead of installing opaque `.exe` "boosters" that blindly edit your registry, this tool lets you:
-1. **Preview** every check safely without changing anything (`-Mode Audit`).
-2. **Save** a one-time backup of your original settings automatically (`backups\backup_initial.json`).
-3. **Apply** only verified tweaks and **Undo** them whenever you want (`-Mode Rollback`).
+**Win11 Gaming & Latency Optimizer** cleans this up transparently in plain-text PowerShell 5.1—no shady `.exe` files, and no broken Windows features:
+
+- **Smoother Frame Pacing & Snappier Mouse:** Switches GPU, USB, and NVMe controllers to direct `MSI Mode` interrupts and disables USB/SSD micro-sleep—reducing frame-time spikes and input delay.
+- **More Free RAM & Less Background Noise:** Disables telemetry, AI Copilot/Recall clutter, unnecessary services (`DiagTrack`, `WSearch`, `SysMain`, Xbox), and Steam's heavy built-in browser helper.
+- **Consistent Ping Without Breaking Online Games:** Disables network adapter power-saving (`EEE Off`), enables `RSS` multi-core packet scaling (`*RSS = 1`), and keeps Windows Firewall enabled so anti-cheats and game servers keep working.
+- **100% Beginner-Safe:**
+  1. **Preview first** with zero changes (`-Mode Audit`).
+  2. **Automatic snapshot backup** before the first change (`backups\backup_initial.json`).
+  3. **One-click full undo** (`-Mode Rollback`), plus a dedicated **`[V]`** menu option (`Restore-Win11-Animations-Snap.ps1`) if you ever want Windows 11 animations, icon shadows, and Snap multitasking back.
+
+> [!TIP]
+> **New to PowerShell? Run everything with one command:** open **PowerShell as Administrator** and paste this line to download `v1.0.2` and launch the interactive menu:
+> ```powershell
+> irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.2/Win11-Gaming-Optimizer-v1.0.2.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
+> ```
 
 ---
 
@@ -71,7 +82,7 @@ Instead of installing opaque `.exe` "boosters" that blindly edit your registry, 
 
 - **Gamers** who want cleaner frame pacing, lower input/render queue latency, and zero background ad/telemetry interruptions.
 - **Beginners** who have never used PowerShell and want step-by-step instructions with a guaranteed undo button.
-- **Custom Windows Build Users** who want a script that checks 390+ parameters live instead of blindly overwriting existing tweaks.
+- **Custom Windows Build Users** who want a script that checks 518 parameters live instead of blindly overwriting existing tweaks.
 - **Engineers & Auditors** who want readable, plain-text PowerShell code rather than black-box executables.
 
 ---
@@ -93,7 +104,7 @@ Instead of installing opaque `.exe` "boosters" that blindly edit your registry, 
 | Capability | Win11 Gaming Optimizer | Typical Closed Tweakers |
 | :--- | :---: | :---: |
 | **Source Code** | ✅ 100% Open PowerShell 5.1 | ❌ Closed `.exe` Binaries |
-| **Live Verification** | ✅ 390+ Read-Back Checks | ❌ Blind Registry Writes |
+| **Live Verification** | ✅ 518 Read-Back Checks | ❌ Blind Registry Writes |
 | **Backup Safety** | ✅ Single `backup_initial.json` | ❌ Partial / Overwritten |
 | **Store, Firewall & Anti-Cheats** | ✅ Explicitly Preserved | ❌ Frequently Broken |
 | **Bilingual Output** | ✅ Auto RU / EN (`-Lang`) | ❌ Single Language |
@@ -128,6 +139,7 @@ Each of the 5 modules is independent—you only run what you need.
 | [`Win11-Cleaner.ps1`](Win11-Cleaner.ps1) | Temporary files, crash dumps & GPU shader cleanup | `-DryRun` |
 | [`Win11-StartAllBack-Config.ps1`](Win11-StartAllBack-Config.ps1) | Classic taskbar & Explorer layout for StartAllBack | `-Mode Audit` |
 | [`MSI-Afterburner-Moi.ps1`](MSI-Afterburner-Moi.ps1) | Automated MSI Afterburner + RTSS installer & per-core OSD preset | Config read-back verify |
+| [`Restore-Win11-Animations-Snap.ps1`](Restore-Win11-Animations-Snap.ps1) | Restores Windows 11 animations, icon shadows, ClearType & Snap Windows (`[V]`) | — |
 | [`Install_Russian_Windows.bat`](Install_Russian_Windows.bat) | Clean Russian (`ru-RU`) language pack installer for stock & stripped builds | Auto-detects `Install-Language` / LXP |
 
 <div align="center">
@@ -140,7 +152,7 @@ Each of the 5 modules is independent—you only run what you need.
   <img src="assets/system_hardware_v2.gif" width="100%" alt="System Optimization 3D Hardware Visualization"/>
 </div>
 
-- **What is it?** The primary Windows 11 tuning engine with 390+ live checks covering CPU/GPU scheduling, memory, privacy, services, Steam, and classic desktop responsiveness.
+- **What is it?** The primary Windows 11 tuning engine with 518 live checks covering CPU/GPU scheduling, memory, privacy, services, Steam, and classic desktop responsiveness.
 - **What does it change?** Configures `Win32PrioritySeparation = 38`, Hardware-Accelerated GPU Scheduling (`HwSchMode = 2`), disables `MemoryCompression` and `DisablePageCombining` (on 32+ GB RAM), disables I/O timer coalescing (`CoalescingTimerInterval = 0`), disables Windows telemetry (including `24H2+/26H2` `AppCompat` policies)/AI Recall/ClickToDo/ads, disables `DiagTrack`/`SysMain`/`WerSvc`/`WSearch`/Xbox/NVIDIA Container (creating `Nvcpl.lnk`), imports [`NV-Global-Gaming.nip`](nvidia-profiles/NV-Global-Gaming.nip), restores the Windows 10 right-click menu and instant animations (easily restored via **`[V]`** — [`Restore-Win11-Animations-Snap.ps1`](Restore-Win11-Animations-Snap.ps1)), and optionally applies silent `NoSteamWebHelper` (`umpdc.dll`) + one-shot NTP clock sync.
 - **Why does it matter?** Reduces background CPU wakes, disk I/O contention, and UI input delay so foreground games and apps get consistent resources.
 - **What changes in practice?** Snappier menus and context clicks, fewer background processes, no Start Menu ads/AI popups, and reduced Steam background RAM usage.
