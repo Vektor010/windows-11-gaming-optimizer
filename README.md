@@ -228,13 +228,28 @@ More details: **[`docs/FAQ.md`](docs/FAQ.md)** · **[`docs/TROUBLESHOOTING.md`](
 | **[`CHANGELOG.md`](CHANGELOG.md)** | Verified release history (`v1.0.0` – `v1.0.2`) |
 | **[`CONTRIBUTING.md`](CONTRIBUTING.md)** / **[`SECURITY.md`](SECURITY.md)** | Contribution guidelines & security policy |
 
-Released under the **[MIT License](LICENSE)**.
+---
 
 <div align="center">
 
+### ⭐ Support the Project
+
+If **Win11 Gaming & Latency Optimizer** helped clean up your system, please consider giving the repository a **Star** on GitHub!
+
+<br/>
+
+[![Star on GitHub](https://img.shields.io/github/stars/Vektor010/windows-11-gaming-optimizer?style=for-the-badge&logo=github&logoColor=FACC15&label=Star%20Repo&color=43D9A3&labelColor=080D18)](https://github.com/Vektor010/windows-11-gaming-optimizer/stargazers)
+&nbsp;
 [![Telegram](https://img.shields.io/badge/Telegram-%40nexcorepc-080D18?style=for-the-badge&logo=telegram&logoColor=42DDF5)](https://t.me/nexcorepc/)
+&nbsp;
 [![YouTube](https://img.shields.io/badge/YouTube-%40Skylake159-080D18?style=for-the-badge&logo=youtube&logoColor=FF2E93)](https://www.youtube.com/@Skylake159/videos)
+&nbsp;
 [![Steam](https://img.shields.io/badge/Steam-159rus-080D18?style=for-the-badge&logo=steam&logoColor=A78BFA)](https://steamcommunity.com/id/159rus/)
+&nbsp;
 [![GitHub](https://img.shields.io/badge/GitHub-Vektor010-080D18?style=for-the-badge&logo=github&logoColor=42DDF5)](https://github.com/Vektor010)
+
+<br/>
+
+Released under the **[MIT License](LICENSE)**.
 
 </div>
