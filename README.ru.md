@@ -25,6 +25,16 @@
 
 ---
 
+## 🚀 Запуск одной командой (для всех — без ручной распаковки)
+
+Откройте **PowerShell от имени Администратора** (`Win + X` → *Терминал (Администратор)*), вставьте команду и нажмите **Enter** — она сама скачает **`v1.0.2`**, распакует и откроет меню:
+
+```powershell
+irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.2/Win11-Gaming-Optimizer-v1.0.2.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
+```
+
+---
+
 ## 📑 Оглавление
 
 1. [О проекте](#-1-о-проекте)

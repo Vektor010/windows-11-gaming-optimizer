@@ -25,6 +25,16 @@
 
 ---
 
+## 🚀 One-Command Quick Launch (For Everyone — Zero Manual Setup)
+
+Open **PowerShell as Administrator** (`Win + X` → *Terminal (Admin)*), paste this command, and press **Enter** — it automatically downloads **`v1.0.2`**, extracts it, and opens the menu:
+
+```powershell
+irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.2/Win11-Gaming-Optimizer-v1.0.2.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
+```
+
+---
+
 ## 📑 Contents
 
 1. [Project Overview](#-1-project-overview)
