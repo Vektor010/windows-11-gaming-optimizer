@@ -241,12 +241,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Restore-Win11-Animatio
 [![Steam](https://img.shields.io/badge/Steam-159rus-080D18?style=for-the-badge&logo=steam&logoColor=A78BFA)](https://steamcommunity.com/id/159rus/)
 [![GitHub](https://img.shields.io/badge/GitHub-Vektor010-080D18?style=for-the-badge&logo=github&logoColor=42DDF5)](https://github.com/Vektor010)
 
-<br/>
-
 <sub>⭐ Если проект оказался полезен — поставь <b>Star</b> репозиторию и заходи в наш Telegram! Это лучшая мотивация для новых обновлений.</sub>
 
-<br/><br/>
-
-Проект распространяется под **[лицензией MIT](LICENSE)**.
+<sub>Проект распространяется под <a href="LICENSE">лицензией MIT</a>.</sub>
 
 </div>
