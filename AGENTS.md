@@ -67,6 +67,16 @@
    - Не отключать C-States, не удалять Pagefile и не добавлять спорные BCD-таймерные твики (`disabledynamictick` не перезаписывается на чужих сборках).
 5. **Оптимизация Steam без 0-го ядра (`Install-SteamNoCore0Shortcut` / `steam_nocore0.bat`):**
    - `Win11-System-Optimizer.ps1` создаёт `steam_nocore0.bat` и обновляет ярлык Steam на Рабочем столе (с бэкапом), чтобы клиент Steam запускался **без 0-го ядра** (affinity mask без Core 0, чтобы фоновые процессы Steam не мешали игровым потокам и прерываниям на нулевом ядре), а также ставит `NoSteamWebHelper-Reloaded` (`umpdc.dll`) и облегчает `localconfig.vdf`. Не удалять и не ломать эту логику.
+6. **Производительность и кэширование (не возвращать медленные циклы):**
+   - В `Win11-System-Optimizer.ps1` `Get-PowerAcSetting` кэширует `powercfg.exe /q SCHEME_CURRENT` в один вызов (`$script:PowerAcCache`), а `Win11-Network-Optimizer.ps1` кэширует `Get-NetAdapterAdvancedProperty` и `Win11-StartAllBack-Config.ps1` держит один открытый хэндл реестра на цикл. Не заменять обратно на вызовы процессов на каждый параметр.
+7. **Идемпотентность `DWord >= 0x80000000` и отсутствие `Invoke-Expression`:**
+   - В `Set-RegVerified` большие беззнаковые `DWord` (например `0xFF191919`) нормализуются к знаковому `Int32` через `[BitConverter]::ToInt32`, иначе повторный запуск всегда считает параметр несовпавшим.
+   - Вместо `Invoke-Expression` для P/Invoke используется `Add-Type -Language CSharp` (`PSScriptAnalyzer` `PSAvoidUsingInvokeExpression = 0`).
+8. **Сетевой перезапуск, `explorer.exe` и обработка ошибок:**
+   - В `Win11-Network-Optimizer.ps1` отключение привязок (`Disable-NetAdapterBinding`, включая `ms_tcpip6`) выполняется **до** `Restart-NetAdapter`, чтобы адаптер сбрасывался один раз вместо двух.
+   - В `Win11-StartAllBack-Config.ps1` `Start-Process explorer.exe` вызывается только если Windows сама не перезапустила процесс (иначе открывается лишнее окно Проводника).
+   - В `Start-Optimizer.bat` после каждого пункта проверяется `$LASTEXITCODE -ne 0` с паузой, чтобы ошибки не стирались `Clear-Host`.
+   - В `Win11-Nvidia-Debloater.ps1` при неверном явном `-DriverPath` скрипт завершается с `throw`, а не уходит в `Read-Host`.
 
 ### Где брать первоисточники и для чего проверять
 - **Документация и разборы драйверов/ядра:** `https://noverse.dev/docs/win-config/`
@@ -80,11 +90,11 @@
 
 ## 5. Чек-лист перед коммитом и релизом
 
-1. Проверить синтаксис всех изменённых `.ps1`-файлов через `[System.Management.Automation.Language.Parser]::ParseFile(...)` (`0` ошибок).
-2. Запустить Pester-тесты (`Invoke-Pester -Path .\tests\Optimizer.Tests.ps1`) — должны пройти `4 / 4`.
-3. Прогнать `Win11-System-Optimizer.ps1 -Mode Audit -NoPause` и `Win11-Network-Optimizer.ps1 -DryRun` (`0` ошибок).
+1. Проверить синтаксис всех изменённых `.ps1`-файлов через `[System.Management.Automation.Language.Parser]::ParseFile(...)` (`0` ошибок) и `Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error` (`0` ошибок).
+2. Запустить Pester-тесты (`Invoke-Pester -Path .\tests\Optimizer.Tests.ps1`) — должны пройти `7 / 7`.
+3. Прогнать `Win11-System-Optimizer.ps1 -Mode Audit -NoPause`, `Win11-Network-Optimizer.ps1 -DryRun`, `Win11-Cleaner.ps1 -DryRun -NoPause`, `Win11-StartAllBack-Config.ps1 -Mode Audit` и `Win11-Nvidia-Debloater.ps1 -CheckOnly` (`0` ошибок).
 4. Проверить локальные ссылки в `README.md` и `README.ru.md`, а также актуальность номеров версий в командах быстрого запуска.
-5. Перед сборкой нового релиза обновить `CHANGELOG.md` и архив релиза + `SHA256SUMS.txt`.
+5. После `gh release upload ... --clobber` **обязательно проверить** `gh release view <tag> --json assets` — при временном `HTTP 500` от GitHub API ассет может не прикрепиться.
 
 ---
 
@@ -94,8 +104,11 @@
 
 ```text
 Изучи AGENTS.md, NOHUTO_FULL_AUDIT.md, README.md и README.ru.md в корне этого репозитория (Win11 Gaming & Latency Optimizer).
-Обязательно учти раздел 4 из AGENTS.md (WaitToKillTimeout вместо WaitToKillAppTimeout по win32kfull.sys, обязательное полное отключение IPv6 0xFF + ms_tcpip6 для РФ, запуск Steam без 0-го ядра через Install-SteamNoCore0Shortcut / steam_nocore0.bat, сохранение RTX/rBAR в NV-Global-Gaming.nip, фикс GovernedFeatureUsageProcessing и защита чужих сборок CONFLICT).
+Обязательно учти раздел 4 из AGENTS.md:
+- WaitToKillTimeout вместо WaitToKillAppTimeout (по win32kfull.sys), обязательное полное отключение IPv6 0xFF + ms_tcpip6 для РФ;
+- запуск Steam без 0-го ядра через Install-SteamNoCore0Shortcut / steam_nocore0.bat, сохранение RTX/rBAR в NV-Global-Gaming.nip, фикс GovernedFeatureUsageProcessing и защита чужих сборок CONFLICT;
+- сохраняй кэширование (powercfg /q SCHEME_CURRENT, свойства сетевого адаптера), нормализацию Int32 для DWord >= 0x80000000, Add-Type вместо Invoke-Expression и порядок Disable-NetAdapterBinding ДО Restart-NetAdapter.
 Все факты проверяй по первоисточникам (https://noverse.dev/docs/win-config/, https://github.com/nohuto/win-config, https://github.com/nohuto/pseudocode), но используй только собственные названия проекта.
-Перед любыми изменениями и коммитом прогоняй AST-парсер PowerShell 5.1, Pester (tests\Optimizer.Tests.ps1), -Mode Audit и -DryRun.
+Перед любыми изменениями и коммитом прогоняй AST-парсер PowerShell 5.1, PSScriptAnalyzer (Severity Error = 0), Pester (tests\Optimizer.Tests.ps1, 7/7), -Mode Audit и -DryRun, а после загрузки релиза проверяй gh release view --json assets.
 Проверь git status и последние коммиты, затем скажи, что готов к работе — я дам следующую задачу.
 ```
