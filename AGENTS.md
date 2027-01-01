@@ -65,6 +65,8 @@
    - `TdrLevel = 3` и `TdrDebugMode = 2` (не ставить `TdrLevel = 0`, иначе при малейшем сбое видеодрайвера ПК зависнет намертво).
    - Отключается задача `\Microsoft\Windows\Flighting\FeatureConfig\GovernedFeatureUsageProcessing` (фикс бага зацикливания `taskhostw.exe` и нагрузки ЦП в простое на 25H2/26H2).
    - Не отключать C-States, не удалять Pagefile и не добавлять спорные BCD-таймерные твики (`disabledynamictick` не перезаписывается на чужих сборках).
+5. **Оптимизация Steam без 0-го ядра (`Install-SteamNoCore0Shortcut` / `steam_nocore0.bat`):**
+   - `Win11-System-Optimizer.ps1` создаёт `steam_nocore0.bat` и обновляет ярлык Steam на Рабочем столе (с бэкапом), чтобы клиент Steam запускался **без 0-го ядра** (affinity mask без Core 0, чтобы фоновые процессы Steam не мешали игровым потокам и прерываниям на нулевом ядре), а также ставит `NoSteamWebHelper-Reloaded` (`umpdc.dll`) и облегчает `localconfig.vdf`. Не удалять и не ломать эту логику.
 
 ### Где брать первоисточники и для чего проверять
 - **Документация и разборы драйверов/ядра:** `https://noverse.dev/docs/win-config/`
@@ -92,7 +94,7 @@
 
 ```text
 Изучи AGENTS.md, NOHUTO_FULL_AUDIT.md, README.md и README.ru.md в корне этого репозитория (Win11 Gaming & Latency Optimizer).
-Обязательно учти раздел 4 из AGENTS.md (WaitToKillTimeout вместо WaitToKillAppTimeout по win32kfull.sys, обязательное полное отключение IPv6 0xFF + ms_tcpip6 для РФ, сохранение RTX/rBAR в NV-Global-Gaming.nip, фикс GovernedFeatureUsageProcessing и защита чужих сборок CONFLICT).
+Обязательно учти раздел 4 из AGENTS.md (WaitToKillTimeout вместо WaitToKillAppTimeout по win32kfull.sys, обязательное полное отключение IPv6 0xFF + ms_tcpip6 для РФ, запуск Steam без 0-го ядра через Install-SteamNoCore0Shortcut / steam_nocore0.bat, сохранение RTX/rBAR в NV-Global-Gaming.nip, фикс GovernedFeatureUsageProcessing и защита чужих сборок CONFLICT).
 Все факты проверяй по первоисточникам (https://noverse.dev/docs/win-config/, https://github.com/nohuto/win-config, https://github.com/nohuto/pseudocode), но используй только собственные названия проекта.
 Перед любыми изменениями и коммитом прогоняй AST-парсер PowerShell 5.1, Pester (tests\Optimizer.Tests.ps1), -Mode Audit и -DryRun.
 Проверь git status и последние коммиты, затем скажи, что готов к работе — я дам следующую задачу.
