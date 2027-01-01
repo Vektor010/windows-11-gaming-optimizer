@@ -3497,7 +3497,7 @@ if ($hasNvidiaGpu) {
                 $localNip = "$npiDir\NV-Global-Gaming.nip"
                 Set-Content -Path $localNip -Value $nipXml -Encoding Unicode -Force
             }
-            $npiProc = Start-Process -FilePath $npiExe -ArgumentList @("`"$localNip`"", "-silent") -WindowStyle Hidden -PassThru
+            $npiProc = Start-Process -FilePath $npiExe -ArgumentList @('-silentImport', "`"$localNip`"") -WindowStyle Hidden -PassThru
             if ($npiProc -and -not $npiProc.WaitForExit(15000)) {
                 try { $npiProc.Kill() } catch { Write-InstallerLog -Level "DEBUG" -Action "NVIDIA" -Message "NPI kill error: $($_.Exception.Message)" }
                 Write-InstallerLog -Level "WARN" -Action "NVIDIA" -Message "Таймаут ожидания nvidiaProfileInspector (15 сек) — шаг пропущен."

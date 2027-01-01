@@ -327,9 +327,9 @@ function Get-PowerAcSetting {
     try {
         $q = & powercfg.exe /qh SCHEME_CURRENT $SubGroup $Setting 2>$null | Out-String
         if ($LASTEXITCODE -ne 0) { return $null }
-        $matches = [regex]::Matches($q, ':\s*0x([0-9a-fA-F]+)')
-        if ($matches.Count -ge 2) {
-            return [Convert]::ToInt32($matches[$matches.Count - 2].Groups[1].Value, 16)
+        $hexMatches = [regex]::Matches($q, ':\s*0x([0-9a-fA-F]+)')
+        if ($hexMatches.Count -ge 2) {
+            return [Convert]::ToInt32($hexMatches[$hexMatches.Count - 2].Groups[1].Value, 16)
         }
         return $null
     } catch {
@@ -1027,6 +1027,21 @@ function Invoke-Rollback {
                     Write-Log "  [RESTORE] $($item.AdapterName)\$($item.Keyword) = $($item.Value)" Green
                     $restoredCount++
                 }
+                'AdapterBinding' {
+                    if ($item.Enabled) {
+                        Enable-NetAdapterBinding -Name $item.Adapter -ComponentID $item.Id -ErrorAction Stop | Out-Null
+                    } else {
+                        Disable-NetAdapterBinding -Name $item.Adapter -ComponentID $item.Id -ErrorAction Stop | Out-Null
+                    }
+                    Write-Log "  [RESTORE] Привязка $($item.Adapter)\$($item.Id) -> Enabled=$($item.Enabled)" Green
+                    $restoredCount++
+                }
+                'PowerSetting' {
+                    $null = Invoke-CheckedExe 'powercfg.exe' @('/setacvalueindex', $item.SchemeGuid, $item.SubGroup, $item.Setting, "$($item.OldValue)")
+                    $null = Invoke-CheckedExe 'powercfg.exe' @('/setactive', 'SCHEME_CURRENT')
+                    Write-Log "  [RESTORE] Питание $($item.Desc) = $($item.OldValue)" Green
+                    $restoredCount++
+                }
                 'MemoryCompression' {
                     if ($item.Value -eq $true) {
                         Enable-MMAgent -MemoryCompression -ErrorAction Stop
@@ -1318,7 +1333,6 @@ function Invoke-UwpDebloat {
         'MicrosoftWindows.Client.WebExperience',
         'MicrosoftWindows.CrossDevice',
         'MSTeams',
-        'Microsoft.Copilot',
         'Microsoft.Windows.Ai.Copilot.Provider',
         'Microsoft.Edge.GameAssist',
         'Microsoft.Office.ActionsServer',
@@ -1470,8 +1484,9 @@ function Invoke-UwpDebloat {
 # --- Точка входа ---
 if (-not (Test-IsAdministrator)) {
     Write-Log 'Запрос прав Администратора...' Yellow
-    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Mode', $Mode)
+    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Mode', $Mode, '-Lang', $Lang)
     if ($IncludeSteam) { $argList += '-IncludeSteam' }
+    if ($NoPause)      { $argList += '-NoPause' }
     if ($BackupFile)   { $argList += @('-BackupFile', "`"$BackupFile`"") }
     Start-Process -FilePath (Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe') -Verb RunAs -ArgumentList $argList
     exit 0
@@ -1582,6 +1597,14 @@ foreach ($pt in $powerTweaks) {
         if ($afterAc -ne $pt.Val) {
             Write-Log "  [FAIL] $($pt.Desc): ожидалось $($pt.Val), фактически $afterAc" Red
         } else {
+            $backupItems.Add([pscustomobject]@{
+                Type       = 'PowerSetting'
+                SchemeGuid = 'SCHEME_CURRENT'
+                SubGroup   = $pt.Sub
+                Setting    = $pt.Set
+                OldValue   = $curAc
+                Desc       = $pt.Desc
+            })
             Write-Log "  [PASS] $($pt.Desc) = $($pt.Val)" Green
             $powerChanged = $true
         }
@@ -2193,20 +2216,22 @@ if ($env:SESSIONNAME -like 'RDP-*') {
     $v6Bindings = @(Get-NetAdapterBinding -ComponentID 'ms_tcpip6' -ErrorAction SilentlyContinue | Where-Object { $_.Enabled })
     if ($v6Bindings.Count -eq 0) {
         Write-Log '  [OK] Привязка IPv6 (ms_tcpip6) уже отключена на всех адаптерах.' DarkGray
-        $script:QaStats.AlreadyValid++
     } else {
         foreach ($v6b in $v6Bindings) {
             if ($isDryRun) {
                 Write-Log "  [AUDIT] Будет отключён IPv6 (ms_tcpip6) на адаптере: $($v6b.Name)" Yellow
-                $script:QaStats.AuditPending++
             } else {
                 try {
                     Disable-NetAdapterBinding -Name $v6b.Name -ComponentID 'ms_tcpip6' -ErrorAction Stop | Out-Null
+                    $backupItems.Add([pscustomobject]@{
+                        Type    = 'AdapterBinding'
+                        Adapter = $v6b.Name
+                        Id      = 'ms_tcpip6'
+                        Enabled = $true
+                    })
                     Write-Log "  [PASS] Отключён IPv6 (ms_tcpip6) на адаптере: $($v6b.Name)" Green
-                    $script:QaStats.Applied++
                 } catch {
                     Write-Log "  [WARN] Не удалось отключить ms_tcpip6 на $($v6b.Name): $($_.Exception.Message)" Yellow
-                    $script:QaStats.Warnings++
                 }
             }
         }
@@ -2751,7 +2776,6 @@ if ($allTasks.Count -eq 0) {
                     Write-Log "  [PASS] Задача $($et.TaskPath)$($et.TaskName) -> Disabled (TrustedInstaller)" Green
                 } else {
                     Write-Log "  [WARN] Задача $($et.TaskPath)$($et.TaskName) защищена ядром даже от SYSTEM/TI — пропущено." Yellow
-                    $script:QaStats.Warnings++
                 }
             }
         }
@@ -2774,7 +2798,6 @@ foreach ($svcName in @('WSearch', 'DiagTrack', 'dmwappushservice', 'WerSvc', 'Sy
         $svcAfter = Get-Service -Name $svcName
         if ($svcAfter.Status -ne 'Stopped' -or $svcAfter.StartType -ne 'Disabled') {
             Write-Log "  [WARN] Служба $svcName защищена или не остановлена (Status=$($svcAfter.Status), StartType=$($svcAfter.StartType)) — пропущено." Yellow
-            $script:QaStats.Warnings++
         } else {
             $backupItems.Add([pscustomobject]@{
                 Type        = 'Service'
@@ -2802,7 +2825,6 @@ foreach ($manualSvcName in @('edgeupdatem', 'MicrosoftEdgeElevationService')) {
         $mSvcAfter = Get-Service -Name $manualSvcName
         if ($mSvcAfter.Status -ne 'Stopped' -or $mSvcAfter.StartType -ne 'Manual') {
             Write-Log "  [WARN] Служба $manualSvcName защищена или не остановлена (Status=$($mSvcAfter.Status), StartType=$($mSvcAfter.StartType)) — пропущено." Yellow
-            $script:QaStats.Warnings++
         } else {
             $backupItems.Add([pscustomobject]@{
                 Type        = 'Service'
@@ -3125,6 +3147,8 @@ if (-not $isDryRun) {
                 'Service'       { "SVC|$($it.ServiceName)" }
                 'ScheduledTask' { "TSK|$($it.TaskPath)$($it.TaskName)" }
                 'NetAdapter'    { "NIC|$($it.AdapterName)|$($it.Keyword)" }
+                'AdapterBinding'{ "BND|$($it.Adapter)|$($it.Id)" }
+                'PowerSetting'  { "PWR|$($it.SubGroup)|$($it.Setting)" }
                 'SteamFile'     { "FIL|$($it.Path)" }
                 default         { "$($it.Type)" }
             }

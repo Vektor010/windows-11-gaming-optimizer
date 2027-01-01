@@ -7,7 +7,8 @@
     Создаёт backups\network_backup.json и поддерживает откат (-Rollback). Запускать от имени Администратора.
 #>
 param(
-    [switch]$Rollback
+    [switch]$Rollback,
+    [switch]$DryRun
 )
 
 Set-StrictMode -Version Latest
@@ -56,7 +57,7 @@ function Write-StatSection {
 }
 
 $isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-if (-not $isAdmin) {
+if (-not $isAdmin -and -not $DryRun) {
     Write-Host "Запустите PowerShell от имени Администратора!" -ForegroundColor Red
     exit 1
 }
@@ -134,8 +135,10 @@ if ($Rollback) {
     exit 0
 }
 
-$needNetBackup = -not (Test-Path -LiteralPath $netBackupFile -PathType Leaf)
+$needNetBackup = (-not $DryRun) -and (-not (Test-Path -LiteralPath $netBackupFile -PathType Leaf))
 $netBackupItems = [System.Collections.Generic.List[object]]::new()
+
+try {
 
 $changes = @(
     @{ Keyword = '*RSS';                 Value = 1; Desc = 'Receive Side Scaling (RSS)' },
@@ -175,6 +178,12 @@ foreach ($adapter in $physicalUp) {
             continue
         }
 
+        if ($DryRun) {
+            Write-Host "  [AUDIT] $($c.Desc): '$current' -> $($c.Value)" -ForegroundColor Yellow
+            $changedCount++
+            continue
+        }
+
         Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -RegistryValue $c.Value -NoRestart
         $after = (Get-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword).RegistryValue | Select-Object -First 1
         if ("$after" -ne "$($c.Value)") {
@@ -188,9 +197,13 @@ foreach ($adapter in $physicalUp) {
     }
 
     if ($changedCount -gt 0) {
-        Write-Host "Перезапуск адаптера $($adapter.Name) ($changedCount изм.)..." -ForegroundColor Cyan
-        Restart-NetAdapter -Name $adapter.Name
-        Write-Host "  [PASS] Адаптер $($adapter.Name) перезапущен." -ForegroundColor Green
+        if ($DryRun) {
+            Write-Host "  [AUDIT] Адаптер $($adapter.Name) будет перезапущен ($changedCount изм.)." -ForegroundColor Yellow
+        } else {
+            Write-Host "Перезапуск адаптера $($adapter.Name) ($changedCount изм.)..." -ForegroundColor Cyan
+            Restart-NetAdapter -Name $adapter.Name
+            Write-Host "  [PASS] Адаптер $($adapter.Name) перезапущен." -ForegroundColor Green
+        }
     } else {
         Write-Host "  [SKIPPED] Все параметры $($adapter.Name) уже применены, перезапуск не требуется." -ForegroundColor DarkGray
     }
@@ -214,6 +227,10 @@ foreach ($adapter in $physicalUp) {
             $netStats.AlreadyValid++
             continue
         }
+        if ($DryRun) {
+            Write-Host "  [AUDIT] $($b.Desc) -> Disabled" -ForegroundColor Yellow
+            continue
+        }
         Disable-NetAdapterBinding -Name $adapter.Name -ComponentID $b.Id -ErrorAction SilentlyContinue
         $afterBind = Get-NetAdapterBinding -Name $adapter.Name -ComponentID $b.Id -ErrorAction SilentlyContinue
         if ($afterBind -and -not $afterBind.Enabled) {
@@ -234,6 +251,10 @@ foreach ($adapter in $physicalUp) {
             $netBackupItems.Add([pscustomobject]@{ Type = 'RegDword'; Path = $netbtPath; Name = 'NetbiosOptions'; Existed = ($null -ne $nb); OldValue = $(if ($null -ne $nb) { [int]$nb } else { 0 }) })
         }
         if ($nb -ne 2) {
+            if ($DryRun) {
+                Write-Host "  [AUDIT] NetbiosOptions: '$nb' -> 2 (Disabled)" -ForegroundColor Yellow
+                continue
+            }
             Set-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -Value 2 -Type DWord -Force
             $nbAfter = (Get-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -ErrorAction SilentlyContinue).NetbiosOptions
             if ($nbAfter -ne 2) {
@@ -262,13 +283,19 @@ $netRegTweaks = @(
     @{ Path = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'; Name = 'AutoDetect'; Value = 0; Desc = 'WPAD Auto-Detect (IE/WinINet)' }
 )
 foreach ($nr in $netRegTweaks) {
-    if (-not (Test-Path -LiteralPath $nr.Path)) { New-Item -Path $nr.Path -Force | Out-Null }
-    $curProp = Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue
+    if (-not (Test-Path -LiteralPath $nr.Path)) {
+        if (-not $DryRun) { New-Item -Path $nr.Path -Force | Out-Null }
+    }
+    $curProp = if (Test-Path -LiteralPath $nr.Path) { Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue } else { $null }
     $curVal = if ($curProp) { $curProp.($nr.Name) } else { $null }
     if ($needNetBackup) {
         $netBackupItems.Add([pscustomobject]@{ Type = 'RegDword'; Path = $nr.Path; Name = $nr.Name; Existed = ($null -ne $curVal); OldValue = $(if ($null -ne $curVal) { [int]$curVal } else { 0 }) })
     }
     if ($curVal -ne $nr.Value) {
+        if ($DryRun) {
+            Write-Host "  [AUDIT] $($nr.Desc): '$curVal' -> $($nr.Value)" -ForegroundColor Yellow
+            continue
+        }
         Set-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -Value $nr.Value -Type DWord -Force
         $afterVal = (Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue).($nr.Name)
         if ($afterVal -ne $nr.Value) {
@@ -284,47 +311,54 @@ foreach ($nr in $netRegTweaks) {
     }
 }
 
-# Очистка кэша DNS и обновление DHCP IP (если не RDP и активен DHCP)
-try {
-    if (Get-Command Clear-DnsClientCache -ErrorAction SilentlyContinue) {
-        Clear-DnsClientCache -ErrorAction Stop
-    } else {
-        & ipconfig.exe /flushdns 2>&1 | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "ipconfig /flushdns exit code $LASTEXITCODE" }
-    }
-    & ipconfig.exe /registerdns 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw "ipconfig /registerdns exit code $LASTEXITCODE" }
-    Write-Host '  [ПРИМЕНЕНО] Кэш DNS очищен и перерегистрирован (flushdns + registerdns).' -ForegroundColor Green
-} catch {
-    Write-Host "  [ПРЕДУПРЕЖДЕНИЕ] Ошибка очистки DNS: $($_.Exception.Message)" -ForegroundColor Yellow
-    $netStats.Warnings++
-}
-
-$hasDhcpUp = @($physicalUp | Where-Object {
-    (Get-NetIPInterface -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp -eq 'Enabled'
-})
-if ($env:SESSIONNAME -like 'RDP-*') {
-    Write-Host '  [ПРОПУЩЕНО] Обновление IP (ipconfig /release + /renew) пропущено в активной RDP-сессии.' -ForegroundColor DarkGray
-} elseif ($hasDhcpUp.Count -gt 0) {
+# Очистка кэша DNS и обновление DHCP IP (если не DryRun, не RDP и были реальные изменения)
+if ($DryRun) {
+    Write-Host '  [AUDIT] Кэш DNS будет очищен (flushdns + registerdns).' -ForegroundColor Yellow
+} else {
     try {
-        & ipconfig.exe /release 2>&1 | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "ipconfig /release exit code $LASTEXITCODE" }
-        & ipconfig.exe /renew 2>&1 | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw "ipconfig /renew exit code $LASTEXITCODE" }
-        Write-Host '  [ПРИМЕНЕНО] Аренда IP-адреса DHCP обновлена (ipconfig /release + /renew).' -ForegroundColor Green
+        if (Get-Command Clear-DnsClientCache -ErrorAction SilentlyContinue) {
+            Clear-DnsClientCache -ErrorAction Stop
+        } else {
+            & ipconfig.exe /flushdns 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "ipconfig /flushdns exit code $LASTEXITCODE" }
+        }
+        & ipconfig.exe /registerdns 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "ipconfig /registerdns exit code $LASTEXITCODE" }
+        Write-Host '  [ПРИМЕНЕНО] Кэш DNS очищен и перерегистрирован (flushdns + registerdns).' -ForegroundColor Green
     } catch {
-        Write-Host "  [ПРЕДУПРЕЖДЕНИЕ] Ошибка обновления DHCP IP: $($_.Exception.Message)" -ForegroundColor Yellow
+        Write-Host "  [ПРЕДУПРЕЖДЕНИЕ] Ошибка очистки DNS: $($_.Exception.Message)" -ForegroundColor Yellow
         $netStats.Warnings++
     }
-} else {
-    Write-Host '  [ПРОПУЩЕНО] Адаптер на статическом IP — ipconfig /release + /renew пропущено.' -ForegroundColor DarkGray
-}
 
-if ($needNetBackup -and $netBackupItems.Count -gt 0) {
-    if (-not (Test-Path -LiteralPath $netBackupDir)) { New-Item -ItemType Directory -Path $netBackupDir -Force | Out-Null }
-    $bkPayload = [pscustomobject]@{ CreatedAt = (Get-Date -Format 's'); Items = $netBackupItems } | ConvertTo-Json -Depth 4
-    [System.IO.File]::WriteAllText($netBackupFile, $bkPayload, $utf8NoBom)
-    Write-Host "  [ИНФО] Исходные настройки сети сохранены: $netBackupFile" -ForegroundColor DarkGray
+    $hasDhcpUp = @($physicalUp | Where-Object {
+        (Get-NetIPInterface -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp -eq 'Enabled'
+    })
+    if ($env:SESSIONNAME -like 'RDP-*') {
+        Write-Host '  [ПРОПУЩЕНО] Обновление IP (ipconfig /release + /renew) пропущено в активной RDP-сессии.' -ForegroundColor DarkGray
+    } elseif ($netStats.Applied -eq 0) {
+        Write-Host '  [ПРОПУЩЕНО] Параметры сети не менялись — ipconfig /release + /renew не требуется.' -ForegroundColor DarkGray
+    } elseif ($hasDhcpUp.Count -gt 0) {
+        try {
+            & ipconfig.exe /release 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "ipconfig /release exit code $LASTEXITCODE" }
+            & ipconfig.exe /renew 2>&1 | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "ipconfig /renew exit code $LASTEXITCODE" }
+            Write-Host '  [ПРИМЕНЕНО] Аренда IP-адреса DHCP обновлена (ipconfig /release + /renew).' -ForegroundColor Green
+        } catch {
+            Write-Host "  [ПРЕДУПРЕЖДЕНИЕ] Ошибка обновления DHCP IP: $($_.Exception.Message)" -ForegroundColor Yellow
+            $netStats.Warnings++
+        }
+    } else {
+        Write-Host '  [ПРОПУЩЕНО] Адаптер на статическом IP — ipconfig /release + /renew пропущено.' -ForegroundColor DarkGray
+    }
+}
+} finally {
+    if ($needNetBackup -and $netBackupItems.Count -gt 0) {
+        if (-not (Test-Path -LiteralPath $netBackupDir)) { New-Item -ItemType Directory -Path $netBackupDir -Force | Out-Null }
+        $bkPayload = [pscustomobject]@{ CreatedAt = (Get-Date -Format 's'); Items = $netBackupItems } | ConvertTo-Json -Depth 4
+        [System.IO.File]::WriteAllText($netBackupFile, $bkPayload, $utf8NoBom)
+        Write-Host "  [ИНФО] Исходные настройки сети сохранены: $netBackupFile" -ForegroundColor DarkGray
+    }
 }
 
 $scriptSw.Stop()

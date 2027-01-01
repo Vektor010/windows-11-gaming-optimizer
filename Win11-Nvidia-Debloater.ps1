@@ -244,7 +244,7 @@ if ($CheckOnly) {
     $icNv = [System.Globalization.CultureInfo]::InvariantCulture
     $nvRows = @(
         [pscustomobject]@{ Label = 'Режим работы';             Value = 'ПРОВЕРКА (CheckOnly)'; Color = 'Cyan' },
-        [pscustomobject]@{ Label = 'Архиватор 7-Zip';          Value = 'Найден и готов к работе'; Color = 'Green' },
+        [pscustomobject]@{ Label = 'Архиватор 7-Zip';          Value = $(if ($sevenZip) { 'Найден и готов к работе' } else { 'Не найден (будет скачан при запуске)' }); Color = $(if ($sevenZip) { 'Green' } else { 'Yellow' }) },
         [pscustomobject]@{ Label = 'Время проверки';           Value = ("{0} сек" -f ([math]::Round($scriptSw.Elapsed.TotalSeconds, 1)).ToString('0.0', $icNv)); Color = 'White' },
         [pscustomobject]@{ Label = 'Итоговый статус';          Value = 'УСПЕШНО'; Color = 'Green' }
     )
