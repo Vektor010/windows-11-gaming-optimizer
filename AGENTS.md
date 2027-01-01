@@ -48,21 +48,52 @@
 
 ---
 
-## 4. Чек-лист перед коммитом и релизом
+## 4. Критические технические решения и ловушки для новых ИИ (НЕ менять вслепую!)
 
-1. Проверить синтаксис всех изменённых `.ps1`-файлов через `[System.Management.Automation.Language.Parser]::ParseFile(...)` (`0` ошибок).
-2. Прогнать `Win11-System-Optimizer.ps1 -Mode Audit` и убедиться, что нет ошибок (`Errors = 0`).
-3. Проверить локальные ссылки в `README.md` и `README.ru.md`, а также актуальность номеров версий в командах быстрого запуска.
-4. Перед сборкой нового релиза обновить `CHANGELOG.md` и архив релиза + `SHA256SUMS.txt`.
+Перед тем как «исправлять» параметры в скриптах, обязательно сверься с первоисточниками ниже. Эти решения уже проверены и выбраны осознанно:
+
+1. **`WaitToKillTimeout`, а НЕ `WaitToKillAppTimeout` (`HKCU:\Control Panel\Desktop`):**
+   - По прямому дизассемблированию `win32kfull.sys` (`xxxUpdatePerUserSystemParameters` → `gdwWaitToKillTimeout`), Windows 11 читает именно **`WaitToKillTimeout`**.
+   - `WaitToKillAppTimeout` — распространённая ошибка из старых гайдов; менять `WaitToKillTimeout` на `WaitToKillAppTimeout` **запрещено**.
+2. **Полное отключение IPv6 для РФ (`DisabledComponents = 255` / `0xFF` + снятие `ms_tcpip6`):**
+   - Намеренное требование проекта для пользователей из РФ (защита от утечек DNS, пробивания маршрутов и проблем на домашних провайдерах).
+   - Не заменять на `0x20` (`Prefer IPv4`) и не оставлять `ms_tcpip6` включённым.
+3. **Игровой профиль NVIDIA (`nvidia-profiles/NV-Global-Gaming.nip`):**
+   - `FRL Low Latency = 0` и `Threaded optimization = 0` (снижают лишний сон кадров `LowLatencySleep` в играх с высоким FPS вроде CS2), `Texture filtering - Quality = High performance (20)`, `Anisotropic filtering mode = Application-controlled (0)`.
+   - Сохранены `rBAR` и `2048 MB Shader Heap`; **запрещено** отключать глобально RTX-тени или Ambient Occlusion.
+4. **Защита стабильности Windows 11 (`25H2` / `26H2`):**
+   - `TdrLevel = 3` и `TdrDebugMode = 2` (не ставить `TdrLevel = 0`, иначе при малейшем сбое видеодрайвера ПК зависнет намертво).
+   - Отключается задача `\Microsoft\Windows\Flighting\FeatureConfig\GovernedFeatureUsageProcessing` (фикс бага зацикливания `taskhostw.exe` и нагрузки ЦП в простое на 25H2/26H2).
+   - Не отключать C-States, не удалять Pagefile и не добавлять спорные BCD-таймерные твики (`disabledynamictick` не перезаписывается на чужих сборках).
+
+### Где брать первоисточники и для чего проверять
+- **Документация и разборы драйверов/ядра:** `https://noverse.dev/docs/win-config/`
+- **Исходные скрипты и таблицы реестра:** `https://github.com/nohuto/win-config`
+- **Псевдокод системных библиотек Windows (`win32kfull.sys`, `ntoskrnl.exe`, `mmcss.sys`):** `https://github.com/nohuto/pseudocode`
+- **Инструмент отслеживания изменений реестра:** `https://github.com/nohuto/regkit`
+
+> **Зачем это нужно:** на эти источники опираемся для проверки реального существования параметров, их типов (`DWord`/`String`/`Binary`) и поведения в ядре Windows 11 `24H2/25H2/26H2`, чтобы отсеивать мифы и не допускать поломок. При этом в публичных текстах и названиях твиков всегда используем **только собственные названия этого проекта**.
 
 ---
 
-## 5. Готовый промпт для нового ИИ-агента
+## 5. Чек-лист перед коммитом и релизом
+
+1. Проверить синтаксис всех изменённых `.ps1`-файлов через `[System.Management.Automation.Language.Parser]::ParseFile(...)` (`0` ошибок).
+2. Запустить Pester-тесты (`Invoke-Pester -Path .\tests\Optimizer.Tests.ps1`) — должны пройти `4 / 4`.
+3. Прогнать `Win11-System-Optimizer.ps1 -Mode Audit -NoPause` и `Win11-Network-Optimizer.ps1 -DryRun` (`0` ошибок).
+4. Проверить локальные ссылки в `README.md` и `README.ru.md`, а также актуальность номеров версий в командах быстрого запуска.
+5. Перед сборкой нового релиза обновить `CHANGELOG.md` и архив релиза + `SHA256SUMS.txt`.
+
+---
+
+## 6. Готовый промпт для нового ИИ-агента
 
 Скопируйте этот текст в начало нового диалога после клонирования репозитория:
 
 ```text
-Изучи AGENTS.md, README.md и README.ru.md в корне этого репозитория (Win11 Gaming & Latency Optimizer).
-Соблюдай все правила из AGENTS.md: совместимость с PowerShell 5.1, сохранение Microsoft Store / Брандмауэра / Wi-Fi / античитов, защиту чужих сборок (CONFLICT), собственные названия твиков и проверку скриптов через парсер + Audit перед коммитом.
+Изучи AGENTS.md, NOHUTO_FULL_AUDIT.md, README.md и README.ru.md в корне этого репозитория (Win11 Gaming & Latency Optimizer).
+Обязательно учти раздел 4 из AGENTS.md (WaitToKillTimeout вместо WaitToKillAppTimeout по win32kfull.sys, обязательное полное отключение IPv6 0xFF + ms_tcpip6 для РФ, сохранение RTX/rBAR в NV-Global-Gaming.nip, фикс GovernedFeatureUsageProcessing и защита чужих сборок CONFLICT).
+Все факты проверяй по первоисточникам (https://noverse.dev/docs/win-config/, https://github.com/nohuto/win-config, https://github.com/nohuto/pseudocode), но используй только собственные названия проекта.
+Перед любыми изменениями и коммитом прогоняй AST-парсер PowerShell 5.1, Pester (tests\Optimizer.Tests.ps1), -Mode Audit и -DryRun.
 Проверь git status и последние коммиты, затем скажи, что готов к работе — я дам следующую задачу.
 ```
