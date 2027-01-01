@@ -21,7 +21,7 @@
 | **Планирование GPU** | `HwSchMode = 2` (HAGS включён) | Переносит планирование очереди рендера ближе к GPU для снижения задержек |
 | **MPO и FSO** | `OverlayTestMode` удалён (MPO включён)<br/>`GameDVR_FSEBehavior = 0`, `GameDVR_FSEBehaviorMode = 2` | Сохраняет чистую композицию DWM и штатное поведение полноэкранных игр |
 | **Оптимизации оконного режима** | `DirectXUserGlobalSettings`:<br/>`SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;` | Оптимальный Flip-model вывод в полноэкранных играх без рамок |
-| **Планировщик и Game Mode** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`<br/>`AllowAutoGameMode = 1`, `AutoGameModeEnabled = 1`, `ShowStartupPanel = 0` | Отдаёт приоритет активному окну игры без просадок звука и ввода |
+| **Планировщик и Game Mode** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 10`<br/>`AllowAutoGameMode = 1`, `AutoGameModeEnabled = 1`, `ShowStartupPanel = 0` | Отдаёт приоритет активному окну игры без просадок звука и ввода |
 | **Восстановление GPU (TDR)** | `TdrLevel = 3`, `TdrDebugMode = 2` | Защищает от мёртвого зависания видеодрайвера без сокрытия ошибок |
 | **Память и питание** | `MemoryCompression = False`, `DisablePageCombining = 1` (`>= 32 ГБ`)<br/>`HibernateEnabled = 0`, `HibernateEnabledDefault = 0`, `HiberbootEnabled = 0`<br/>`EnergyEstimationEnabled = 0` | Убирает фоновую нагрузку CPU на сжатие страниц памяти и сон диска |
 

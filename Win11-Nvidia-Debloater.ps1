@@ -144,8 +144,7 @@ function Apply-NvidiaGlobalNip {
             (Join-Path $PSScriptRoot 'nvidia\nvidiaProfileInspector.exe')
         )
         $npiExe = $npiCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
-        if ($npiExe) {
-        } else {
+        if (-not $npiExe) {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
             $rel = Invoke-WebRequest -Uri 'https://github.com/Orbmu2k/nvidiaProfileInspector/releases/latest' -UseBasicParsing -TimeoutSec 15
             $tag = $rel.BaseResponse.ResponseUri.AbsoluteUri.Split('/')[-1]

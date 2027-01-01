@@ -21,7 +21,7 @@
 | **GPU Scheduling** | `HwSchMode = 2` (HAGS enabled) | Moves GPU scheduling closer to hardware to lower queue latency |
 | **MPO & FSO** | `OverlayTestMode` removed (MPO enabled)<br/>`GameDVR_FSEBehavior = 0`, `GameDVR_FSEBehaviorMode = 2` | Restores clean DWM overlay composition and standard FSO flip behavior |
 | **Windowed Optimizations** | `DirectXUserGlobalSettings`:<br/>`SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;` | Optimal DXGI flip-model presentation in borderless/windowed games |
-| **Scheduler & Game Mode** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 20`<br/>`AllowAutoGameMode = 1`, `AutoGameModeEnabled = 1`, `ShowStartupPanel = 0` | Prioritizes foreground game threads without starving background audio/input |
+| **Scheduler & Game Mode** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 10`<br/>`AllowAutoGameMode = 1`, `AutoGameModeEnabled = 1`, `ShowStartupPanel = 0` | Prioritizes foreground game threads without starving background audio/input |
 | **GPU TDR Recovery** | `TdrLevel = 3`, `TdrDebugMode = 2` | Prevents silent GPU hangs while preserving safe driver recovery |
 | **Memory & Power** | `MemoryCompression = False`, `DisablePageCombining = 1` (`>= 32 GB`)<br/>`HibernateEnabled = 0`, `HibernateEnabledDefault = 0`, `HiberbootEnabled = 0`<br/>`EnergyEstimationEnabled = 0` | Eliminates CPU memory-compression overhead and Fast Startup sleep stalls |
 

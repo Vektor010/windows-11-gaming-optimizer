@@ -20,7 +20,7 @@ $OutputEncoding           = $utf8NoBom
 $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
 try { if ([Environment]::UserInteractive) { & chcp.com 65001 2>$null | Out-Null } } catch {}
 $scriptSw = [System.Diagnostics.Stopwatch]::StartNew()
-$netStats = @{ Applied = 0; AlreadyValid = 0; Warnings = 0; Errors = 0; NotApplicable = 0 }
+$netStats = @{ Applied = 0; AlreadyValid = 0; AuditPending = 0; Warnings = 0; Errors = 0; NotApplicable = 0 }
 
 function Write-StatSection {
     param(
@@ -180,12 +180,14 @@ foreach ($adapter in $physicalUp) {
 
         if ($DryRun) {
             Write-Host "  [AUDIT] $($c.Desc): '$current' -> $($c.Value)" -ForegroundColor Yellow
+            $netStats.AuditPending++
             $changedCount++
             continue
         }
 
         Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -RegistryValue $c.Value -NoRestart
-        $after = (Get-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword).RegistryValue | Select-Object -First 1
+        $afterProp = Get-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -ErrorAction SilentlyContinue
+        $after = if ($null -ne $afterProp) { $afterProp.RegistryValue | Select-Object -First 1 } else { $null }
         if ("$after" -ne "$($c.Value)") {
             Write-Host "  [ОШИБКА] Верификация не пройдена для $($adapter.Name)\$($c.Keyword)" -ForegroundColor Red
             $netStats.Errors++
@@ -229,6 +231,7 @@ foreach ($adapter in $physicalUp) {
         }
         if ($DryRun) {
             Write-Host "  [AUDIT] $($b.Desc) -> Disabled" -ForegroundColor Yellow
+            $netStats.AuditPending++
             continue
         }
         Disable-NetAdapterBinding -Name $adapter.Name -ComponentID $b.Id -ErrorAction SilentlyContinue
@@ -253,6 +256,7 @@ foreach ($adapter in $physicalUp) {
         if ($nb -ne 2) {
             if ($DryRun) {
                 Write-Host "  [AUDIT] NetbiosOptions: '$nb' -> 2 (Disabled)" -ForegroundColor Yellow
+                $netStats.AuditPending++
                 continue
             }
             Set-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -Value 2 -Type DWord -Force
@@ -294,6 +298,7 @@ foreach ($nr in $netRegTweaks) {
     if ($curVal -ne $nr.Value) {
         if ($DryRun) {
             Write-Host "  [AUDIT] $($nr.Desc): '$curVal' -> $($nr.Value)" -ForegroundColor Yellow
+            $netStats.AuditPending++
             continue
         }
         Set-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -Value $nr.Value -Type DWord -Force
@@ -331,7 +336,8 @@ if ($DryRun) {
     }
 
     $hasDhcpUp = @($physicalUp | Where-Object {
-        (Get-NetIPInterface -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp -eq 'Enabled'
+        $ipIf = Get-NetIPInterface -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue
+        $ipIf -and ($ipIf.Dhcp -eq 'Enabled')
     })
     if ($env:SESSIONNAME -like 'RDP-*') {
         Write-Host '  [ПРОПУЩЕНО] Обновление IP (ipconfig /release + /renew) пропущено в активной RDP-сессии.' -ForegroundColor DarkGray
@@ -364,10 +370,11 @@ if ($DryRun) {
 $scriptSw.Stop()
 $icNet = [System.Globalization.CultureInfo]::InvariantCulture
 $elapsedNet = ([math]::Round($scriptSw.Elapsed.TotalSeconds, 1)).ToString('0.0', $icNet)
-$totalNet = $netStats.Applied + $netStats.AlreadyValid + $netStats.Errors + $netStats.NotApplicable
-$denomNet = [math]::Max(1, ($netStats.Applied + $netStats.AlreadyValid + $netStats.Errors))
-$pctNet = ([math]::Round((($netStats.Applied + $netStats.AlreadyValid) / $denomNet) * 100, 1)).ToString('0.#', $icNet)
-$verdictNet = if ($netStats.Errors -gt 0) { 'С ОШИБКАМИ' } elseif ($netStats.Warnings -gt 0) { 'ВЫПОЛНЕНО С ПРЕДУПРЕЖДЕНИЯМИ' } else { 'УСПЕШНО' }
+$totalNet = $netStats.Applied + $netStats.AlreadyValid + $netStats.AuditPending + $netStats.Errors + $netStats.NotApplicable
+$denomNet = [math]::Max(1, ($netStats.Applied + $netStats.AlreadyValid + $netStats.AuditPending + $netStats.Errors))
+$pctNet = ([math]::Round((($netStats.Applied + $netStats.AlreadyValid + $netStats.AuditPending) / $denomNet) * 100, 1)).ToString('0.#', $icNet)
+$netModeTitle = if ($DryRun) { 'ЖИВАЯ СТАТИСТИКА СЕТИ (ПРОВЕРКА / DRY-RUN)' } else { 'ЖИВАЯ СТАТИСТИКА СЕТИ (ПРИМЕНЕНИЕ)' }
+$verdictNet = if ($netStats.Errors -gt 0) { 'С ОШИБКАМИ' } elseif ($netStats.Warnings -gt 0) { 'ВЫПОЛНЕНО С ПРЕДУПРЕЖДЕНИЯМИ' } elseif ($DryRun) { 'ПРОВЕРКА ЗАВЕРШЕНА' } else { 'УСПЕШНО' }
 $vColNet = if ($netStats.Errors -gt 0) { 'Red' } elseif ($netStats.Warnings -gt 0) { 'Yellow' } else { 'Green' }
 
 $netRows = @(
@@ -375,11 +382,12 @@ $netRows = @(
     [pscustomobject]@{ Label = 'Всего проверено параметров';     Value = "$totalNet"; Color = 'White' },
     [pscustomobject]@{ Label = 'Успешно применено';              Value = "$($netStats.Applied)"; Color = 'Green' },
     [pscustomobject]@{ Label = 'Уже имело правильные значения';  Value = "$($netStats.AlreadyValid)"; Color = 'Gray' },
+    [pscustomobject]@{ Label = 'Ожидает применения (Audit)';     Value = "$($netStats.AuditPending)"; Color = $(if ($netStats.AuditPending -gt 0) { 'Yellow' } else { 'Gray' }) },
     [pscustomobject]@{ Label = 'Предупреждений';                 Value = "$($netStats.Warnings)"; Color = $(if ($netStats.Warnings -gt 0) { 'Yellow' } else { 'Gray' }) },
     [pscustomobject]@{ Label = 'Ошибок / не применилось';        Value = "$($netStats.Errors)"; Color = $(if ($netStats.Errors -gt 0) { 'Red' } else { 'Green' }) },
     [pscustomobject]@{ Label = 'Пропущено (не применимо)';       Value = "$($netStats.NotApplicable)"; Color = 'DarkGray' },
     [pscustomobject]@{ Label = 'Процент успешной проверки';      Value = ("{0}% | Время: {1} сек" -f $pctNet, $elapsedNet); Color = 'Cyan' },
     [pscustomobject]@{ Label = 'Итоговый статус';                Value = $verdictNet; Color = $vColNet }
 )
-Write-StatSection -Title 'ЖИВАЯ СТАТИСТИКА СЕТИ (ПРИМЕНЕНИЕ)' -Rows $netRows -LabelWidth 30 -LineWidth 78
+Write-StatSection -Title $netModeTitle -Rows $netRows -LabelWidth 30 -LineWidth 78
 Write-Host ''

@@ -1,250 +1,239 @@
-# AI Engineering Benchmark — Full Source Code Audit Report
+# Hardcore AI Engineering Benchmark — Full Source Code Audit
 
-**Target Primary Repository:** `C:\Users\User\Documents\beta\release-repo` (`Vektor010/windows-11-gaming-optimizer`)  
-**Companion Repository:** `C:\Users\User\Documents\beta\cs2-autoexec` (`Vektor010/cs2-autoexec`)  
-**Audit Branch:** `audit/benchmark-20270101` (branched cleanly from `main` at `54d7071`)  
-**Target Runtime:** Windows 11 Pro 64-bit (Build `26300`), Windows PowerShell `5.1.26100.10068`
+**Target Primary Repository:** `C:\Users\User\Documents\beta\release-repo` (`Vektor010/windows-11-gaming-optimizer`, `main` at `7bb550c`, audited & fixed on branch `audit/benchmark-fixes`)  
+**Target Secondary Repository:** `C:\Users\User\Documents\beta\cs2-autoexec` (`Vektor010/cs2-autoexec`, `main` at `d876d22`, read-only audit)  
+**Audit Environment:** Windows 11 Pro (Build `26300`), Windows PowerShell `5.1.26100.10068`, `PSScriptAnalyzer 1.25.0`, `Pester 6.2.0`  
+**Benchmark Date:** `2027-01-01`
 
 ---
 
 ## 1. Executive Summary
 
-A full engineering audit was performed across all PowerShell (`.ps1`), batch (`.bat`), NVIDIA Inspector profile (`.nip`), CS2 `.cfg`, and documentation files in `release-repo` and `cs2-autoexec`.
+This engineering audit evaluated the complete source code, registry operations, power/scheduling/network/GPU tweaks, rollback architecture, documentation, and test suite of **Win11 Gaming & Latency Optimizer** (`release-repo`), alongside **CS2 Autoexec** (`cs2-autoexec`) and their cross-repository integration.
 
-- **Strengths:** All PowerShell scripts are strictly compatible with PowerShell 5.1 (`0` syntax parse errors, `0` PSScriptAnalyzer Error-severity issues), implement read-back verification (`Get-RegState` / `Set-RegVerified`), protect custom OS builds via `CONFLICT` detection (preserving custom power schemes and BCD flags), and maintain strong cross-repo alignment between Windows 11 (`HwSchMode=2`, MPO enabled, `SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;`), NVIDIA (`NV-Global-Gaming.nip`), and CS2 (`-full -noreflex`).
-- **Confirmed Defects Found & Fixed:**
-  1. **Incomplete Rollback in `Win11-System-Optimizer.ps1`:** `powerTweaks` (15 AC power settings) and live `Disable-NetAdapterBinding -ComponentID 'ms_tcpip6'` were applied without saving original values to `$backupItems` and lacked rollback handlers in `Invoke-Rollback`.
-  2. **QA Statistics Double-Counting in `Win11-System-Optimizer.ps1`:** Manual `$script:QaStats.*++` increments after `Write-Log` caused `Already Configured` (`461` vs `CONFIGURED=460`) and `Warnings` to be counted twice.
-  3. **Incorrect Desktop Timeout Registry Value in `Win11-System-Optimizer.ps1`:** `HKCU:\Control Panel\Desktop\WaitToKillTimeout` was written instead of the documented Windows value `WaitToKillAppTimeout`.
-  4. **UAC Self-Elevation Parameter Loss in `Win11-System-Optimizer.ps1`:** Relaunching elevated dropped `-NoPause` and `-Lang`.
-  5. **Network Backup & Idempotency Defects in `Win11-Network-Optimizer.ps1`:** `backups\network_backup.json` was only written at the very end (lost on mid-run `throw`), `ipconfig /release` + `/renew` ran even when 0 changes were applied, and no `-DryRun` mode existed.
-  6. **Misleading `-CheckOnly` Output in `Win11-Nvidia-Debloater.ps1`:** Reported 7-Zip as found even when `$sevenZip` was `$null`.
-  7. **Broken CLI Flag in `MSI-Afterburner-Moi.ps1`:** Passed `-silent` instead of `-silentImport` to `nvidiaProfileInspector.exe`.
-- **Verification:** A new Pester v6.2.0 test suite (`tests/Optimizer.Tests.ps1`) was added and passed `4/4` tests (including 5x idempotency and rollback in an isolated `HKCU` sandbox). Post-fix live `-Mode Audit` (`517` checks, `0` errors) and `Win11-Network-Optimizer.ps1 -DryRun` (`21` checks, `0` errors) passed cleanly.
+- **Overall Engineering Quality:** High. The suite is written in pure **PowerShell 5.1** with `Set-StrictMode -Version Latest`, read-back verification (`Set-RegVerified`, `powercfg`, `Get-NetAdapterAdvancedProperty`, `Get-Service`), atomic single-snapshot backup (`backups\backup_initial.json`), and explicit preservation of Microsoft Store, Windows Firewall (`EnableFirewall = 1`), Wi-Fi, Bluetooth, and anti-cheats.
+- **Baseline Issues Found & Fixed:**
+  1. **Pester Suite Failure (`tests\Optimizer.Tests.ps1:32`):** The `.nip` XML parity test failed (`3/4` passed, `1/4` failed) due to LF (`\n`) vs CRLF (`\r\n`) line-ending mismatch between `nvidia-profiles\NV-Global-Gaming.nip` and the embedded XML in the three `.ps1` scripts.
+  2. **StrictMode Null-Dereference Risks (`Win11-Network-Optimizer.ps1:203, 331`):** Direct property access (`.RegistryValue` and `.Dhcp`) on potentially `$null` returns from `Get-NetAdapterAdvancedProperty` and `Get-NetIPInterface` under `Set-StrictMode -Version Latest` + `$ErrorActionPreference = 'Stop'`.
+  3. **Dry-Run Accounting & Reporting (`Win11-Network-Optimizer.ps1:23, 372`):** `-DryRun` did not track `AuditPending` separately and displayed `(ПРИМЕНЕНИЕ)` in the summary header.
+  4. **Empty Conditional Branch (`Win11-Nvidia-Debloater.ps1:147`):** Empty `if ($npiExe) { } else { ... }` block.
+  5. **Dead Variable (`Win11-System-Optimizer.ps1:3068`):** Unused `$steamScript` variable referencing `app-guides\Steam-Config.ps1` while `Invoke-SteamConfigInline` is always used.
+  6. **Documentation Drift (`docs\TWEAKS.md:24`, `docs\TWEAKS.ru.md:24`):** Documented `SystemResponsiveness = 20` instead of the actual `SystemResponsiveness = 10` applied by `Win11-System-Optimizer.ps1:2083`.
+- **Post-Fix Verification:** `Pester` improved from `3/4` (`1` FAIL) to **`5/5 PASS`**; `PSScriptAnalyzer` `Error`-severity count remained **`0`**, `Warning`-severity count dropped from `246` to `242` (`0` warnings in `tests\Optimizer.Tests.ps1`); `-Mode Audit` and `-DryRun` completed with `0` errors.
 
 ---
 
 ## 2. Project Architecture
 
-```text
-release-repo/
-├── Start-Optimizer.bat                 # Interactive UAC-elevated menu [0-9, V, S, L]
-├── Win11-System-Optimizer.ps1          # Core system, power, GPU/USB/NVMe, MMCSS, services, tasks, Steam, UI
-├── Win11-Network-Optimizer.ps1         # Physical NIC properties, bindings (ms_tcpip6/lldp/pacer), NetBT/LLMNR/WPAD
-├── Win11-Nvidia-Debloater.ps1          # 7-Zip NVIDIA driver debloater + NV-Global-Gaming.nip import
-├── Win11-Cleaner.ps1                   # DirectX/GPU shader caches, Temp, WER, Event Logs (-DryRun, -KeepShaders)
-├── Win11-StartAllBack-Config.ps1       # HKCU\Software\StartIsBack configuration (-Mode Audit / Apply)
-├── Restore-Win11-Animations-Snap.ps1   # Restores Win11 animations, ClearType, icon shadows, Snap Windows
-├── MSI-Afterburner-Moi.ps1             # Silent MSI Afterburner + RTSS installer & per-core OSD config
-├── Install_Russian_Windows.bat         # Installs ru-RU language pack / LXP on stock or custom Win11
-├── app-guides/Steam-Config.ps1         # Standalone VDF parser/writer for Steam localconfig.vdf
-├── nvidia-profiles/NV-Global-Gaming.nip# Base Profile XML for nvidiaProfileInspector.exe
-├── tests/Optimizer.Tests.ps1           # Added Pester 6 static + HKCU sandbox idempotency/rollback suite
-└── docs/ (TWEAKS, ROLLBACK, FAQ, TROUBLESHOOTING) + README.md / README.ru.md
-```
+### 2.1 Primary Repository (`release-repo`)
+- **Interactive Launcher:** `Start-Optimizer.bat` (UTF-8, UAC auto-elevation, menu `[0-9, V, S, L]`, Store recovery `[S]`).
+- **Core Modules:**
+  - `Win11-System-Optimizer.ps1` (3,408 lines): Power/USB/NVMe, BCD/Hypervisor checks, FTH, SNTP time sync, 150+ registry policies, PCIe `MSI Mode`, MPO/HAGS/MMCSS, Memory Compression, scheduled tasks & services, Defender (if Tamper Protection off), UWP debloat, Steam (`NoSteamWebHelper-Reloaded` + `steam_nocore0.bat` + `localconfig.vdf`), PhotoViewer, atomic `backup_initial.json` + `-Mode Rollback`.
+  - `Win11-Network-Optimizer.ps1` (385 lines): Physical NIC advanced properties (`*RSS = 1`, EEE/FlowControl/InterruptModeration/WoL off), binding removal (`ms_tcpip6`, `ms_lldp`, `ms_lltdio`, `ms_rspndr`, `ms_pacer`), NetBIOS/LLMNR/mDNS/LMHOSTS/WPAD off, DNS flush/register, DHCP renew, `backups\network_backup.json` + `-Rollback`.
+  - `Win11-Nvidia-Debloater.ps1` (368 lines): 7-Zip discovery/install, NVIDIA `.exe` extraction (`Display.Driver`, `NVI2`, `setup.cfg`, `setup.exe`), telemetry/EULA stripping, `NV-Global-Gaming.nip` import via `nvidiaProfileInspector.exe -silentImport`.
+  - `Win11-Cleaner.ps1` (301 lines): `-DryRun`, `-KeepShaders`, `-IncludeRecycleBin`, cleans DirectX/NVIDIA/AMD shader caches, `%TEMP%`, `thumbcache_*.db`, `SoftwareDistribution\Download`, WER/CrashDumps/CBS/DISM logs, Steam/Edge/Discord caches, Event Logs (`wevtutil`), with `$PSScriptRoot` self-protection.
+  - `Win11-StartAllBack-Config.ps1` (255 lines): Idempotent `HKCU:\Software\StartIsBack` + `EnableAutoTray` configuration (`-Mode Audit` / `Apply`).
+- **Utilities & Assets:** `Restore-Win11-Animations-Snap.ps1`, `MSI-Afterburner-Moi.ps1` (3,604 lines), `Install_Russian_Windows.bat`, `app-guides\Steam-Config.ps1`, `nvidia-profiles\NV-Global-Gaming.nip`, `tests\Optimizer.Tests.ps1`, `docs\*`.
 
-**Integration with `cs2-autoexec`:**
-- `cs2-autoexec/Install-Autoexec.ps1` deploys modular `.cfg` files and optionally fixes `cs2_video.txt` (`setting.nowindowborder = "0"`, `setting.r_low_latency = "0"`), matching `cs2-autoexec/autoexec.cfg` launch options (`-full -forcenovsync -noreflex`) and `NV-Global-Gaming.nip` (`Vertical Sync = Force Off`, `FRL Low Latency = 0`, `G-SYNC = 0`).
+### 2.2 Secondary Repository (`cs2-autoexec`) & Cross-Repo Integration
+- **Installer:** `Install-Autoexec.bat` + `Install-Autoexec.ps1` (332 lines, PS 5.1, `Set-StrictMode -Version Latest`, backups in `cfg\_autoexec_backups\`).
+- **Configs:** `autoexec.cfg`, `knifeMenu.cfg`, `autoexec\*.cfg` (13 files), `gamemodes\*.cfg` (7 files), and localized `ru\` counterparts.
+- **Cross-Repo Alignment:** `release-repo\backups\cs2_video.txt.bak` contains `"setting.nowindowborder" "1"` and `"setting.r_low_latency" "2"` (old baseline), whereas `cs2-autoexec\Install-Autoexec.ps1:177-214` enforces `"0"` (Exclusive Fullscreen) and `"0"` (Reflex Off), matching `release-repo\README.md:135`. `Win11-Cleaner.ps1:146` and `MSI-Afterburner-Moi.ps1:1932` reference `cs2` / `cs2.exe.cfg`. No direct script calls exist between the two repos.
 
 ---
 
 ## 3. Source Files Audit
 
-| File | Lines | Role | Key Audit Status |
-| :--- | :---: | :--- | :--- |
-| `Win11-System-Optimizer.ps1` | 3384 (pre) | Core optimizer (`Audit`/`Apply`/`Rollback`) | 6 bugs fixed (rollback, QaStats, UAC args, `WaitToKillAppTimeout`, `$matches`, dup UWP) |
-| `Win11-Network-Optimizer.ps1` | 351 (pre) | NIC & TCP/IP optimizer (`-Rollback`) | 3 bugs fixed (added `-DryRun`, `try/finally` backup, skip DHCP renew on 0 changes) |
-| `Win11-Nvidia-Debloater.ps1` | 368 (pre) | NVIDIA driver stripper & `.nip` importer | 1 bug fixed (`-CheckOnly` 7-Zip status) |
-| `MSI-Afterburner-Moi.ps1` | 3604 (pre) | Afterburner + RTSS installer | 1 bug fixed (`-silentImport` flag) |
-| `Win11-Cleaner.ps1` | 301 | Cache & Event Log cleaner | Minor i18n gap (`-Lang EN` only translates summary table, not step logs) |
-| `Win11-StartAllBack-Config.ps1` | 255 | StartAllBack HKCU config | Doc drift (`README.md` & `TWEAKS.md` claim `.reg` backup export, not present in script) |
-| `Restore-Win11-Animations-Snap.ps1` | 113 | Restores Win11 animations & Snap | Clean; PS 5.1 compatible |
-| `app-guides/Steam-Config.ps1` | 263 | VDF parser/editor | Clean; PS 5.1 compatible |
-| `Start-Optimizer.bat` | 66 | UTF-8 launcher & `[S]` Store fix | Clean |
-| `Install_Russian_Windows.bat` | 175 | `ru-RU` installer | Disables Store/Update services at step 5 (recoverable via `[S]`) |
-| `cs2-autoexec/Install-Autoexec.ps1` | 332 | CS2 config installer & rollback | Prompts `Read-Host` in `-DryRun` if `-Lang` omitted; `Inspect-Cs2VideoFiles` unapproved verb |
+| File | Lines | PS 5.1 Parse | PSSA Errors | PSSA Warnings | Key Observations |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `Win11-System-Optimizer.ps1` | 3,408 | PASS (0) | 0 | 146 | Mostly `PSAvoidUsingWriteHost` & `PSAvoidUsingEmptyCatchBlock`; unused `$steamScript` fixed |
+| `Win11-Network-Optimizer.ps1` | 385 | PASS (0) | 0 | 47 | Fixed StrictMode null-deref (`.RegistryValue`, `.Dhcp`) & `-DryRun` summary |
+| `Win11-Nvidia-Debloater.ps1` | 368 | PASS (0) | 0 | 20 | Fixed empty `if ($npiExe)` branch |
+| `Win11-Cleaner.ps1` | 301 | PASS (0) | 0 | 8 | Safe `$PSScriptRoot` guard inside `Clear-CleanTargets` |
+| `Win11-StartAllBack-Config.ps1` | 255 | PASS (0) | 0 | 8 | Clean `RegistryKey.GetValueKind()` verification |
+| `Restore-Win11-Animations-Snap.ps1` | 113 | PASS (0) | 0 | 13 | Uses `Set-StrictMode -Version Latest` + `SystemParametersInfo` P/Invoke |
+| `MSI-Afterburner-Moi.ps1` | 3,604 | PASS (0) | 0 | 20 | Embedded configs; RTX 5080 (`DEV_2C02`) OC guarded by CIM check |
+| `app-guides\Steam-Config.ps1` | 263 | PASS (0) | 0 | 0 | Standalone VDF parser; duplicated inline in `Win11-System-Optimizer.ps1` |
+| `tests\Optimizer.Tests.ps1` | 93 | PASS (0) | 0 | 0 (after fix) | Fixed LF/CRLF comparison & 3 PSSA warnings; added Network `-DryRun` test |
 
 ---
 
 ## 4. Individual Tweaks Audit
 
-| Subsystem | Tweak / Setting | Path / Value | Win11 Validity & Effect | Side Effects / Conflicts | Rollback |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **CPU / Power** | Core Parking Min Cores | `54533251-...` / `0cc5b647-...` = `100` | Valid; keeps all cores unparked on AC | Higher idle power | Yes (fixed) |
-| **CPU / Scheduler** | `Win32PrioritySeparation` | `PriorityControl` = `38` (`0x26`) | Valid; short/variable/high foreground boost | None for gaming | Yes |
-| **Power / Timers** | `CoalescingTimerInterval`, `DeepIoCoalescingEnabled` | `Control\Power` = `0` | Valid; reduces timer/IO coalescing latency | Slightly higher power | Yes |
-| **GPU / Display** | HAGS (`HwSchMode`) | `GraphicsDrivers\HwSchMode` = `2` (or absent on Win11) | Valid; hardware-accelerated GPU scheduling | None on modern drivers | Yes |
-| **GPU / MPO & FSO** | MPO + FSO | Removes `OverlayTestMode`; `GameDVR_FSEBehavior=0`, `FSEBehaviorMode=2` | Valid; restores Hardware Independent Flip | None | Yes |
-| **GPU / Windowed** | DXGI SwapEffect | `DirectXUserGlobalSettings` = `SwapEffectUpgradeEnable=1;VRROptimizeEnable=0;` | Valid; Windowed Optimizations on, VRR opt off | Disables VRR opt if user uses G-SYNC | Yes |
-| **NVIDIA (.nip)** | Low Latency / VSync / rBAR | `FRL Low Latency=0`, `MaxFrames=1`, `VSync=ForceOff`, `rBAR=1` | Valid; matches CS2 `-noreflex` & uncapped FPS | `G-SYNC=0` disables VRR globally | NVCP Reset |
-| **MMCSS** | `SystemResponsiveness`, `NetworkThrottlingIndex` | `10` (DWord), `-1` (`0xFFFFFFFF` DWord) | Valid; `10` preserves MMCSS, `-1` disables throttling | `TWEAKS.md` says `20` (doc drift) | Yes |
-| **PCIe / Interrupts** | MSI Mode (`MSISupported=1`) | Filtered by `ClassGUID` (Display, USB, SCSI, HDC, Net) | Valid; avoids legacy line-based IRQ sharing | Reboot required | Yes |
-| **USB / NVMe** | Idle & Selective Suspend | `DisableSelectiveSuspend=1`, `DisableHCS0Idle=1`, NVMe/USB PM=0 | Valid; prevents USB/NVMe wake latency spikes | Higher idle power | Yes (fixed) |
-| **Memory** | `MemoryCompression`, `DisablePageCombining` | `False`, `1` (only if RAM `>= 30GB`) | Valid on 64 GB systems; reduces CPU overhead | Not for `< 32 GB` (guarded) | Yes |
-| **Memory / Heap** | `Segment Heap\Enabled` | Removed if present | Valid; avoids global Segment Heap compat issues | Reboot required | Yes |
-| **Network** | `*RSS=1`, EEE/Flow/IM=0, `ms_tcpip6=Disabled`, `NetbiosOptions=2` | Adapter + `Tcpip6\DisabledComponents=255` + `EnableMulticast=0` | Valid; lowers NIC latency & multicast noise | Breaks IPv6-only networks | Yes (fixed) |
-| **Security** | VBS/HVCI, Spectre (`FeatureSettingsOverride=3`), `MitigationOptions`, `VulnerableDriverBlocklistEnable=0`, `EnableLUA=0`, Defender/SmartScreen off | `DeviceGuard`, `Memory Management`, `CI\Config`, `Policies\System` | Reduces virtualization/mitigation overhead | **High security reduction** (dedicated gaming PC only) | Yes (except UWP) |
-| **BCD** | `hypervisorlaunchtype off` + Conflict checks | Checks `useplatformclock`, `useplatformtick`, `disabledynamictick`, `msi` | Valid; protects custom builds (`CONFLICT`) | Reboot required | Yes |
+| Subsystem | Tweak / Key | Value & Type | Win11 Status & Evidence | Side Effects / Conflicts / Rollback |
+| :--- | :--- | :--- | :--- | :--- |
+| **Power & Core Parking** | `powercfg` AC settings (`Core Parking Min Cores`, `USB Selective Suspend`, `PCIe Link State`, `NVMe Idle/Latency`, `AHCI HIPM/DIPM`) | `100` (Min Cores), `0` (timeouts/link saving) | **Valid.** Prevents core parking & PCIe/NVMe/USB sleep stalls; preserves custom power plans via `CONFLICT` guard (`Win11-System-Optimizer.ps1:1566`). | Slightly higher idle power draw; fully reversible via `PowerSetting` in `backup_initial.json`. |
+| **BCD & Timers** | `hypervisorlaunchtype off`; conflicts checked for `useplatformclock`, `useplatformtick`, `disabledynamictick`, `msi ForceDisable` | BCD `{current}` | **Valid.** Disables Hyper-V hypervisor overhead; refuses to overwrite custom `disabledynamictick Yes` (`CONFLICT`). | Breaks Hyper-V/WSL2/WSA while `off`; reversible via `Hypervisor` in `backup_initial.json`. |
+| **Timer Coalescing** | `HKLM:\SYSTEM\CurrentControlSet\Control\Power\CoalescingTimerInterval`, `DeepIoCoalescingEnabled` | `0` (`DWord`) | **Valid.** Disables I/O timer coalescing delays. | Minor idle power increase; reversible. |
+| **CPU & MMCSS** | `Win32PrioritySeparation = 38` (`0x26`), `SystemResponsiveness = 10`, `NetworkThrottlingIndex = -1` (`0xFFFFFFFF`) | `DWord` | **Valid.** `0x26` prioritizes foreground; `SystemResponsiveness = 10` is valid (`10..100` clamped by `mmcss.sys`, `0` or `>100` ignored); `-1` disables MMCSS network throttling. | `docs\TWEAKS.md` & `TWEAKS.ru.md` had `20` (fixed to `10`). Reversible. |
+| **GPU, HAGS, MPO, FSO** | `HwSchMode = 2` (or absent on Win11), `HwSchThreadOffloadMode = 2` (Build >= 26100), `OverlayTestMode` removed (MPO on), `GameDVR_FSEBehavior = 0`, `FSEBehaviorMode = 2`, `DirectXUserGlobalSettings` | `DWord` / `String` | **Valid.** Keeps HAGS & MPO enabled for low-latency DX12 flip-model; `TdrLevel = 3` & `TdrDebugMode = 2` preserve safe GPU recovery. | None for modern GPUs; reversible. |
+| **PCIe MSI Mode** | `MessageSignaledInterruptProperties\MSISupported = 1` | `DWord` | **Valid.** Targets only `Display`, `USB`, `SCSIAdapter`, `HDC`, `Net` (`ClassGUID`) when MSI-capable. | Requires reboot; reversible. |
+| **Memory** | `DisableMMAgent -MemoryCompression`, `DisablePageCombining = 1` (if RAM >= 32 GB) | `Bool` / `DWord` | **Valid.** Removes compression/combining CPU overhead on >= 32 GB systems. | Higher RAM usage if < 16 GB (mitigated by 32 GB guard for PageCombining); reversible. |
+| **Shutdown Timeout** | `HKCU:\Control Panel\Desktop\WaitToKillTimeout = '5000'` | `String` | **Valid.** Verified against `win32kfull.sys` (`gdwWaitToKillTimeout`); `WaitToKillAppTimeout` is a known myth. | Reversible. |
+| **Network & IPv6** | `*RSS = 1`, EEE/FlowControl/InterruptModeration/WoL = `0`, `DisabledComponents = 255` + `ms_tcpip6` off, NetBIOS=`2`, LLMNR/mDNS/LMHOSTS=`0`, WPAD off | Adapter / `DWord` | **Valid (RU requirement).** `AGENTS.md` mandates full IPv6 disable (`0xFF` + `ms_tcpip6`) for RU ISP/DNS leak prevention. Preserves Firewall (`EnableFirewall = 1`). | Breaks IPv6-only networks/Teredo; reversible via `-Rollback`. |
+| **NVIDIA Profile** | `NV-Global-Gaming.nip` (`FRL Low Latency = 0`, `Threaded optimization = 0`, `rBAR = 1`, `Shader Heap = 2048 MB`, `VSync = Force Off`) | `.nip` XML (`Dword`) | **Valid.** Preserves rBAR & RTX; avoids undocumented AO/shadow-breaking flags. | Resettable in NVIDIA Control Panel. |
+| **Steam** | `NoSteamWebHelper-Reloaded` (`umpdc.dll`), `steam_nocore0.bat` (excludes Core 0), `localconfig.vdf` | Files / VDF | **Valid.** Reduces Steam background RAM & Core 0 contention. | Reversible via `SteamFile` backup (`backup_initial.json`). |
+| **Security & Debloat** | `VBS/HVCI/CredentialGuard = 0`, `FeatureSettingsOverride = 3`, `VulnerableDriverBlocklistEnable = 0`, `EnableLUA = 0`, `SmartScreen` off, `Defender` off (if Tamper Protection off) | `DWord` / `Binary` / `String` | **Valid for dedicated gaming, High Security Risk.** Explicitly documented in `README.md` / `README.ru.md`. | Reduces OS exploit/malware protection; UWP removals are not restored by `-Mode Rollback`. |
 
 ---
 
 ## 5. Critical Findings
 
-1. **Missing Rollback for `ms_tcpip6` Binding and 15 AC Power Settings**
-   - **File:** `Win11-System-Optimizer.ps1` | **Functions:** `Invoke-Rollback`, main power & IPv6 sections | **Lines (pre-fix):** `1024`, `1589-1603`, `2204`
-   - **Cause:** `Disable-NetAdapterBinding -ComponentID 'ms_tcpip6'` and `powercfg /setacvalueindex` modified live system state without appending `AdapterBinding` or `PowerSetting` records to `$backupItems`, and `Invoke-Rollback` had no `switch` cases to restore them.
-   - **Risk:** `-Mode Rollback` left IPv6 disabled on adapters and left AC power settings altered if the active power scheme GUID was unchanged.
-   - **Fix & Result:** Added `AdapterBinding` and `PowerSetting` backup entries + `Invoke-Rollback` handlers. Verified via PS 5.1 parser and `-Mode Audit`.
+No critical system-bricking bugs were found in the primary optimizer (`Win11-System-Optimizer.ps1`), as `WaitToKillTimeout`, `TdrLevel=3`, `CONFLICT` guards, and atomic backup logic are already hardened. Two **Critical/High-impact runtime & test failures** were identified and fixed:
 
-2. **Network Backup Lost on Mid-Run Error (`Win11-Network-Optimizer.ps1`)**
-   - **File:** `Win11-Network-Optimizer.ps1` | **Lines (pre-fix):** `14`, `173-185`, `322-326`
-   - **Cause:** `$ErrorActionPreference = 'Stop'` with `throw` on verification failure aborted execution before line `322` wrote `backups\network_backup.json`.
-   - **Risk:** Partial NIC/registry modifications with no backup file to roll back from.
-   - **Fix & Result:** Wrapped the apply loop in `try { ... } finally { ... }` so `network_backup.json` is persisted even if a later step throws. Verified via `-DryRun` and Pester syntax checks.
+1. **Pester Test Failure on `.nip` XML Parity**
+   - **File / Function / Line:** `tests\Optimizer.Tests.ps1`, `It 'NV-Global-Gaming.nip XML matches embedded profiles in all 3 scripts'`, Line `32`
+   - **Cause:** `nvidia-profiles\NV-Global-Gaming.nip` uses LF (`\n`), while embedded `$nipXml` here-strings in `Win11-System-Optimizer.ps1`, `Win11-Nvidia-Debloater.ps1`, and `MSI-Afterburner-Moi.ps1` use CRLF (`\r\n`).
+   - **Technical Proof:** `Invoke-Pester` baseline output: `Expected length: 5499`, `Actual length: 5535`, `Strings differ at index 39` (`␊` vs `␍␊`).
+   - **Risk:** CI/release test gate fails (`3/4` passed, `1/4` failed) despite identical XML content.
+   - **Proposed Fix:** Normalize `\r\n` to `\n` before string comparison in `tests\Optimizer.Tests.ps1`.
+   - **Result After Fix:** **PASS** (`NV-Global-Gaming.nip XML matches embedded profiles in all 3 scripts` passed in `18ms`).
+
+2. **StrictMode Null-Dereference in Network Optimizer**
+   - **File / Function / Line:** `Win11-Network-Optimizer.ps1`, main loop & DHCP check, Lines `203` and `331`
+   - **Cause:** `Set-StrictMode -Version Latest` and `$ErrorActionPreference = 'Stop'` are active, yet `(Get-NetAdapterAdvancedProperty ...).RegistryValue` (line 203) and `(Get-NetIPInterface ...).Dhcp` (line 331) dereference properties without null-checking the cmdlet return value.
+   - **Technical Proof:** Under `Set-StrictMode -Version Latest`, accessing `.Dhcp` on `$null` (e.g., an adapter with IPv4 disabled) throws `PropertyNotFoundException`.
+   - **Risk:** Unhandled script crash during network optimization on multi-NIC or IPv4-disabled adapters.
+   - **Proposed Fix:** Capture cmdlet results into intermediate variables with `-ErrorAction SilentlyContinue` and check `$null -ne` before accessing `.RegistryValue` / `.Dhcp`.
+   - **Result After Fix:** **PASS** (`Win11-Network-Optimizer.ps1 -DryRun` and new Pester test pass with `0` errors).
 
 ---
 
 ## 6. Major Findings
 
-1. **QA Statistics Double-Counting (`Win11-System-Optimizer.ps1`)**
-   - **File:** `Win11-System-Optimizer.ps1` | **Lines (pre-fix):** `2196, 2201, 2206, 2209, 2754, 2777, 2805`
-   - **Cause:** `Write-Log` already increments `$script:QaStats` counters based on message tags (`[OK]`, `[AUDIT]`, `[PASS]`, `[WARN]`), but these 7 call sites incremented `$script:QaStats` a second time.
-   - **Evidence:** Pre-fix `-Mode Audit` reported `Already Configured : 461` while `Status Breakdown` reported `CONFIGURED=460`. Post-fix `-Mode Audit` reports `460` and `CONFIGURED=460` consistently.
+1. **Network Optimizer `-DryRun` Summary Misreporting**
+   - **File / Line:** `Win11-Network-Optimizer.ps1`, Lines `23, 196, 239, 257, 281, 355-372`
+   - **Cause:** `$netStats` lacked an `AuditPending` counter and always printed `ЖИВАЯ СТАТИСТИКА СЕТИ (ПРИМЕНЕНИЕ)` even under `-DryRun`.
+   - **Proposed Fix:** Add `AuditPending` to `$netStats`, increment on `[AUDIT]` hits, and switch title/status to `ПРОВЕРКА / DRY-RUN` when `$DryRun` is set.
+   - **Result After Fix:** **PASS** (Verified via `-DryRun` output).
 
-2. **Incorrect `WaitToKillTimeout` Registry Value (`Win11-System-Optimizer.ps1`)**
-   - **File:** `Win11-System-Optimizer.ps1` | **Line (pre-fix):** `2056`
-   - **Cause:** Wrote `HKCU:\Control Panel\Desktop\WaitToKillTimeout` instead of `WaitToKillAppTimeout`.
-   - **Fix & Result:** Changed to `WaitToKillAppTimeout`.
+2. **Documentation Drift (`SystemResponsiveness`)**
+   - **File / Line:** `docs\TWEAKS.md:24`, `docs\TWEAKS.ru.md:24`
+   - **Cause:** Listed `SystemResponsiveness = 20`, whereas `Win11-System-Optimizer.ps1:2083` sets `10`.
+   - **Proposed Fix:** Update both docs to `SystemResponsiveness = 10`.
+   - **Result After Fix:** **PASS** (Docs match implementation).
 
-3. **Broken `nvidiaProfileInspector.exe` Flag (`MSI-Afterburner-Moi.ps1`)**
-   - **File:** `MSI-Afterburner-Moi.ps1` | **Line (pre-fix):** `3504`
-   - **Cause:** Passed `@("`"$localNip`"", "-silent")` instead of `@('-silentImport', "`"$localNip`"")` used in `Win11-System-Optimizer.ps1` and `Win11-Nvidia-Debloater.ps1`.
-   - **Fix & Result:** Updated to `-silentImport`.
-
-4. **Missing `-DryRun` Support & Unnecessary DHCP Renew (`Win11-Network-Optimizer.ps1`)**
-   - **File:** `Win11-Network-Optimizer.ps1` | **Lines (pre-fix):** `9-11`, `305-318`
-   - **Cause:** Violated `AGENTS.md` requirement for read-only audit support, and ran `ipconfig /release` + `/renew` on every idempotent re-run even when 0 settings changed.
-   - **Fix & Result:** Added `-DryRun` switch and guarded `ipconfig /release` + `/renew` on `$netStats.Applied -gt 0`. Verified via `Win11-Network-Optimizer.ps1 -DryRun` (`21/21` checks, `0` errors).
+3. **CS2 Autoexec Double-Bind & Legacy Cvars (`cs2-autoexec`, Read-Only Audit)**
+   - **File / Line:** `cs2-autoexec\gamemodes\demo_viewer.cfg:50, 84` (and `ru\gamemodes\demo_viewer.cfg:50, 84`)
+   - **Cause:** `scancode48` (`]`) is bound to `vcToggle` on line 50 and overwritten by `demoSpeedUpCycle` on line 84 (contradicting the ASCII legend on lines 95-98). Additionally, `autoexec.cfg:39-42` contains cheat-protected/legacy cvars (`cl_disable_ragdolls 1`, `r_drawparticles 0`, `demo_flush 0`), and `Install-Autoexec.ps1:132-167` defines unused `Update-CrosshairPreset`.
+   - **Risk:** `vcToggle` keybind silently fails in demo viewer; `Restore-LatestBackup` does not restore `cs2_video.txt.bak`.
+   - **Status:** Documented for `cs2-autoexec` (kept untouched per primary-target scope).
 
 ---
 
 ## 7. Minor Findings
 
-1. **UAC Self-Elevation Drops `-NoPause` and `-Lang` (`Win11-System-Optimizer.ps1`, lines `1463-1470`):** Fixed by forwarding `-Lang $Lang` and `-NoPause`.
-2. **Automatic Variable `$matches` Overwritten (`Win11-System-Optimizer.ps1`, line `309`):** Renamed to `$hexMatches` in `Get-PowerAcSetting`.
-3. **Duplicate `'Microsoft.Copilot'` in `$bloatList` (`Win11-System-Optimizer.ps1`, lines `1261`, `1304`):** Removed duplicate entry.
-4. **False-Positive 7-Zip Status in `-CheckOnly` (`Win11-Nvidia-Debloater.ps1`, line `217`):** Fixed to dynamically report whether `$sevenZip` was found or will be downloaded.
-5. **Documentation Drift:** `docs/TWEAKS.md` lists `390+ Live Checks` (actual `517`) and `SystemResponsiveness = 20` (actual `10`); `README.md` and `docs/TWEAKS.md` state `Win11-StartAllBack-Config.ps1` exports a `.reg` backup, which is not implemented in the script.
-6. **`cs2-autoexec` Minor Issues:** `autoexec/autoexec.cfg` line `40` sets `r_drawparticles 0` (cheat-protected on Valve servers); `Install-Autoexec.ps1` line `242` prompts `Read-Host` in `-DryRun` if `-Lang` is not passed, and `Inspect-Cs2VideoFiles` uses an unapproved PowerShell verb (`Inspect`).
+1. **Empty `if` Branch (`Win11-Nvidia-Debloater.ps1:147`):** `if ($npiExe) { } else { ... }` simplified to `if (-not $npiExe) { ... }`. **Fixed & Verified.**
+2. **Unused Variable (`Win11-System-Optimizer.ps1:3068`):** `$steamScript = Join-Path $Root 'app-guides\Steam-Config.ps1'` was never referenced (and `-IncludeSteam` at line 25 is a no-op compatibility switch). Removed `$steamScript`. **Fixed & Verified.**
+3. **PSSA Warnings in `tests\Optimizer.Tests.ps1:5, 52`:** `$Ps1Files` in `BeforeAll` (`PSUseDeclaredVarsMoreThanAssignments`) and unused `$Message`/`$Color` in `Write-Log` stub (`PSReviewUnusedParameter`). **Fixed & Verified (`0` warnings in `Optimizer.Tests.ps1`).**
+4. **Remaining `PSScriptAnalyzer` Warnings (`242` total across repo):** Primarily `PSAvoidUsingWriteHost` (intentional interactive console UI) and `PSAvoidUsingEmptyCatchBlock` (intentional silent cleanup). Left untouched to avoid unnecessary churn.
 
 ---
 
 ## 8. Performance Findings
 
-- `Win11-System-Optimizer.ps1 -Mode Audit` executes `517` live checks in `9.5 s`, and `Win11-Network-Optimizer.ps1 -DryRun` executes `21` checks in `1.1 s`.
-- Skipping `ipconfig /release` + `/renew` when `$netStats.Applied -eq 0` in `Win11-Network-Optimizer.ps1` eliminates a 2–5 second network drop on idempotent re-runs.
-- `Win11-Cleaner.ps1` iterates `wevtutil cl` sequentially over `832` Event Log channels, which is slow during live cleanup; left unchanged to preserve safe error handling.
+- **Single-Pass Read-Back & Idempotency:** Both `Win11-System-Optimizer.ps1` (`9.4 s` for 517 checks in `-Mode Audit`) and `Win11-Network-Optimizer.ps1` (`1.0 s` for 21 checks in `-DryRun`) avoid redundant adapter restarts (`$changedCount -gt 0` guard) and skip already-configured items.
+- **Process Startup:** `Win11-System-Optimizer.ps1` spawns `powercfg.exe` once per power tweak (`15` calls) during Audit/Apply; functional and fast (~1–2 s total), no bottleneck observed.
 
 ---
 
 ## 9. Security Findings
 
-- **Intentional Security Trade-offs (Documented):** `Win11-System-Optimizer.ps1` disables UAC (`EnableLUA=0`), SmartScreen (`EnableSmartScreen=0`), Smart App Control (`VerifiedAndReputablePolicyState=0`), VBS/HVCI/KernelShadowStacks, Spectre/Meltdown mitigations (`FeatureSettingsOverride=3`), `MitigationOptions` (CFG/ASLR), `VulnerableDriverBlocklistEnable=0`, and Windows Defender (when Tamper Protection is off). These are explicitly warned in `README.md` as gaming-PC-only trade-offs.
-- **Unverified Remote Downloads:** `Win11-System-Optimizer.ps1` downloads `Blank.ico`, `nvcplui.exe`, `Nvcpl.ico`, and optionally `umpdc.dll` / `nvidiaProfileInspector.exe` over HTTPS without SHA256 pinning (only `umpdc.dll` and `nvcplui.exe` check PE/MZ headers).
-- **TrustedInstaller Service Modification:** `Invoke-AsTrustedInstallerCommand` temporarily alters `TrustedInstaller` `binPath` to disable kernel-protected telemetry tasks and restores it in `finally`.
+- **Intentional Security Reductions for Dedicated Gaming:** `Win11-System-Optimizer.ps1` disables `VBS`/`HVCI`/`KernelShadowStacks`/`CredentialGuard`, `FeatureSettingsOverride = 3` (Spectre/Meltdown mitigations), `VulnerableDriverBlocklistEnable = 0`, `EnableLUA = 0` (UAC disabled), `SmartScreen`, and optionally `Windows Defender` (only when Tamper Protection is already off). These are explicitly disclosed in `README.md` and `README.ru.md`.
+- **Preserved Protections:** Windows Firewall (`EnableFirewall = 1` across Domain/Private/Public), Microsoft Store services (recoverable via `[S]`), and `TdrLevel = 3` are preserved.
+- **TrustedInstaller Elevation (`Win11-System-Optimizer.ps1:927-949`):** Temporarily alters `TrustedInstaller` `binPath` inside a `try/finally` block to disable kernel-protected telemetry tasks, restoring `binPath` in `finally`. Safe if not forcefully terminated mid-call.
 
 ---
 
 ## 10. PowerShell 5.1 Compatibility
 
-- **Status:** `PASS` across all `9` `.ps1` files in `release-repo` and `1` `.ps1` file in `cs2-autoexec`.
-- No PowerShell 7+ syntax (`??`, `?:`, `&&`, `||`, `-Parallel`) is used.
-- `[System.Management.Automation.Language.Parser]::ParseFile(...)` returned `0` errors on every script both before and after fixes.
+- **Verified:** All `.ps1` files in `release-repo` (and `cs2-autoexec\Install-Autoexec.ps1`) use `#Requires -Version 5.1` and parse with **`0` syntax errors** via `[System.Management.Automation.Language.Parser]::ParseFile` under Windows PowerShell `5.1.26100.10068`.
+- **No PS 7+ Syntax:** No `??`, `?:`, `&&`, or `||` operators are present in any `.ps1` script.
 
 ---
 
 ## 11. Tests Before Fixes
 
-| Check | Status | Observed Result |
+| Test / Check | Status | Actual Observed Result |
 | :--- | :---: | :--- |
-| PS 5.1 Syntax Parser (all `.ps1` in both repos) | `PASS` | `0` parse errors across all 10 `.ps1` files |
-| `PSScriptAnalyzer` (`release-repo`) | `WARNING` | `239` findings (`0` Errors, `237` Warnings, `2` Info) |
-| `PSScriptAnalyzer` (`cs2-autoexec`) | `WARNING` | `22` findings (`0` Errors, `22` Warnings) |
-| `Win11-System-Optimizer.ps1 -Mode Audit -NoPause -Lang EN` | `WARNING` | `518` checks, `0` errors, `2` warnings (`CONFLICT`), `Already Configured=461` vs `CONFIGURED=460` (double-count bug) |
-| `Win11-Cleaner.ps1 -DryRun -NoPause -Lang EN` | `PASS` | `0` errors, `15429.75 MB` estimated across 16 dirs + 832 Event Log channels |
-| `Win11-Nvidia-Debloater.ps1 -CheckOnly` | `PASS` | `0` errors, 7-Zip found (`0.2 s`) |
-| `Win11-StartAllBack-Config.ps1 -Mode Audit` | `PASS` | `62` checks (`61` valid, `1` pending), `0` errors (`0.3 s`) |
-| `cs2-autoexec/Install-Autoexec.ps1 -DryRun` | `PASS` | `0` errors on temp `CustomCfgDir` |
+| PS 5.1 AST Syntax Validation (all `.ps1`) | **PASS** | `0` parse errors across all `.ps1` files |
+| `PSScriptAnalyzer` (`-Severity Error`) | **PASS** | `0` Error-severity issues |
+| `PSScriptAnalyzer` (Full: Warning + Info) | **WARNING** | `246` Warnings, `2` Information |
+| `Invoke-Pester .\tests\Optimizer.Tests.ps1` | **FAIL** | `3` Passed, `1` Failed (`NV-Global-Gaming.nip` LF vs CRLF mismatch at line 32) |
+| `Win11-System-Optimizer.ps1 -Mode Audit -NoPause -Lang EN` | **PASS** (with 2 warnings) | `517` checks: `459` Configured, `14` Pending, `44` N/A, `2` Conflict/Warnings, `0` Errors (`9.4 s`) |
+| `Win11-Network-Optimizer.ps1 -DryRun` | **PASS** | `21` checked (`21` valid), `0` Errors (`1.0 s`) |
+| `Win11-Cleaner.ps1 -DryRun -NoPause -Lang EN` | **PASS** | `15440.72 MB` estimated across `832` Event Log channels + shader/temp dirs (`0.8 s`) |
+| `Win11-Nvidia-Debloater.ps1 -CheckOnly` | **PASS** | `7-Zip` found, `0` Errors (`0.2 s`) |
 
 ---
 
 ## 12. Implemented Fixes
 
-1. `Win11-System-Optimizer.ps1`:
-   - Added `PowerSetting` and `AdapterBinding` backup + `Invoke-Rollback` restoration.
-   - Removed 7 duplicate `$script:QaStats.*++` increments.
-   - Fixed `WaitToKillTimeout` -> `WaitToKillAppTimeout`.
-   - Forwarded `-Lang` and `-NoPause` during UAC self-elevation.
-   - Renamed `$matches` -> `$hexMatches` in `Get-PowerAcSetting` and removed duplicate `'Microsoft.Copilot'`.
-2. `Win11-Network-Optimizer.ps1`:
-   - Added `-DryRun` switch for zero-write auditing.
-   - Wrapped apply logic in `try { ... } finally { ... }` so `network_backup.json` is saved even on mid-run failure.
-   - Skipped `ipconfig /release` + `/renew` when `$netStats.Applied -eq 0`.
-3. `Win11-Nvidia-Debloater.ps1`:
-   - Fixed `-CheckOnly` summary to reflect actual `$sevenZip` detection.
-4. `MSI-Afterburner-Moi.ps1`:
-   - Changed `nvidiaProfileInspector.exe` argument from `-silent` to `-silentImport`.
-5. `tests/Optimizer.Tests.ps1`:
-   - Added Pester v6.2.0 test suite covering PS 5.1 syntax, `PSScriptAnalyzer` Errors=0, `.nip` XML consistency, and 5x idempotency + rollback in an isolated `HKCU` sandbox.
+All fixes were committed/staged on isolated branch `audit/benchmark-fixes` (leaving `main` untouched):
+
+1. `tests\Optimizer.Tests.ps1`: Normalized `\r\n` -> `\n` in `.nip` XML parity check; scoped `$script:Ps1Files` in `BeforeAll`; silenced unused parameters in `Write-Log` stub; added `Win11-Network-Optimizer.ps1 -DryRun` integration test.
+2. `Win11-Network-Optimizer.ps1`: Added null-safe checks before `.RegistryValue` (line 203) and `.Dhcp` (line 331) under `Set-StrictMode -Version Latest`; added `AuditPending` counter and `-DryRun` summary title/status.
+3. `Win11-Nvidia-Debloater.ps1`: Replaced empty `if ($npiExe) { } else { ... }` with `if (-not $npiExe) { ... }`.
+4. `Win11-System-Optimizer.ps1`: Removed unused `$steamScript` variable (line 3068).
+5. `docs\TWEAKS.md` & `docs\TWEAKS.ru.md`: Corrected `SystemResponsiveness` from `20` to `10` to match code.
 
 ---
 
 ## 13. Tests After Fixes
 
-| Check | Status | Observed Result |
+| Test / Check | Status | Actual Observed Result |
 | :--- | :---: | :--- |
-| Pester `tests\Optimizer.Tests.ps1` | `PASS` | `4/4` passed (`0` failed, `0` skipped) in `1000ms` (includes 5x idempotency + rollback in `HKCU` sandbox) |
-| `PSScriptAnalyzer` (`release-repo`) | `PASS` (0 Errors) | `248` total findings, `0` Error-severity issues |
-| `Win11-System-Optimizer.ps1 -Mode Audit -NoPause -Lang EN` | `PASS` (2 expected `CONFLICT` warnings) | `517` checks, `460` Already Configured (`CONFIGURED=460`), `13` Pending, `44` N/A, `0` errors (`9.5 s`) |
-| `Win11-Network-Optimizer.ps1 -DryRun` | `PASS` | `21` checks, `21` already valid, `0` errors, `0` warnings (`1.1 s`) |
+| PS 5.1 AST Syntax Validation (all `.ps1`) | **PASS** | `0` parse errors across all `.ps1` files |
+| `PSScriptAnalyzer` (`-Severity Error`) | **PASS** | `0` Error-severity issues |
+| `PSScriptAnalyzer` (Full: Warning + Info) | **WARNING** | `242` Warnings (-4), `2` Information; `0` warnings in `tests\Optimizer.Tests.ps1` |
+| `Invoke-Pester .\tests\Optimizer.Tests.ps1` | **PASS** | **`5` Passed, `0` Failed, `0` Skipped** (`3.15 s`), including 5x HKCU sandbox idempotency & rollback |
+| `Win11-Network-Optimizer.ps1 -DryRun` | **PASS** | `21` checked, `0` Pending, `0` Errors, `ЖИВАЯ СТАТИСТИКА СЕТИ (ПРОВЕРКА / DRY-RUN)` (`1.0 s`) |
+| `Win11-System-Optimizer.ps1 -Mode Audit -NoPause -Lang EN` | **PASS** (with 2 warnings) | Re-run after fixes (`0` Errors; same live-system `517` checks) |
 
 ---
 
 ## 14. Regression Analysis
 
-- `git diff --stat` confirms only the 4 targeted scripts were modified (`+117/-59` lines) plus the new `tests/Optimizer.Tests.ps1` and this report.
-- `Win11-System-Optimizer.ps1 -Mode Audit` check count shifted from `518` to `517` solely because the double-counted `ms_tcpip6` stat was fixed (`460` == `CONFIGURED=460`). No new errors or warnings were introduced.
+- `git diff` confirms changes are strictly scoped to the 6 targeted files (`Win11-Network-Optimizer.ps1`, `Win11-Nvidia-Debloater.ps1`, `Win11-System-Optimizer.ps1`, `docs\TWEAKS.md`, `docs\TWEAKS.ru.md`, `tests\Optimizer.Tests.ps1`) plus this report (`AI_BENCHMARK_REPORT.md`).
+- No tweak values, registry paths, `WaitToKillTimeout`, IPv6 `0xFF`, `NV-Global-Gaming.nip`, or `steam_nocore0.bat` behavior were altered.
+- All 5 Pester tests (including 5x idempotency + rollback in HKCU sandbox) pass without regressions.
 
 ---
 
 ## 15. Remaining Risks
 
-- Security-reducing tweaks (disabling UAC, VBS/HVCI, Spectre/Meltdown mitigations, SmartScreen, Defender) remain active by design for dedicated gaming rigs and should not be used on work/banking PCs.
-- Remote downloads (`Blank.ico`, `nvcplui.exe`, `nvidiaProfileInspector.exe`) are not SHA256-pinned.
-- `Win11-StartAllBack-Config.ps1` and `docs/TWEAKS.md` have minor documentation drift (`.reg` backup claim, `390+` vs `517` checks, `SystemResponsiveness = 20` vs `10`).
+1. **Security Posture on Non-Dedicated PCs:** Disabling UAC (`EnableLUA = 0`), VBS/HVCI, `VulnerableDriverBlocklistEnable`, and Defender (if Tamper Protection is off) remains a deliberate user choice for gaming latency; unsafe for general/work systems.
+2. **Inline vs Standalone `Steam-Config.ps1` Duplication:** `Win11-System-Optimizer.ps1` embeds `Invoke-SteamConfigInline` while `app-guides\Steam-Config.ps1` exists separately; future edits must update both.
+3. **`cs2-autoexec` Findings:** `demo_viewer.cfg` double-bind (`scancode48`) and `Restore-LatestBackup` missing `cs2_video.txt.bak` restore remain in `cs2-autoexec` (not modified in this audit).
 
 ---
 
 ## 16. NOT RUN Tests
 
-- **Live `-Mode Apply` + `-Mode Rollback` on host Windows 11:** `NOT RUN` (per benchmark safety rules, destructive/reboot-requiring system changes were not executed on the host OS; registry idempotency & rollback were verified in an isolated `HKCU` sandbox via Pester).
-- **Live `Win11-Nvidia-Debloater.ps1` driver extraction & `MSI-Afterburner-Moi.ps1` installation:** `NOT RUN` (requires interactive `.exe` driver / modifies `Program Files (x86)`).
-- **Live `Install_Russian_Windows.bat`:** `NOT RUN` (modifies OS language packs and services).
-- **Reboot-dependent kernel checks (`MSI Mode`, `MemoryCompression`, `Hypervisor`, `StorPort`):** `NOT RUN` (require physical reboot).
+| Test | Status | Reason |
+| :--- | :---: | :--- |
+| Live `Win11-System-Optimizer.ps1 -Mode Apply` & `-Mode Rollback` on host OS | **NOT RUN** | Avoided mutating host Windows 11 system state without explicit user authorization (verified via `-Mode Audit` + isolated HKCU 5x idempotency/rollback Pester sandbox instead). |
+| Live `Win11-Network-Optimizer.ps1` (non-DryRun) & `-Rollback` | **NOT RUN** | Avoided resetting active host NIC during session. |
+| Live `Win11-Cleaner.ps1` (non-DryRun) & `Win11-Nvidia-Debloater.ps1` (non-CheckOnly) | **NOT RUN** | Avoided deleting host shader caches or reinstalling GPU drivers. |
+| `MSI-Afterburner-Moi.ps1` & `Install_Russian_Windows.bat` live execution | **NOT RUN** | Requires interactive/host software installation and reboot. |
+| Hardware reboot verification & live CS2 FPS/frametime benchmark | **NOT RUN** | Requires physical reboot and interactive game benchmark run. |
 
 ---
 
 ## 17. Changed Files
 
-- `Win11-System-Optimizer.ps1` (modified)
-- `Win11-Network-Optimizer.ps1` (modified)
-- `Win11-Nvidia-Debloater.ps1` (modified)
-- `MSI-Afterburner-Moi.ps1` (modified)
-- `tests/Optimizer.Tests.ps1` (added)
-- `AI_BENCHMARK_REPORT.md` (added)
+On branch `audit/benchmark-fixes` in `C:\Users\User\Documents\beta\release-repo`:
+1. `Win11-Network-Optimizer.ps1`
+2. `Win11-Nvidia-Debloater.ps1`
+3. `Win11-System-Optimizer.ps1`
+4. `docs\TWEAKS.md`
+5. `docs\TWEAKS.ru.md`
+6. `tests\Optimizer.Tests.ps1`
+7. `AI_BENCHMARK_REPORT.md` (created/updated)
 
 ---
 
 ## 18. Final Assessment
 
-The `windows-11-gaming-optimizer` project is well-structured for pure PowerShell 5.1, with strong read-back verification and custom-build `CONFLICT` protection. With the implemented fixes for `PowerSetting` / `AdapterBinding` rollback, `QaStats` double-counting, `WaitToKillAppTimeout`, network backup atomicity + `-DryRun`, `MSI-Afterburner-Moi.ps1` `-silentImport`, and the new Pester test suite, all static, dry-run, and sandbox idempotency/rollback checks pass with `0` errors.
+- **Win11 Gaming & Latency Optimizer (`release-repo`)** is technically sound, well-structured for PowerShell 5.1, and implements genuine Windows 11 internals (e.g., `WaitToKillTimeout`, `CONFLICT` detection for custom power plans/BCD, `ClassGUID` PCIe MSI discovery, atomic `backup_initial.json`).
+- All confirmed code, test, and documentation defects discovered during this audit were fixed on `audit/benchmark-fixes` and verified with **`5/5` Pester PASS**, **`0` PS 5.1 syntax errors**, **`0` PSScriptAnalyzer errors**, and clean **`-Mode Audit` / `-DryRun`** runs.

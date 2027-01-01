@@ -3063,9 +3063,8 @@ if (-not $autorunFound) {
 
 Invoke-UwpDebloat -DryRun:$isDryRun
 
-# 5. Steam: NoSteamWebHelper-Reloaded (авто) + Steam-Config.ps1 (при флаге -IncludeSteam)
+# 5. Steam: NoSteamWebHelper-Reloaded (авто) + Steam-Config.ps1 (встроенная логика)
 Write-SectionBanner -Step 5 -Total 6 -Title 'Проверка Steam...'
-$steamScript = Join-Path $Root 'app-guides\Steam-Config.ps1'
 $steamPath = Find-SteamInstallDir
 
 if (-not $steamPath) {

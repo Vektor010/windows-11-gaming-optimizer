@@ -2,13 +2,13 @@
 Describe 'Win11 Gaming Optimizer - Static & Sandbox Verification' {
     BeforeAll {
         $RepoRoot = Split-Path -Parent $PSScriptRoot
-        $Ps1Files = Get-ChildItem -LiteralPath $RepoRoot -Recurse -Filter '*.ps1' | Where-Object {
+        $script:Ps1Files = Get-ChildItem -LiteralPath $RepoRoot -Recurse -Filter '*.ps1' | Where-Object {
             $_.FullName -notmatch '\\tests(\\|$)'
         }
     }
 
     It 'All PowerShell scripts parse with 0 syntax errors under PS 5.1 Parser' {
-        foreach ($f in $Ps1Files) {
+        foreach ($f in $script:Ps1Files) {
             $tokens = $null
             $errors = $null
             $null = [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors)
@@ -25,11 +25,11 @@ Describe 'Win11 Gaming Optimizer - Static & Sandbox Verification' {
     It 'NV-Global-Gaming.nip XML matches embedded profiles in all 3 scripts' {
         $nipPath = Join-Path $RepoRoot 'nvidia-profiles\NV-Global-Gaming.nip'
         Test-Path -LiteralPath $nipPath -PathType Leaf | Should -BeTrue
-        $fileNip = ([System.IO.File]::ReadAllText($nipPath, [System.Text.Encoding]::Unicode)).Trim()
+        $fileNip = (([System.IO.File]::ReadAllText($nipPath, [System.Text.Encoding]::Unicode)) -replace "`r`n", "`n").Trim()
         foreach ($name in @('Win11-System-Optimizer.ps1', 'Win11-Nvidia-Debloater.ps1', 'MSI-Afterburner-Moi.ps1')) {
             $raw = [System.IO.File]::ReadAllText((Join-Path $RepoRoot $name), [System.Text.Encoding]::UTF8)
             $raw -match '(?s)(<\?xml version="1\.0" encoding="utf-16"\?>.*?</ArrayOfProfile>)' | Should -BeTrue
-            $Matches[1].Trim() | Should -Be $fileNip
+            (($Matches[1] -replace "`r`n", "`n").Trim()) | Should -Be $fileNip
         }
     }
 
@@ -49,7 +49,10 @@ Describe 'Win11 Gaming Optimizer - Static & Sandbox Verification' {
             $fnSet | Should -Not -BeNullOrEmpty
             . ([scriptblock]::Create($fnGet.Extent.Text))
             . ([scriptblock]::Create($fnSet.Extent.Text))
-            function Write-Log { param([string]$Message, [ConsoleColor]$Color = 'White') }
+            function Write-Log {
+                param([string]$Message, [ConsoleColor]$Color = 'White')
+                $null = $Message; $null = $Color
+            }
 
             # Run 5 times (1st applies, 2nd-5th must be idempotent with 0 new backup entries)
             for ($run = 1; $run -le 5; $run++) {
@@ -89,5 +92,11 @@ Describe 'Win11 Gaming Optimizer - Static & Sandbox Verification' {
                 Remove-Item -LiteralPath $sandboxKey -Recurse -Force -ErrorAction SilentlyContinue
             }
         }
+    }
+
+    It 'Win11-Network-Optimizer.ps1 -DryRun executes cleanly with 0 errors' {
+        $netScript = Join-Path $RepoRoot 'Win11-Network-Optimizer.ps1'
+        $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $netScript -DryRun 2>&1
+        $LASTEXITCODE | Should -Be 0 -Because ($out | Out-String)
     }
 }
