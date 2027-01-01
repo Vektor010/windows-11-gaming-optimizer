@@ -164,8 +164,14 @@ $changes = @(
 foreach ($adapter in $physicalUp) {
     Write-Host "Адаптер: $($adapter.Name) ($($adapter.InterfaceDescription))" -ForegroundColor Cyan
     $changedCount = 0
+    $propsByKey = @{}
+    foreach ($ap in @(Get-NetAdapterAdvancedProperty -Name $adapter.Name -ErrorAction SilentlyContinue)) {
+        if ($ap.RegistryKeyword -and -not $propsByKey.ContainsKey($ap.RegistryKeyword)) {
+            $propsByKey[$ap.RegistryKeyword] = $ap
+        }
+    }
     foreach ($c in $changes) {
-        $prop = Get-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -ErrorAction SilentlyContinue
+        $prop = $propsByKey[$c.Keyword]
         if (-not $prop) { continue }
 
         $current = ($prop.RegistryValue | Select-Object -First 1)
@@ -196,18 +202,6 @@ foreach ($adapter in $physicalUp) {
         Write-Host "  [ПРИМЕНЕНО] $($c.Desc) -> $($c.Value) (проверено)" -ForegroundColor Green
         $netStats.Applied++
         $changedCount++
-    }
-
-    if ($changedCount -gt 0) {
-        if ($DryRun) {
-            Write-Host "  [AUDIT] Адаптер $($adapter.Name) будет перезапущен ($changedCount изм.)." -ForegroundColor Yellow
-        } else {
-            Write-Host "Перезапуск адаптера $($adapter.Name) ($changedCount изм.)..." -ForegroundColor Cyan
-            Restart-NetAdapter -Name $adapter.Name
-            Write-Host "  [PASS] Адаптер $($adapter.Name) перезапущен." -ForegroundColor Green
-        }
-    } else {
-        Write-Host "  [SKIPPED] Все параметры $($adapter.Name) уже применены, перезапуск не требуется." -ForegroundColor DarkGray
     }
 
     # Отключение IPv6 и лишних сетевых привязок (обязательно для РФ: защита от утечек DNS/маршрутов)
@@ -243,6 +237,18 @@ foreach ($adapter in $physicalUp) {
             Write-Host "  [ВНИМАНИЕ] Не удалось отключить привязку $($b.Id)" -ForegroundColor Yellow
             $netStats.Warnings++
         }
+    }
+
+    if ($changedCount -gt 0) {
+        if ($DryRun) {
+            Write-Host "  [AUDIT] Адаптер $($adapter.Name) будет перезапущен ($changedCount изм.)." -ForegroundColor Yellow
+        } else {
+            Write-Host "Перезапуск адаптера $($adapter.Name) ($changedCount изм.)..." -ForegroundColor Cyan
+            Restart-NetAdapter -Name $adapter.Name
+            Write-Host "  [PASS] Адаптер $($adapter.Name) перезапущен." -ForegroundColor Green
+        }
+    } else {
+        Write-Host "  [SKIPPED] Все параметры $($adapter.Name) уже применены, перезапуск не требуется." -ForegroundColor DarkGray
     }
 
     # NetBIOS over TCP/IP = Disabled (2)

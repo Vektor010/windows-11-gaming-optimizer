@@ -47,7 +47,7 @@ $OutputEncoding           = $utf8NoBom
 $PSDefaultParameterValues['Out-File:Encoding'] = 'utf8'
 try { if ([Environment]::UserInteractive) { & chcp.com 65001 2>$null | Out-Null } } catch {}
 
-$Root      = $PSScriptRoot
+$Root      = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 $BackupDir = Join-Path $Root 'backups'
 $LogDir    = Join-Path $Root 'logs'
 $Utf8Bom   = [System.Text.UTF8Encoding]::new($true)
@@ -276,7 +276,19 @@ function Set-RegVerified {
         Write-Log "  [CONFIGURED] $Path\$dispName = <отсутствует = штатный дефолт Windows>" DarkGray
         return
     }
-    $alreadyOk = $before.ValueExists -and ($before.Kind -eq $Kind.ToString()) -and ("$($before.Value)" -eq "$Value")
+    $vNorm = $Value
+    if ($Kind -eq [Microsoft.Win32.RegistryValueKind]::DWord) {
+        $n64 = [int64]$Value
+        $vNorm = [System.BitConverter]::ToInt32([System.BitConverter]::GetBytes($n64), 0)
+    }
+    $alreadyOk = $false
+    if ($before.ValueExists -and ($before.Kind -eq $Kind.ToString())) {
+        if ($Kind -eq [Microsoft.Win32.RegistryValueKind]::DWord) {
+            $alreadyOk = ([int]$before.Value -eq [int]$vNorm)
+        } else {
+            $alreadyOk = ("$($before.Value)" -eq "$Value")
+        }
+    }
 
     if ($alreadyOk) {
         Write-Log "  [CONFIGURED] $Path\$dispName уже = $Value ($Kind)" DarkGray
@@ -294,7 +306,7 @@ function Set-RegVerified {
             New-Item -Path $Path -Force -ErrorAction Stop | Out-Null
         }
         $psName = if ($Name -eq '') { '(default)' } else { $Name }
-        Set-ItemProperty -LiteralPath $Path -Name $psName -Value $Value -Type $Kind -Force -ErrorAction Stop
+        Set-ItemProperty -LiteralPath $Path -Name $psName -Value $vNorm -Type $Kind -Force -ErrorAction Stop
     } catch [System.Security.SecurityException], [System.UnauthorizedAccessException] {
         Write-Log "  [SKIP] Нет прав на запись (защищено системой): $Path\$dispName" Yellow
         return
@@ -311,7 +323,15 @@ function Set-RegVerified {
     })
 
     $after = Get-RegState -Path $Path -Name $Name
-    if (-not $after.ValueExists -or ($after.Kind -ne $Kind.ToString()) -or ("$($after.Value)" -ne "$Value")) {
+    $afterOk = $after.ValueExists -and ($after.Kind -eq $Kind.ToString())
+    if ($afterOk) {
+        if ($Kind -eq [Microsoft.Win32.RegistryValueKind]::DWord) {
+            $afterOk = ([int]$after.Value -eq [int]$vNorm)
+        } else {
+            $afterOk = ("$($after.Value)" -eq "$Value")
+        }
+    }
+    if (-not $afterOk) {
         Write-Log "  [FAIL] Верификация реестра не пройдена для $Path\$dispName" Red
         throw "Верификация реестра не пройдена для $Path\$dispName"
     }
@@ -319,12 +339,34 @@ function Set-RegVerified {
     Write-Log "  $tag $Path\$dispName = $Value ($Kind)" Green
 }
 
+$script:PowerAcCache = $null
 function Get-PowerAcSetting {
     param(
         [Parameter(Mandatory)][string]$SubGroup,
         [Parameter(Mandatory)][string]$Setting
     )
     try {
+        if ($null -eq $script:PowerAcCache) {
+            $script:PowerAcCache = @{}
+            $allQ = & powercfg.exe /q SCHEME_CURRENT 2>$null
+            if ($LASTEXITCODE -eq 0 -and $allQ) {
+                $curSub = ''; $curSet = ''; $lastAc = $null
+                foreach ($line in $allQ) {
+                    if ($line -match 'Subgroup GUID:\s*([0-9a-fA-F-]{36})') {
+                        if ($curSub -and $curSet -and $null -ne $lastAc) { $script:PowerAcCache["$curSub|$curSet"] = $lastAc }
+                        $curSub = $Matches[1].ToLowerInvariant(); $curSet = ''; $lastAc = $null
+                    } elseif ($line -match 'Power Setting GUID:\s*([0-9a-fA-F-]{36})') {
+                        if ($curSub -and $curSet -and $null -ne $lastAc) { $script:PowerAcCache["$curSub|$curSet"] = $lastAc }
+                        $curSet = $Matches[1].ToLowerInvariant(); $lastAc = $null
+                    } elseif ($line -match 'Current AC Power Setting Index:\s*0x([0-9a-fA-F]+)') {
+                        $lastAc = [Convert]::ToInt32($Matches[1], 16)
+                    }
+                }
+                if ($curSub -and $curSet -and $null -ne $lastAc) { $script:PowerAcCache["$curSub|$curSet"] = $lastAc }
+            }
+        }
+        $key = "$($SubGroup.ToLowerInvariant())|$($Setting.ToLowerInvariant())"
+        if ($script:PowerAcCache.ContainsKey($key)) { return $script:PowerAcCache[$key] }
         $q = & powercfg.exe /qh SCHEME_CURRENT $SubGroup $Setting 2>$null | Out-String
         if ($LASTEXITCODE -ne 0) { return $null }
         $hexMatches = [regex]::Matches($q, ':\s*0x([0-9a-fA-F]+)')
@@ -509,7 +551,7 @@ function Install-NoSteamWebHelper {
                 throw "Ошибка проверки SHA256 после копирования $($p.Dst)"
             }
         }
-        Write-Log "  [OK] NoSteamWebHelper-Reloaded (umpdc.dll + umpdc_system.dll) установлен в $SteamDir" Green
+        Write-Log "  [PASS] NoSteamWebHelper-Reloaded (umpdc.dll + umpdc_system.dll) установлен в $SteamDir" Green
     } finally {
         if ($downloadedTmp -and (Test-Path -LiteralPath $downloadedTmp)) {
             Remove-Item -LiteralPath $downloadedTmp -Force -ErrorAction SilentlyContinue
@@ -572,7 +614,7 @@ function Install-SteamNoCore0Shortcut {
                     $batBackup = if ($batExisted) { $b = Join-Path $BackupDir ("steam_nocore0_bat_{0}.bak" -f $Timestamp); Copy-Item -LiteralPath $batPath -Destination $b -Force; $b } else { $null }
                     $BackupList.Add([pscustomobject]@{ Type = 'SteamFile'; Path = $batPath; Existed = $batExisted; BackupCopy = $batBackup })
                     [System.IO.File]::WriteAllText($batPath, $batContent, [System.Text.Encoding]::ASCII)
-                    Write-Log "  [OK] Создан $batPath (маска 0x$affinityHex); ярлык Steam.lnk на Рабочем столе не найден." Green
+                    Write-Log "  [PASS] Создан $batPath (маска 0x$affinityHex); ярлык Steam.lnk на Рабочем столе не найден." Green
                 }
             } else {
                 Write-Log "  [SKIP] $batPath актуален; ярлык Steam.lnk на Рабочем столе не найден." DarkGray
@@ -617,7 +659,7 @@ function Install-SteamNoCore0Shortcut {
             $existing.WindowStyle = 7
             $existing.Save()
         }
-        Write-Log "  [OK] Создан $batPath и обновлён родной ярлык $steamLnk (маска 0x$affinityHex, иконка steam.exe)" Green
+        Write-Log "  [PASS] Создан $batPath и обновлён родной ярлык $steamLnk (маска 0x$affinityHex, иконка steam.exe)" Green
     } finally {
         if ($ws) { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($ws) }
     }
@@ -631,15 +673,24 @@ function Invoke-SteamConfigInline {
     )
 
     $vdfCode = @'
-class VdfNode { [System.Collections.Generic.List[object]]$entries = [System.Collections.Generic.List[object]]::new() }
-class VdfEntry {
-    [string]$kind; [string]$name; [string]$value; [VdfNode]$node
-    VdfEntry([string]$kind, [string]$name, [string]$value, [VdfNode]$node) {
-        $this.kind = $kind; $this.name = $name; $this.value = $value; $this.node = $node
+using System.Collections.Generic;
+public class VdfNode {
+    public List<object> entries = new List<object>();
+}
+public class VdfEntry {
+    public string kind;
+    public string name;
+    public string value;
+    public VdfNode node;
+    public VdfEntry(string kind, string name, string value, VdfNode node) {
+        this.kind = kind;
+        this.name = name;
+        this.value = value;
+        this.node = node;
     }
 }
 '@
-    if (-not ('VdfNode' -as [type])) { Invoke-Expression $vdfCode }
+    if (-not ('VdfNode' -as [type])) { Add-Type -TypeDefinition $vdfCode -Language CSharp }
 
     function Read-VdfStr([string]$t, [ref]$p) {
         $ch = [System.Collections.Generic.List[char]]::new(); $null = $p.Value++
@@ -872,8 +923,7 @@ function Install-NvidiaGlobalProfile {
             (Join-Path $Root 'nvidia\nvidiaProfileInspector.exe')
         )
         $npiExe = $npiCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
-        if ($npiExe) {
-        } else {
+        if (-not $npiExe) {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
             $rel = Invoke-WebRequest -Uri 'https://github.com/Orbmu2k/nvidiaProfileInspector/releases/latest' -UseBasicParsing -TimeoutSec 15
             $tag = $rel.BaseResponse.ResponseUri.AbsoluteUri.Split('/')[-1]
@@ -891,7 +941,7 @@ function Install-NvidiaGlobalProfile {
 
         $null = Invoke-CheckedExe $npiExe @('-silentImport', $nipPath)
         Set-RegVerified -Path $markerPath -Name 'NvGlobalProfileHash' -Value $nipHash -Kind String -BackupList $BackupList -DryRun:$false
-        Write-Log '  [OK] Глобальный профиль NVIDIA (NV-Global-Gaming.nip) импортирован.' Green
+        Write-Log '  [PASS] Глобальный профиль NVIDIA (NV-Global-Gaming.nip) импортирован.' Green
     } catch {
         Write-Log "  [WARN] Не удалось применить NV-Global-Gaming.nip: $($_.Exception.Message)" Yellow
     } finally {
@@ -1612,9 +1662,7 @@ foreach ($pt in $powerTweaks) {
         Write-Log "  [FAIL] $($pt.Desc): $($_.Exception.Message)" Red
     }
 }
-if (-not $isDryRun -and $powerChanged) {
-    $null = Invoke-CheckedExe 'powercfg.exe' @('/setactive', 'SCHEME_CURRENT')
-}
+    $script:PowerAcCache = $null
 
 if (Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\usb') {
     Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\usb' -Name 'DisableSelectiveSuspend' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
@@ -2691,16 +2739,25 @@ $winTelemetryTasks = @(
     @{ TaskPath = '\Microsoft\Windows\Chkdsk\'; TaskName = 'ProactiveScan' },
     @{ TaskPath = '\Microsoft\Windows\Chkdsk\'; TaskName = 'SyspartRepair' }
 )
-$searchTasks = @(Get-ScheduledTask -TaskPath '\Microsoft\Windows\Search\*' -ErrorAction SilentlyContinue)
-$rootWildcardTasks = @(Get-ScheduledTask -TaskPath '\' -ErrorAction SilentlyContinue | Where-Object {
-    $_.TaskName -like 'OneDrive *' -or $_.TaskName -like 'MicrosoftEdgeUpdateTaskMachine*'
+$allScheduledTasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue)
+$taskByPathName = @{}
+foreach ($st in $allScheduledTasks) {
+    $tkKey = "$($st.TaskPath)$($st.TaskName)"
+    if (-not $taskByPathName.ContainsKey($tkKey)) { $taskByPathName[$tkKey] = $st }
+}
+$nvTasks = @($allScheduledTasks | Where-Object {
+    $_.TaskName -like 'NvTmRep_*' -or $_.TaskName -like 'NvTmRepOnLogon*' -or $_.TaskName -like 'NvTmMon_*'
+})
+$searchTasks = @($allScheduledTasks | Where-Object { $_.TaskPath -like '\Microsoft\Windows\Search\*' })
+$rootWildcardTasks = @($allScheduledTasks | Where-Object {
+    $_.TaskPath -eq '\' -and ($_.TaskName -like 'OneDrive *' -or $_.TaskName -like 'MicrosoftEdgeUpdateTaskMachine*')
 })
 $allTasks = [System.Collections.Generic.List[object]]::new()
 foreach ($t in $nvTasks) { $allTasks.Add($t) }
 foreach ($t in $searchTasks) { $allTasks.Add($t) }
 foreach ($t in $rootWildcardTasks) { $allTasks.Add($t) }
 foreach ($wt in $winTelemetryTasks) {
-    $found = Get-ScheduledTask -TaskPath $wt.TaskPath -TaskName $wt.TaskName -ErrorAction SilentlyContinue
+    $found = $taskByPathName["$($wt.TaskPath)$($wt.TaskName)"]
     if ($found) { $allTasks.Add($found) }
 }
 
@@ -2782,8 +2839,12 @@ if ($allTasks.Count -eq 0) {
     }
 }
 
+$svcByName = @{}
+foreach ($sObj in @(Get-Service -ErrorAction SilentlyContinue)) {
+    if ($sObj.Name -and -not $svcByName.ContainsKey($sObj.Name)) { $svcByName[$sObj.Name] = $sObj }
+}
 foreach ($svcName in @('WSearch', 'DiagTrack', 'dmwappushservice', 'WerSvc', 'SysMain', 'MapsBroker', 'RetailDemo', 'RemoteRegistry', 'Fax', 'wisvc', 'lfsvc', 'WbioSrvc', 'TrkWks', 'edgeupdate', 'WMPNetworkSvc', 'diagnosticshub.standardcollector.service', 'InventorySvc', 'ADPSvc', 'whesvc', 'wuqisvc', 'uhssvc', 'PushToInstall', 'CscService', 'fhsvc', 'WpcMonSvc', 'XblAuthManager', 'XblGameSave', 'XboxNetApiSvc', 'XboxGipSvc', 'WSAIFabricSvc', 'IsoEnvBroker', 'IsolationSession', 'IsoSessionCore', 'MicrosoftCopilotElevationService', 'diagsvc', 'PhoneSvc', 'AssignedAccessManagerSvc', 'Netlogon', 'WalletService', 'shpamsvc', 'TabletInputService', 'SCardSvr', 'ScDeviceEnum', 'SCPolicySvc', 'HvHost', 'vmicguestinterface', 'vmicheartbeat', 'vmickvpexchange', 'vmicrdv', 'vmicshutdown', 'vmictimesync', 'vmicvmsession', 'vmicvss', 'webthreatdefsvc', 'webthreatdefusersvc')) {
-    $svc = Get-Service -Name $svcName -ErrorAction SilentlyContinue
+    $svc = $svcByName[$svcName]
     if (-not $svc) {
         Write-Log "  [SKIP] Служба $svcName отсутствует в системе." Yellow
     } elseif ($svc.Status -eq 'Stopped' -and $svc.StartType -eq 'Disabled') {
