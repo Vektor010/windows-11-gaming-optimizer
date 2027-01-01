@@ -2632,6 +2632,7 @@ $winTelemetryTasks = @(
     @{ TaskPath = '\Microsoft\Windows\Diagnosis\'; TaskName = 'RecommendedTroubleshootingScanner' },
     @{ TaskPath = '\Microsoft\Windows\Diagnosis\'; TaskName = 'UnexpectedCodePath' },
     @{ TaskPath = '\Microsoft\Windows\Flighting\OneSettings\'; TaskName = 'RefreshCache' },
+    @{ TaskPath = '\Microsoft\Windows\Flighting\FeatureConfig\'; TaskName = 'GovernedFeatureUsageProcessing' },
     @{ TaskPath = '\Microsoft\Windows\AccountHealth\'; TaskName = 'RecoverabilityToastTask' },
     @{ TaskPath = '\Microsoft\Windows\CloudExperienceHost\'; TaskName = 'CreateObjectTask' },
     @{ TaskPath = '\Microsoft\Windows\Application Experience\'; TaskName = 'MareBackup' },
