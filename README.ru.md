@@ -134,9 +134,7 @@ irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/
 | **Финал: новые тайминги ОЗУ (`FCLK 2100`, `tRP 28`, `Nitro 1/2/0`)** | **`1104.5`** | **`442.3`** | **`0.91 / 2.26 мс`** |
 
 <div align="center">
-  <img src="assets/cs2_vprof_1104fps_442p1.png" width="85%" alt="CS2 VProf Benchmark 1104.5 FPS Avg / 442.3 P1"/>
-  <br/><br/>
-  <img src="assets/bios_ram_pbo_timings.png" width="85%" alt="ZenTimings и Ryzen SDT — настройки BIOS, ОЗУ и PBO"/>
+  <img src="assets/cs2_benchmark_dashboard.png" width="95%" alt="Дашборд замера CS2: 1104.5 Avg FPS, 442.3 P1, VProf и ZenTimings"/>
 </div>
 
 <details>
