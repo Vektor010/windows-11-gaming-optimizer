@@ -4,6 +4,9 @@
     Восстановление анимаций Windows 11, теней значков, сглаживания шрифтов и многозадачности (Snap Windows) по умолчанию.
 #>
 
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
 # Автоповышение до Администратора (нужно для удаления политики HKLM DisallowAnimations)
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]'Administrator')
 if (-not $isAdmin) {
@@ -36,6 +39,10 @@ function Set-RegVal {
         New-Item -Path $Path -Force | Out-Null
     }
     Set-ItemProperty -LiteralPath $Path -Name $Name -Value $Value -Type $Kind -Force
+    $readBack = (Get-ItemProperty -LiteralPath $Path -Name $Name -ErrorAction SilentlyContinue).$Name
+    if ($null -eq $readBack) {
+        throw "Не удалось подтвердить запись $Path\$Name"
+    }
 }
 
 Write-Host '[1/4] Снятие политик запрета анимаций (DWM / Explorer)...' -ForegroundColor Yellow

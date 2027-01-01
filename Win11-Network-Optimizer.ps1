@@ -10,6 +10,7 @@ param(
     [switch]$Rollback
 )
 
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 [Console]::InputEncoding  = $utf8NoBom
@@ -84,6 +85,10 @@ if ($Rollback) {
             switch ($it.Type) {
                 'AdapterProp' {
                     Set-NetAdapterAdvancedProperty -Name $it.Adapter -RegistryKeyword $it.Keyword -RegistryValue $it.OldValue -NoRestart -ErrorAction Stop
+                    $afterProp = (Get-NetAdapterAdvancedProperty -Name $it.Adapter -RegistryKeyword $it.Keyword -ErrorAction SilentlyContinue).RegistryValue | Select-Object -First 1
+                    if ("$afterProp" -ne "$($it.OldValue)") {
+                        throw "Rollback Read-Back mismatch for $($it.Adapter)\$($it.Keyword): expected $($it.OldValue), got $afterProp"
+                    }
                     $null = $restarted.Add($it.Adapter)
                     $restored++
                 }
@@ -93,14 +98,26 @@ if ($Rollback) {
                     } else {
                         Disable-NetAdapterBinding -Name $it.Adapter -ComponentID $it.Id -ErrorAction Stop
                     }
+                    $afterBind = Get-NetAdapterBinding -Name $it.Adapter -ComponentID $it.Id -ErrorAction SilentlyContinue
+                    if ($afterBind -and ([bool]$afterBind.Enabled -ne [bool]$it.Enabled)) {
+                        throw "Rollback Read-Back mismatch for $($it.Adapter)\$($it.Id)"
+                    }
                     $restored++
                 }
                 'RegDword' {
                     if (-not $it.Existed) {
                         Remove-ItemProperty -LiteralPath $it.Path -Name $it.Name -ErrorAction SilentlyContinue
+                        $stillProp = Get-ItemProperty -LiteralPath $it.Path -Name $it.Name -ErrorAction SilentlyContinue
+                        if ($stillProp -and $null -ne $stillProp.($it.Name)) {
+                            throw "Rollback Read-Back mismatch for $($it.Path)\$($it.Name): failed to remove"
+                        }
                     } else {
                         if (-not (Test-Path -LiteralPath $it.Path)) { New-Item -Path $it.Path -Force | Out-Null }
                         Set-ItemProperty -LiteralPath $it.Path -Name $it.Name -Value ([int]$it.OldValue) -Type DWord -Force
+                        $afterReg = (Get-ItemProperty -LiteralPath $it.Path -Name $it.Name -ErrorAction SilentlyContinue).($it.Name)
+                        if ([int]$afterReg -ne [int]$it.OldValue) {
+                            throw "Rollback Read-Back mismatch for $($it.Path)\$($it.Name): expected $($it.OldValue), got $afterReg"
+                        }
                     }
                     $restored++
                 }
@@ -178,9 +195,8 @@ foreach ($adapter in $physicalUp) {
         Write-Host "  [SKIPPED] Все параметры $($adapter.Name) уже применены, перезапуск не требуется." -ForegroundColor DarkGray
     }
 
-    # Отключение IPv6 и лишних сетевых привязок (оставляем только IPv4 и базовую локальную сеть)
+    # Отключение лишних сетевых привязок (ms_tcpip6 сохраняется; приоритет IPv4 задаётся через DisabledComponents = 0x20)
     $bindingsToDisable = @(
-        @{ Id = 'ms_tcpip6'; Desc = 'IPv6 (TCP/IPv6)' },
         @{ Id = 'ms_lldp';   Desc = 'Microsoft LLDP Protocol Driver' },
         @{ Id = 'ms_lltdio'; Desc = 'Link-Layer Topology Discovery Mapper I/O' },
         @{ Id = 'ms_rspndr'; Desc = 'Link-Layer Topology Discovery Responder' },
@@ -270,11 +286,13 @@ foreach ($nr in $netRegTweaks) {
 # Очистка кэша DNS и обновление DHCP IP (если не RDP и активен DHCP)
 try {
     if (Get-Command Clear-DnsClientCache -ErrorAction SilentlyContinue) {
-        Clear-DnsClientCache -ErrorAction SilentlyContinue
+        Clear-DnsClientCache -ErrorAction Stop
     } else {
         & ipconfig.exe /flushdns 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "ipconfig /flushdns exit code $LASTEXITCODE" }
     }
     & ipconfig.exe /registerdns 2>&1 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "ipconfig /registerdns exit code $LASTEXITCODE" }
     Write-Host '  [ПРИМЕНЕНО] Кэш DNS очищен и перерегистрирован (flushdns + registerdns).' -ForegroundColor Green
 } catch {
     Write-Host "  [ПРЕДУПРЕЖДЕНИЕ] Ошибка очистки DNS: $($_.Exception.Message)" -ForegroundColor Yellow
@@ -289,7 +307,9 @@ if ($env:SESSIONNAME -like 'RDP-*') {
 } elseif ($hasDhcpUp.Count -gt 0) {
     try {
         & ipconfig.exe /release 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "ipconfig /release exit code $LASTEXITCODE" }
         & ipconfig.exe /renew 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "ipconfig /renew exit code $LASTEXITCODE" }
         Write-Host '  [ПРИМЕНЕНО] Аренда IP-адреса DHCP обновлена (ipconfig /release + /renew).' -ForegroundColor Green
     } catch {
         Write-Host "  [ПРЕДУПРЕЖДЕНИЕ] Ошибка обновления DHCP IP: $($_.Exception.Message)" -ForegroundColor Yellow
