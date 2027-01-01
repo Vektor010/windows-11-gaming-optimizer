@@ -258,7 +258,7 @@ if ($DriverPath) {
     if ((Test-Path -LiteralPath $cand -PathType Leaf) -and ($cand -match '\.exe$')) {
         $driverPath = $cand
     } else {
-        Write-Host "  [WARN] Указанный путь не найден или не .exe: $cand" -ForegroundColor Yellow
+        throw "Указанный путь к драйверу не найден или не является .exe: $cand"
     }
 }
 

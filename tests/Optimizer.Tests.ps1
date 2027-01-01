@@ -58,12 +58,13 @@ Describe 'Win11 Gaming Optimizer - Static & Sandbox Verification' {
             for ($run = 1; $run -le 5; $run++) {
                 Set-RegVerified -Path $sandboxKey -Name 'ExistingDword' -Value 0 -Kind DWord -BackupList $backupList
                 Set-RegVerified -Path $sandboxKey -Name 'NewNegDword' -Value -1 -Kind DWord -BackupList $backupList
+                Set-RegVerified -Path $sandboxKey -Name 'NewUint32Dword' -Value ([int]0xFF191919) -Kind DWord -BackupList $backupList
                 Set-RegVerified -Path $sandboxKey -Name 'NewStr' -Value 'TestVal' -Kind String -BackupList $backupList
                 Set-RegVerified -Path $sandboxKey -Name 'NewBin' -Value ([byte[]](1,2,3,4)) -Kind Binary -BackupList $backupList
                 if ($run -eq 1) {
-                    $backupList.Count | Should -Be 4
+                    $backupList.Count | Should -Be 5
                 } else {
-                    $backupList.Count | Should -Be 4 -Because "Run $run must be idempotent"
+                    $backupList.Count | Should -Be 5 -Because "Run $run must be idempotent"
                 }
             }
 
@@ -85,6 +86,7 @@ Describe 'Win11 Gaming Optimizer - Static & Sandbox Verification' {
 
             (Get-RegState -Path $sandboxKey -Name 'ExistingDword').Value | Should -Be 1
             (Get-RegState -Path $sandboxKey -Name 'NewNegDword').ValueExists | Should -BeFalse
+            (Get-RegState -Path $sandboxKey -Name 'NewUint32Dword').ValueExists | Should -BeFalse
             (Get-RegState -Path $sandboxKey -Name 'NewStr').ValueExists | Should -BeFalse
             (Get-RegState -Path $sandboxKey -Name 'NewBin').ValueExists | Should -BeFalse
         } finally {
@@ -98,5 +100,19 @@ Describe 'Win11 Gaming Optimizer - Static & Sandbox Verification' {
         $netScript = Join-Path $RepoRoot 'Win11-Network-Optimizer.ps1'
         $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $netScript -DryRun 2>&1
         $LASTEXITCODE | Should -Be 0 -Because ($out | Out-String)
+    }
+
+    It 'Win11-Cleaner.ps1 -DryRun -NoPause -Lang EN executes cleanly with EN units' {
+        $clScript = Join-Path $RepoRoot 'Win11-Cleaner.ps1'
+        $out = (& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $clScript -DryRun -NoPause -Lang EN 2>&1) | Out-String
+        $LASTEXITCODE | Should -Be 0 -Because $out
+        $out | Should -Match 'MB'
+    }
+
+    It 'Win11-Nvidia-Debloater.ps1 -CheckOnly and Win11-StartAllBack-Config.ps1 -Mode Audit execute cleanly' {
+        $nvOut = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'Win11-Nvidia-Debloater.ps1') -CheckOnly 2>&1
+        $LASTEXITCODE | Should -Be 0 -Because ($nvOut | Out-String)
+        $sabOut = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $RepoRoot 'Win11-StartAllBack-Config.ps1') -Mode Audit 2>&1
+        $LASTEXITCODE | Should -Be 0 -Because ($sabOut | Out-String)
     }
 }

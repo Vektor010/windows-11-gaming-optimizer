@@ -103,10 +103,10 @@ function Clear-CleanTargets {
         }
         try {
             if ($Filter -eq '*') {
-                $scriptRootNorm = $PSScriptRoot.TrimEnd('\')
+                $scriptRootNorm = if ($PSScriptRoot) { $PSScriptRoot.TrimEnd('\') } else { '' }
                 Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue | Where-Object {
                     $itemFull = $_.FullName.TrimEnd('\')
-                    -not ($scriptRootNorm -eq $itemFull -or $scriptRootNorm.StartsWith($itemFull + '\', [System.StringComparison]::OrdinalIgnoreCase))
+                    -not ($scriptRootNorm -and ($scriptRootNorm -eq $itemFull -or $scriptRootNorm.StartsWith($itemFull + '\', [System.StringComparison]::OrdinalIgnoreCase)))
                 } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
             } else {
                 Get-ChildItem -LiteralPath $p -Filter $Filter -Recurse -File -Force -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
@@ -131,7 +131,8 @@ function Clear-CleanTargets {
 
 function Format-MB {
     param([int64]$Bytes, [System.Globalization.CultureInfo]$Culture)
-    return (([math]::Round($Bytes / 1MB, 2)).ToString('0.00', $Culture) + ' МБ')
+    $unit = if ($script:IsEn) { ' MB' } else { ' МБ' }
+    return (([math]::Round($Bytes / 1MB, 2)).ToString('0.00', $Culture) + $unit)
 }
 
 $isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -281,7 +282,7 @@ $clRows = @(
     [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Steam / Edge / Discord Cache' } else { 'Кэши Steam / Edge / Discord' }); Value = ("{0} {1} | {2}" -f $resApps.Dirs, $(if ($script:IsEn) { 'dirs' } else { 'кат.' }), (Format-MB $resApps.Bytes $ic)); Color = 'Green' },
     [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Event Logs (channels)' } else { 'Журналы событий (каналов)' });        Value = "$clearedLogs"; Color = 'Green' },
     [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Total Space Freed (est.)' } else { 'Всего освобождено (по оценке)' }); Value = (Format-MB $totalFreedBytes $ic); Color = 'Cyan' },
-    [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Free Space on Drive C:' } else { 'Свободно на диске C:' });            Value = ("{0} GB -> {1} GB" -f $freeBeforeGb, $freeAfterGb); Color = 'White' },
+    [pscustomobject]@{ Label = $(if ($script:IsEn) { "Free Space on Drive $($env:SystemDrive)" } else { "Свободно на диске $($env:SystemDrive)" }); Value = ("{0} GB -> {1} GB" -f $freeBeforeGb, $freeAfterGb); Color = 'White' },
     [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Elapsed Time' } else { 'Время выполнения' });                          Value = ("{0} {1}" -f $elapsedCl, $(if ($script:IsEn) { 's' } else { 'сек' })); Color = 'Cyan' },
     [pscustomobject]@{ Label = $(if ($script:IsEn) { 'Final Status' } else { 'Итоговый статус' });                           Value = $(if ($script:IsEn) { if ($DryRun) { 'AUDIT COMPLETED' } else { 'SUCCESS' } } else { if ($DryRun) { 'ПРОВЕРКА ЗАВЕРШЕНА' } else { 'УСПЕШНО' } }); Color = 'Green' }
 )

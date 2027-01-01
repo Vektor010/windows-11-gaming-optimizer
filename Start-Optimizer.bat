@@ -36,16 +36,16 @@ while ($true) {
     $c = Read-Host 'Выберите пункт [0-9, V, S, L]'
     if ($null -eq $c) { exit 0 }
     switch ($c.Trim().ToUpperInvariant()) {
-        '1' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-System-Optimizer.ps1') -Mode Audit -Lang $langMode }
-        '2' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-System-Optimizer.ps1') -Mode Apply -Lang $langMode }
-        '3' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-System-Optimizer.ps1') -Mode Rollback -Lang $langMode }
-        '4' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-Network-Optimizer.ps1'); Write-Host ''; Read-Host 'Нажмите Enter для возврата в меню...' | Out-Null }
-        '5' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-Cleaner.ps1') -DryRun -Lang $langMode }
-        '6' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-Cleaner.ps1') -Lang $langMode }
-        '7' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-Nvidia-Debloater.ps1') }
-        '8' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'MSI-Afterburner-Moi.ps1') }
-        '9' { & cmd.exe /c "`"$(Join-Path $OptDir 'Install_Russian_Windows.bat')`"" }
-        'V' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Restore-Win11-Animations-Snap.ps1') }
+        '1' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-System-Optimizer.ps1') -Mode Audit -Lang $langMode; if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow; Read-Host 'Нажмите Enter...' | Out-Null } }
+        '2' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-System-Optimizer.ps1') -Mode Apply -Lang $langMode; if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow; Read-Host 'Нажмите Enter...' | Out-Null } }
+        '3' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-System-Optimizer.ps1') -Mode Rollback -Lang $langMode; if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow; Read-Host 'Нажмите Enter...' | Out-Null } }
+        '4' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-Network-Optimizer.ps1'); if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow }; Write-Host ''; Read-Host 'Нажмите Enter для возврата в меню...' | Out-Null }
+        '5' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-Cleaner.ps1') -DryRun -Lang $langMode; if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow; Read-Host 'Нажмите Enter...' | Out-Null } }
+        '6' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-Cleaner.ps1') -Lang $langMode; if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow; Read-Host 'Нажмите Enter...' | Out-Null } }
+        '7' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Win11-Nvidia-Debloater.ps1'); if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow; Read-Host 'Нажмите Enter...' | Out-Null } }
+        '8' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'MSI-Afterburner-Moi.ps1'); if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow; Read-Host 'Нажмите Enter...' | Out-Null } }
+        '9' { & cmd.exe /c "`"$(Join-Path $OptDir 'Install_Russian_Windows.bat')`""; if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow; Read-Host 'Нажмите Enter...' | Out-Null } }
+        'V' { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $OptDir 'Restore-Win11-Animations-Snap.ps1'); if ($LASTEXITCODE -ne 0) { Write-Host "[WARN] Код завершения: $LASTEXITCODE" -ForegroundColor Yellow; Read-Host 'Нажмите Enter...' | Out-Null } }
         'S' {
             Write-Host ''
             Write-Host '[*] Включение служб Microsoft Store...' -ForegroundColor Yellow

@@ -152,18 +152,15 @@ if (-not $isDryRun -and -not (Test-Path -LiteralPath $basePath)) {
     New-Item -Path $basePath -Force | Out-Null
 }
 
+$baseKey = if (Test-Path -LiteralPath $basePath) { Get-Item -LiteralPath $basePath } else { $null }
+try {
 foreach ($s in $settings) {
     $cur = $null
     $kindMatch = $false
-    if (Test-Path -LiteralPath $basePath) {
-        $key = Get-Item -LiteralPath $basePath
-        try {
-            $cur = $key.GetValue($s.Name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
-            if ($null -ne $cur) {
-                try { $kindMatch = ($key.GetValueKind($s.Name) -eq $s.Kind) } catch { $kindMatch = $false }
-            }
-        } finally {
-            $key.Close()
+    if ($baseKey) {
+        $cur = $baseKey.GetValue($s.Name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+        if ($null -ne $cur) {
+            try { $kindMatch = ($baseKey.GetValueKind($s.Name) -eq $s.Kind) } catch { $kindMatch = $false }
         }
     }
 
@@ -202,6 +199,9 @@ foreach ($s in $settings) {
         $changed++
     }
 }
+} finally {
+    if ($baseKey) { $baseKey.Close() }
+}
 
 $expPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'
 $curAutoTray = (Get-ItemProperty -LiteralPath $expPath -Name 'EnableAutoTray' -ErrorAction SilentlyContinue).EnableAutoTray
@@ -228,7 +228,9 @@ if (-not $isDryRun -and $changed -gt 0) {
     Write-Host "Перезапуск explorer.exe для применения настроек ($changed изм.)..." -ForegroundColor Cyan
     Get-Process -Name 'explorer' -ErrorAction SilentlyContinue | Stop-Process -Force
     Start-Sleep -Seconds 1
-    Start-Process 'explorer.exe'
+    if (-not (Get-Process -Name 'explorer' -ErrorAction SilentlyContinue)) {
+        Start-Process 'explorer.exe'
+    }
 }
 
 $scriptSw.Stop()
