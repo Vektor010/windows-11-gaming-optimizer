@@ -39,8 +39,9 @@ function Set-RegVal {
         New-Item -Path $Path -Force | Out-Null
     }
     Set-ItemProperty -LiteralPath $Path -Name $Name -Value $Value -Type $Kind -Force
-    $readBack = (Get-ItemProperty -LiteralPath $Path -Name $Name -ErrorAction SilentlyContinue).$Name
-    if ($null -eq $readBack) {
+    $readObj = Get-ItemProperty -LiteralPath $Path -Name $Name -ErrorAction SilentlyContinue
+    $readProp = if ($readObj) { $readObj.PSObject.Properties[$Name] } else { $null }
+    if ($null -eq $readProp -or $null -eq $readProp.Value) {
         throw "Не удалось подтвердить запись $Path\$Name"
     }
 }

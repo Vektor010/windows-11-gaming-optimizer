@@ -204,7 +204,8 @@ foreach ($s in $settings) {
 }
 
 $expPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer'
-$curAutoTray = (Get-ItemProperty -LiteralPath $expPath -Name 'EnableAutoTray' -ErrorAction SilentlyContinue).EnableAutoTray
+$expObj = Get-ItemProperty -LiteralPath $expPath -Name 'EnableAutoTray' -ErrorAction SilentlyContinue
+$curAutoTray = if ($expObj -and $expObj.PSObject.Properties['EnableAutoTray']) { $expObj.EnableAutoTray } else { $null }
 if ($curAutoTray -eq 0) {
     Write-Host "  [УЖЕ НАСТРОЕНО] Explorer\EnableAutoTray уже = '0'" -ForegroundColor DarkGray
     $sabStats.AlreadyValid++
@@ -213,7 +214,8 @@ if ($curAutoTray -eq 0) {
     $sabStats.AuditPending++
 } else {
     Set-ItemProperty -LiteralPath $expPath -Name 'EnableAutoTray' -Value 0 -Type DWord -Force
-    $afterAutoTray = (Get-ItemProperty -LiteralPath $expPath -Name 'EnableAutoTray' -ErrorAction SilentlyContinue).EnableAutoTray
+    $afterExpObj = Get-ItemProperty -LiteralPath $expPath -Name 'EnableAutoTray' -ErrorAction SilentlyContinue
+    $afterAutoTray = if ($afterExpObj -and $afterExpObj.PSObject.Properties['EnableAutoTray']) { $afterExpObj.EnableAutoTray } else { $null }
     if ($afterAutoTray -ne 0) {
         Write-Host "  [ОШИБКА] Верификация Explorer\EnableAutoTray не пройдена" -ForegroundColor Red
         $sabStats.Errors++

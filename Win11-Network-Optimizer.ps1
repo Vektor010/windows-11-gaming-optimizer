@@ -22,6 +22,19 @@ try { if ([Environment]::UserInteractive) { & chcp.com 65001 2>$null | Out-Null 
 $scriptSw = [System.Diagnostics.Stopwatch]::StartNew()
 $netStats = @{ Applied = 0; AlreadyValid = 0; AuditPending = 0; Warnings = 0; Errors = 0; NotApplicable = 0 }
 
+function Get-RegDwordSafe {
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [Parameter(Mandatory)][string]$Name
+    )
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    $obj = Get-ItemProperty -LiteralPath $Path -Name $Name -ErrorAction SilentlyContinue
+    if ($null -eq $obj) { return $null }
+    $prop = $obj.PSObject.Properties[$Name]
+    if ($null -ne $prop) { return $prop.Value }
+    return $null
+}
+
 function Write-StatSection {
     param(
         [Parameter(Mandatory)][string]$Title,
@@ -115,8 +128,8 @@ if ($Rollback) {
                     } else {
                         if (-not (Test-Path -LiteralPath $it.Path)) { New-Item -Path $it.Path -Force | Out-Null }
                         Set-ItemProperty -LiteralPath $it.Path -Name $it.Name -Value ([int]$it.OldValue) -Type DWord -Force
-                        $afterReg = (Get-ItemProperty -LiteralPath $it.Path -Name $it.Name -ErrorAction SilentlyContinue).($it.Name)
-                        if ([int]$afterReg -ne [int]$it.OldValue) {
+                        $afterReg = Get-RegDwordSafe -Path $it.Path -Name $it.Name
+                        if ($null -eq $afterReg -or [int]$afterReg -ne [int]$it.OldValue) {
                             throw "Rollback Read-Back mismatch for $($it.Path)\$($it.Name): expected $($it.OldValue), got $afterReg"
                         }
                     }
@@ -191,17 +204,22 @@ foreach ($adapter in $physicalUp) {
             continue
         }
 
-        Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -RegistryValue $c.Value -NoRestart
-        $afterProp = Get-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -ErrorAction SilentlyContinue
-        $after = if ($null -ne $afterProp) { $afterProp.RegistryValue | Select-Object -First 1 } else { $null }
-        if ("$after" -ne "$($c.Value)") {
-            Write-Host "  [ОШИБКА] Верификация не пройдена для $($adapter.Name)\$($c.Keyword)" -ForegroundColor Red
+        try {
+            Set-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -RegistryValue $c.Value -NoRestart -ErrorAction Stop
+            $afterProp = Get-NetAdapterAdvancedProperty -Name $adapter.Name -RegistryKeyword $c.Keyword -ErrorAction SilentlyContinue
+            $after = if ($null -ne $afterProp) { $afterProp.RegistryValue | Select-Object -First 1 } else { $null }
+            if ("$after" -ne "$($c.Value)") {
+                Write-Host "  [ОШИБКА] Верификация не пройдена для $($adapter.Name)\$($c.Keyword)" -ForegroundColor Red
+                $netStats.Errors++
+            } else {
+                Write-Host "  [ПРИМЕНЕНО] $($c.Desc) -> $($c.Value) (проверено)" -ForegroundColor Green
+                $netStats.Applied++
+                $changedCount++
+            }
+        } catch {
+            Write-Host "  [ОШИБКА] Не удалось применить $($adapter.Name)\$($c.Keyword): $($_.Exception.Message)" -ForegroundColor Red
             $netStats.Errors++
-            throw "Верификация не пройдена для $($adapter.Name)\$($c.Keyword)"
         }
-        Write-Host "  [ПРИМЕНЕНО] $($c.Desc) -> $($c.Value) (проверено)" -ForegroundColor Green
-        $netStats.Applied++
-        $changedCount++
     }
 
     # Отключение IPv6 и лишних сетевых привязок (обязательно для РФ: защита от утечек DNS/маршрутов)
@@ -254,8 +272,7 @@ foreach ($adapter in $physicalUp) {
     # NetBIOS over TCP/IP = Disabled (2)
     $netbtPath = "HKLM:\SYSTEM\CurrentControlSet\Services\NetBT\Parameters\Interfaces\Tcpip_$($adapter.InterfaceGuid)"
     if (Test-Path -LiteralPath $netbtPath) {
-        $nbProp = Get-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -ErrorAction SilentlyContinue
-        $nb = if ($nbProp) { $nbProp.NetbiosOptions } else { $null }
+        $nb = Get-RegDwordSafe -Path $netbtPath -Name 'NetbiosOptions'
         if ($needNetBackup) {
             $netBackupItems.Add([pscustomobject]@{ Type = 'RegDword'; Path = $netbtPath; Name = 'NetbiosOptions'; Existed = ($null -ne $nb); OldValue = $(if ($null -ne $nb) { [int]$nb } else { 0 }) })
         }
@@ -266,14 +283,14 @@ foreach ($adapter in $physicalUp) {
                 continue
             }
             Set-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -Value 2 -Type DWord -Force
-            $nbAfter = (Get-ItemProperty -LiteralPath $netbtPath -Name 'NetbiosOptions' -ErrorAction SilentlyContinue).NetbiosOptions
+            $nbAfter = Get-RegDwordSafe -Path $netbtPath -Name 'NetbiosOptions'
             if ($nbAfter -ne 2) {
                 Write-Host "  [ОШИБКА] Верификация NetbiosOptions не пройдена ($nbAfter)" -ForegroundColor Red
                 $netStats.Errors++
-                throw "Верификация NetbiosOptions не пройдена для $netbtPath"
+            } else {
+                Write-Host '  [ПРИМЕНЕНО] NetbiosOptions = 2 (Disabled, проверено)' -ForegroundColor Green
+                $netStats.Applied++
             }
-            Write-Host '  [ПРИМЕНЕНО] NetbiosOptions = 2 (Disabled, проверено)' -ForegroundColor Green
-            $netStats.Applied++
         } else {
             Write-Host '  [УЖЕ НАСТРОЕНО] NetbiosOptions уже = 2 (Disabled)' -ForegroundColor DarkGray
             $netStats.AlreadyValid++
@@ -296,8 +313,7 @@ foreach ($nr in $netRegTweaks) {
     if (-not (Test-Path -LiteralPath $nr.Path)) {
         if (-not $DryRun) { New-Item -Path $nr.Path -Force | Out-Null }
     }
-    $curProp = if (Test-Path -LiteralPath $nr.Path) { Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue } else { $null }
-    $curVal = if ($curProp) { $curProp.($nr.Name) } else { $null }
+    $curVal = Get-RegDwordSafe -Path $nr.Path -Name $nr.Name
     if ($needNetBackup) {
         $netBackupItems.Add([pscustomobject]@{ Type = 'RegDword'; Path = $nr.Path; Name = $nr.Name; Existed = ($null -ne $curVal); OldValue = $(if ($null -ne $curVal) { [int]$curVal } else { 0 }) })
     }
@@ -308,14 +324,14 @@ foreach ($nr in $netRegTweaks) {
             continue
         }
         Set-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -Value $nr.Value -Type DWord -Force
-        $afterVal = (Get-ItemProperty -LiteralPath $nr.Path -Name $nr.Name -ErrorAction SilentlyContinue).($nr.Name)
+        $afterVal = Get-RegDwordSafe -Path $nr.Path -Name $nr.Name
         if ($afterVal -ne $nr.Value) {
             Write-Host "  [ОШИБКА] Верификация $($nr.Desc) не пройдена ($afterVal)" -ForegroundColor Red
             $netStats.Errors++
-            throw "Верификация $($nr.Desc) не пройдена"
+        } else {
+            Write-Host "  [ПРИМЕНЕНО] $($nr.Desc) = $($nr.Value) (проверено)" -ForegroundColor Green
+            $netStats.Applied++
         }
-        Write-Host "  [ПРИМЕНЕНО] $($nr.Desc) = $($nr.Value) (проверено)" -ForegroundColor Green
-        $netStats.Applied++
     } else {
         Write-Host "  [УЖЕ НАСТРОЕНО] $($nr.Desc) уже = $($nr.Value)" -ForegroundColor DarkGray
         $netStats.AlreadyValid++

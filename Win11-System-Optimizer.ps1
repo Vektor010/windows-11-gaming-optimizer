@@ -1249,92 +1249,6 @@ function Get-SystemSnapshot {
     }
 }
 
-function Invoke-RamCleanup {
-    Write-Log '  Очистка ОЗУ (Working Sets + Standby List)...' Cyan
-    if (-not ([System.Management.Automation.PSTypeName]'WinOptRamHelper').Type) {
-        $ramCs = @'
-using System;
-using System.Runtime.InteropServices;
-
-public static class WinOptRamHelper {
-    [StructLayout(LayoutKind.Sequential, Pack = 1)]
-    private struct TokPriv1Luid {
-        public int Count;
-        public long Luid;
-        public int Attr;
-    }
-
-    [DllImport("kernel32.dll", ExactSpelling = true)]
-    private static extern IntPtr GetCurrentProcess();
-
-    [DllImport("advapi32.dll", ExactSpelling = true, SetLastError = true)]
-    private static extern bool OpenProcessToken(IntPtr h, int acc, ref IntPtr phtok);
-
-    [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern bool LookupPrivilegeValue(string host, string name, ref long pluid);
-
-    [DllImport("advapi32.dll", ExactSpelling = true, SetLastError = true)]
-    private static extern bool AdjustTokenPrivileges(IntPtr htok, bool disall, ref TokPriv1Luid newst, int len, IntPtr prev, IntPtr relen);
-
-    [DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
-    private static extern bool CloseHandle(IntPtr hObject);
-
-    [DllImport("psapi.dll", SetLastError = true)]
-    public static extern bool EmptyWorkingSet(IntPtr hProcess);
-
-    [DllImport("ntdll.dll")]
-    private static extern int NtSetSystemInformation(int InfoClass, ref int Info, int Length);
-
-    public static bool EnablePrivilege(string privilege) {
-        IntPtr htok = IntPtr.Zero;
-        try {
-            if (!OpenProcessToken(GetCurrentProcess(), 0x0028, ref htok)) return false;
-            TokPriv1Luid tp = new TokPriv1Luid();
-            tp.Count = 1;
-            tp.Luid = 0;
-            tp.Attr = 0x00000002; // SE_PRIVILEGE_ENABLED
-            if (!LookupPrivilegeValue(null, privilege, ref tp.Luid)) return false;
-            return AdjustTokenPrivileges(htok, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero);
-        } finally {
-            if (htok != IntPtr.Zero) CloseHandle(htok);
-        }
-    }
-
-    public static int PurgeStandbyList() {
-        EnablePrivilege("SeProfileSingleProcessPrivilege");
-        int cmdFlushMod = 3; // MemoryFlushModifiedList
-        NtSetSystemInformation(80, ref cmdFlushMod, sizeof(int));
-        int cmdPurgeStandby = 4; // MemoryPurgeStandbyList
-        return NtSetSystemInformation(80, ref cmdPurgeStandby, sizeof(int));
-    }
-}
-'@
-        Add-Type -TypeDefinition $ramCs -Language CSharp
-    }
-
-    [System.GC]::Collect()
-    [System.GC]::WaitForPendingFinalizers()
-
-    $trimmed = 0
-    foreach ($p in (Get-Process -ErrorAction SilentlyContinue)) {
-        try {
-            if ($p.Id -le 4) { continue }
-            $h = $p.Handle
-            if ($h -ne [IntPtr]::Zero) {
-                if ([WinOptRamHelper]::EmptyWorkingSet($h)) { $trimmed++ }
-            }
-        } catch {
-            # Защищённые/системные процессы пропускаем тихо
-        }
-    }
-    $ntStatus = [WinOptRamHelper]::PurgeStandbyList()
-    if ($ntStatus -eq 0) {
-        Write-Log "  [ИНФО] Очистка ОЗУ выполнена (процессов сжато: $trimmed, Standby List сброшен)." DarkGray
-    } else {
-        Write-Log "  [PASS] Рабочие наборы ОЗУ сжаты (процессов: $trimmed; Standby List код=$ntStatus)." Yellow
-    }
-}
-
 function Invoke-UwpDebloat {
     param([switch]$DryRun)
 
@@ -1417,7 +1331,7 @@ function Invoke-UwpDebloat {
     }
 
     if (-not (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue)) {
-        Write-Log '  [SKIPPED] Модуль Appx недоступен в этой редакции ОС.' DarkGray
+        Write-Log '  [NOT APPLICABLE] Модуль Appx недоступен в этой редакции ОС.' DarkGray
     } else {
         $installed = @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | Where-Object { ($bloatList -contains $_.Name) -and (-not $_.NonRemovable) -and (-not $_.IsFramework) })
         $provisioned = @()
@@ -1673,7 +1587,10 @@ foreach ($pt in $powerTweaks) {
         Write-Log "  [FAIL] $($pt.Desc): $($_.Exception.Message)" Red
     }
 }
+if ($powerChanged) {
+    $null = Invoke-CheckedExe 'powercfg.exe' @('/setactive', 'SCHEME_CURRENT')
     $script:PowerAcCache = $null
+}
 
 if (Test-Path -LiteralPath 'HKLM:\SYSTEM\CurrentControlSet\Services\usb') {
     Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Services\usb' -Name 'DisableSelectiveSuspend' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
@@ -2305,7 +2222,7 @@ $totalRamBytes = (Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction S
 if ($totalRamBytes -ge 30GB) {
     Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' -Name 'DisablePageCombining' -Value 1 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun
 } else {
-    Write-Log '  [SKIPPED] DisablePageCombining не применяется при ОЗУ < 32 ГБ.' DarkGray
+    Write-Log '  [NOT APPLICABLE] DisablePageCombining не применяется при ОЗУ < 32 ГБ.' DarkGray
 }
 
 # Nohuto: отключение энергосбережения USB-устройств (EnhancedPowerManagementEnabled, AllowIdleIrpInD3, DeviceIdleEnabled)
@@ -2323,7 +2240,7 @@ foreach ($udp in $usbDevParamKeys) {
 
 # Проверка HAGS (на Windows 11 отсутствие HwSchMode = включённый HAGS по умолчанию), HwSchThreadOffloadMode (24H2+), StorPort (отсутствие = off по умолчанию), конфликтов MPO и MMCSS
 Set-RegVerified -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\StorPort' -Name 'TelemetryPerformanceEnabled' -Value 0 -Kind DWord -BackupList $backupItems -DryRun:$isDryRun -DefaultWhenAbsent
-$osBuildInt = [int]((Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name 'CurrentBuildNumber' -ErrorAction SilentlyContinue).CurrentBuildNumber)
+$osBuildInt = $build
 $hagsState = Get-RegState -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name 'HwSchMode'
 if (-not $hagsState.ValueExists -or [int]$hagsState.Value -in @(0, 2)) {
     Write-Log "  [CONFIGURED] HAGS (HwSchMode) уже включён (фактически: $(if ($hagsState.ValueExists) { $hagsState.Value } else { '<отсутствует = 0/вкл. на Win11>' }))." DarkGray
@@ -2968,6 +2885,15 @@ if (-not $winDefSvc -and -not $tamperState.ValueExists) {
                 Write-Log "  [AUDIT] Задача $($defTask.TaskPath)$($defTask.TaskName): $($defTask.State) -> Disabled" Yellow
             } else {
                 Disable-ScheduledTask -TaskName $defTask.TaskName -TaskPath $defTask.TaskPath -ErrorAction SilentlyContinue | Out-Null
+                $defTaskAfter = Get-ScheduledTask -TaskName $defTask.TaskName -TaskPath $defTask.TaskPath -ErrorAction SilentlyContinue
+                if ($defTaskAfter -and ($defTaskAfter.State -eq 'Disabled' -or $defTaskAfter.Settings.Enabled -eq $false)) {
+                    $backupItems.Add([pscustomobject]@{
+                        Type     = 'ScheduledTask'
+                        TaskPath = $defTask.TaskPath
+                        TaskName = $defTask.TaskName
+                        State    = $defTask.State.ToString()
+                    })
+                }
             }
         }
         foreach ($secSvcName in @('WinDefend', 'WdNisSvc', 'Sense', 'wscsvc', 'SgrmBroker', 'SecurityHealthService')) {
@@ -2979,10 +2905,18 @@ if (-not $winDefSvc -and -not $tamperState.ValueExists) {
                 Write-Log "  [AUDIT] Служба ${secSvcName}: Status=$($ss.Status), StartType=$($ss.StartType) -> Stopped, Disabled" Yellow
             } else {
                 try {
+                    $prevSecStart = $ss.StartType.ToString()
+                    $prevSecStatus = $ss.Status.ToString()
                     if ($ss.Status -ne 'Stopped') { Stop-Service -Name $secSvcName -Force -ErrorAction SilentlyContinue }
                     Set-Service -Name $secSvcName -StartupType Disabled -ErrorAction Stop
                     $ssAfter = Get-Service -Name $secSvcName -ErrorAction SilentlyContinue
                     if ($ssAfter -and $ssAfter.StartType -eq 'Disabled') {
+                        $backupItems.Add([pscustomobject]@{
+                            Type        = 'Service'
+                            ServiceName = $secSvcName
+                            StartType   = $prevSecStart
+                            Status      = $prevSecStatus
+                        })
                         Write-Log "  [PASS] Служба $secSvcName -> Stopped, Disabled" Green
                     } else {
                         Write-Log "  [WARN] Служба $secSvcName защищена ядром (требуется перезагрузка)." Yellow
@@ -3340,7 +3274,8 @@ public static class WinOptUiNotify {
             [void][WinOptUiNotify]::SystemParametersInfo(0x0083, 0, [IntPtr]::Zero, 3) # SPI_SETWINARRANGING = 0 (Snap windows Off)
             $darkThemePath = Join-Path $env:WINDIR 'Resources\Themes\dark.theme'
             if (Test-Path -LiteralPath $darkThemePath -PathType Leaf) {
-                $curTheme = (Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes' -Name 'CurrentTheme' -ErrorAction SilentlyContinue).CurrentTheme
+                $curThemeState = Get-RegState -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes' -Name 'CurrentTheme'
+                $curTheme = if ($curThemeState.ValueExists) { "$($curThemeState.Value)" } else { '' }
                 if (-not $curTheme -or $curTheme -match 'aero\.theme$') {
                     Set-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes' -Name 'CurrentTheme' -Value $darkThemePath -Force -ErrorAction SilentlyContinue
                 }

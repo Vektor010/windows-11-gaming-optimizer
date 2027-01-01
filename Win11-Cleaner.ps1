@@ -17,6 +17,7 @@ $script:IsEn = switch ($Lang) {
     default { [System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -ine 'ru' }
 }
 
+Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Continue'
 $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
 [Console]::InputEncoding  = $utf8NoBom
@@ -97,8 +98,8 @@ function Clear-CleanTargets {
         $dirsTouched++
         if ($DryRun) {
             $freedBytes += $beforeBytes
-            $mbTxt = ([math]::Round($beforeBytes / 1MB, 2)).ToString('0.00', $ic)
-            Write-Host ("  [AUDIT] Будет очищен: {0} ({1} МБ)" -f $p, $mbTxt) -ForegroundColor Yellow
+            $mbTxt = Format-MB -Bytes $beforeBytes -Culture $ic
+            Write-Host $(if ($script:IsEn) { "  [AUDIT] Will clean: {0} ({1})" -f $p, $mbTxt } else { "  [AUDIT] Будет очищен: {0} ({1})" -f $p, $mbTxt }) -ForegroundColor Yellow
             continue
         }
         try {
@@ -115,8 +116,8 @@ function Clear-CleanTargets {
         $afterBytes = Get-DirBytes -Path $p -Filter $Filter
         $delta = [math]::Max([int64]0, ($beforeBytes - $afterBytes))
         $freedBytes += $delta
-        $mbTxt = ([math]::Round($delta / 1MB, 2)).ToString('0.00', $ic)
-        Write-Host ("  [+] Очищен: {0} (-{1} МБ)" -f $p, $mbTxt) -ForegroundColor Green
+        $mbTxt = Format-MB -Bytes $delta -Culture $ic
+        Write-Host $(if ($script:IsEn) { "  [+] Cleaned: {0} (-{1})" -f $p, $mbTxt } else { "  [+] Очищен: {0} (-{1})" -f $p, $mbTxt }) -ForegroundColor Green
     }
 
     if ($dirsTouched -eq 0) {
