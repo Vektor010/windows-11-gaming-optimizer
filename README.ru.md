@@ -124,16 +124,17 @@ irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/
 
 <br/>
 
-Тест проведён на **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`FMax 5650 MHz`, PBO CO `-12/-4/-14/-7/-13/-13/-18/-16`) · **NVIDIA RTX 5080** (`PCIe 5.0 x16`, `NV-Global-Gaming.nip`) · **64 GB DDR5 6000 MT/s** (`CL28-36-36-40-76 1T`, `FCLK=2000`, `tRFC 360`, `tREFI 65535`):
+Тест проведён на **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`FMax 5650 MHz`, PBO CO `-12/-4/-14/-7/-13/-13/-18/-16`) · **NVIDIA RTX 5080** (`PCIe 5.0 x16`, `NV-Global-Gaming.nip`) · **64 GB DDR5 6000 MT/s** (`CL28-36-28-40-76 1T`, `FCLK=2100`, `tRFC 384`, `tREFI 65535`, `Nitro 1/2/0`):
 
 | Этап настройки | Средний FPS (`Avg`) | 1% Low (`P1`) | `FrameTotal` (`Avg / P99`) |
 | :--- | :---: | :---: | :---: |
 | До оптимизации (Окно без рамки + Reflex Boost + старый `.nip`) | `1018.3` | `394.2` | `0.98 / 2.54 мс` |
 | Полный экран + Reflex Выкл + настройка движка CS2 | `1096.0` | `389.5` | `0.91 / 2.57 мс` |
-| **Финал (`NV-Global-Gaming.nip` + выбор фильтрации от игры)** | **`1122.2`** | **`425.0`** | **`0.89 / 2.35 мс`** |
+| `NV-Global-Gaming.nip` + фильтрация от игры (`FCLK 2000`, `tRP 36`) | `1122.2` | `425.0` | `0.89 / 2.35 мс` |
+| **Финал: новые тайминги ОЗУ (`FCLK 2100`, `tRP 28`, `Nitro 1/2/0`)** | **`1104.5`** | **`442.3`** | **`0.91 / 2.26 мс`** |
 
 <div align="center">
-  <img src="assets/cs2_vprof_1122fps.png" width="85%" alt="CS2 VProf Benchmark 1122.2 FPS Avg / 425.0 P1"/>
+  <img src="assets/cs2_vprof_1104fps_442p1.png" width="85%" alt="CS2 VProf Benchmark 1104.5 FPS Avg / 442.3 P1"/>
   <br/><br/>
   <img src="assets/bios_ram_pbo_timings.png" width="85%" alt="ZenTimings и Ryzen SDT — настройки BIOS, ОЗУ и PBO"/>
 </div>
