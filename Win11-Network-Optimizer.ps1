@@ -195,8 +195,9 @@ foreach ($adapter in $physicalUp) {
         Write-Host "  [SKIPPED] Все параметры $($adapter.Name) уже применены, перезапуск не требуется." -ForegroundColor DarkGray
     }
 
-    # Отключение лишних сетевых привязок (ms_tcpip6 сохраняется; приоритет IPv4 задаётся через DisabledComponents = 0x20)
+    # Отключение IPv6 и лишних сетевых привязок (обязательно для РФ: защита от утечек DNS/маршрутов)
     $bindingsToDisable = @(
+        @{ Id = 'ms_tcpip6'; Desc = 'IPv6 (TCP/IPv6)' },
         @{ Id = 'ms_lldp';   Desc = 'Microsoft LLDP Protocol Driver' },
         @{ Id = 'ms_lltdio'; Desc = 'Link-Layer Topology Discovery Mapper I/O' },
         @{ Id = 'ms_rspndr'; Desc = 'Link-Layer Topology Discovery Responder' },

@@ -33,8 +33,8 @@
 
 | Параметр | Наше значение | Nohuto (`win-config` / `noverse.dev`) | Проверка | Результат |
 | :--- | :--- | :--- | :--- | :--- |
-| `HKLM\...\Tcpip6\Parameters\DisabledComponents` | Было `255` (`0xFF`) → стало **`32` (`0x20`)** | `network/docs/ipv6.md`: Microsoft рекомендует `0x20` (Prefer IPv4), а `0xFF` полностью выключает стек | Исправлено на `32` (`0x20`) для сохранения совместимости с Xbox/VPN | `[FIXED]` |
-| Привязка сетевого адаптера `ms_tcpip6` | Отключалась в `Win11-Network-Optimizer.ps1` → **сохраняется** | `network/docs/ipv6.md`: при `0x20` привязка `ms_tcpip6` остаётся включённой | Удалено принудительное отключение `ms_tcpip6` | `[FIXED]` |
+| `HKLM\...\Tcpip6\Parameters\DisabledComponents` | **`255` (`0xFF`)** | `network/docs/ipv6.md`: `Disable` = `0xFF` + снятие `ms_tcpip6` | Требование проекта для РФ (полное отключение IPv6 от утечек маршрутов/DNS) | `[PASS]` |
+| Привязка сетевого адаптера `ms_tcpip6` | **Отключается** в `Win11-Network-Optimizer.ps1` | `network/docs/ipv6.md`: режим `Disable` снимает `ms_tcpip6` | Откатывается через `-Rollback` | `[PASS]` |
 | `Task: \Microsoft\Windows\Flighting\FeatureConfig\GovernedFeatureUsageProcessing` | **Добавлена** (`Disable`) | Задокументированный баг Windows 11 25H2/26H2 (цикл `taskhostw.exe` до 65 раз/сек) | Проверена в `Audit` (`N/A` на урезанной ОС, отключается на 25H2/26H2) | `[PASS]` |
 | `Power: CoalescingTimerInterval` | `0` (`DWord`) | `power/docs/power-values.md`: `0 = expires at once` | Подтверждён путь, тип и значение | `[PASS]` |
 | `Power: DeepIoCoalescingEnabled` | `0` (`DWord`) | `power/docs/power-values.md`: читается только `PdcPoResiliencyClient` (Modern Standby) | На десктопах без Modern Standby нейтрально, на ноутбуках снижает задержку IO | `[PASS]` |
@@ -61,10 +61,10 @@
 
 ### Исправлено в ходе аудита (`[FIXED]`)
 1. **`c:\Users\User\Documents\beta\release-repo\Win11-System-Optimizer.ps1`**
-   - Заменён `DisabledComponents = 255` (`0xFF`, полное отключение IPv6) на **`32` (`0x20`, Prefer IPv4 over IPv6)** по рекомендациям Microsoft и `nohuto/win-config/network/docs/ipv6.md`.
+   - Сохранено полное отключение IPv6 (`DisabledComponents = 255` / `0xFF`) как обязательное требование для РФ, добавлена задача `GovernedFeatureUsageProcessing` (25H2/26H2).
 2. **`c:\Users\User\Documents\beta\release-repo\Win11-Network-Optimizer.ps1`**
    - Добавлен `Set-StrictMode -Version Latest` для строгого контроля переменных в PowerShell 5.1.
-   - Убрано принудительное отключение привязки `ms_tcpip6` (теперь сохраняется совместимость с приложениями, требующими IPv6, при приоритете IPv4 через `0x20`).
+   - Сохранено отключение привязки `ms_tcpip6` (IPv6) для РФ с поддержкой отката (`-Rollback`).
    - Добавлена явная проверка `$LASTEXITCODE -ne 0` для вызовов `ipconfig.exe /flushdns`, `/registerdns`, `/release`, `/renew` и `-ErrorAction Stop` для `Clear-DnsClientCache`.
    - Добавлена **Read-Back верификация** при откате (`-Rollback`) для `AdapterProp`, `AdapterBinding` и `RegDword` (включая проверку фактического удаления ключей, которых не было до запуска).
 3. **`c:\Users\User\Documents\beta\release-repo\Restore-Win11-Animations-Snap.ps1`**
