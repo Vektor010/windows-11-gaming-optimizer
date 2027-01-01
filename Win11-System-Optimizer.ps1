@@ -285,6 +285,8 @@ function Set-RegVerified {
     if ($before.ValueExists -and ($before.Kind -eq $Kind.ToString())) {
         if ($Kind -eq [Microsoft.Win32.RegistryValueKind]::DWord) {
             $alreadyOk = ([int]$before.Value -eq [int]$vNorm)
+        } elseif ($Kind -eq [Microsoft.Win32.RegistryValueKind]::Binary) {
+            $alreadyOk = [System.Linq.Enumerable]::SequenceEqual([byte[]]$before.Value, [byte[]]$Value)
         } else {
             $alreadyOk = ("$($before.Value)" -eq "$Value")
         }
@@ -327,6 +329,8 @@ function Set-RegVerified {
     if ($afterOk) {
         if ($Kind -eq [Microsoft.Win32.RegistryValueKind]::DWord) {
             $afterOk = ([int]$after.Value -eq [int]$vNorm)
+        } elseif ($Kind -eq [Microsoft.Win32.RegistryValueKind]::Binary) {
+            $afterOk = [System.Linq.Enumerable]::SequenceEqual([byte[]]$after.Value, [byte[]]$Value)
         } else {
             $afterOk = ("$($after.Value)" -eq "$Value")
         }
@@ -499,7 +503,7 @@ function Install-NoSteamWebHelper {
         $downloadedTmp = Join-Path $env:TEMP ("nswh_umpdc_{0}.dll" -f [guid]::NewGuid().ToString('N'))
         $url = 'https://raw.githubusercontent.com/xowny/NoSteamWebHelper-Reloaded/main/release/steam/umpdc.dll'
         try {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
             Invoke-WebRequest -Uri $url -OutFile $downloadedTmp -UseBasicParsing -TimeoutSec 5
             $proxySource = $downloadedTmp
         } catch {
@@ -1110,6 +1114,13 @@ function Invoke-Rollback {
                     if ($item.Value) {
                         $null = Invoke-CheckedExe 'bcdedit.exe' @('/set', 'hypervisorlaunchtype', $item.Value)
                         Write-Log "  [RESTORE] Гипервизор (bcdedit /set hypervisorlaunchtype $($item.Value))" Green
+                        $restoredCount++
+                    }
+                }
+                'Timezone' {
+                    if ($item.Value) {
+                        $null = Invoke-CheckedExe 'tzutil.exe' @('/s', $item.Value)
+                        Write-Log "  [RESTORE] Часовой пояс: $($item.Value)" Green
                         $restoredCount++
                     }
                 }
@@ -1750,6 +1761,9 @@ if ($curTz -eq $targetTz) {
 } elseif ($isDryRun) {
     Write-Log "  [AUDIT] Часовой пояс: '$curTz' -> '$targetTz'" Yellow
 } else {
+    if ($curTz) {
+        $backupItems.Add([pscustomobject]@{ Type = 'Timezone'; Value = $curTz })
+    }
     $null = Invoke-CheckedExe 'tzutil.exe' @('/s', $targetTz)
     $afterTz = (& tzutil.exe /g 2>$null | Out-String).Trim()
     if ($afterTz -ne $targetTz) {
@@ -2620,7 +2634,7 @@ if (-not (Test-Path -LiteralPath $blankIco -PathType Leaf)) {
     } else {
         try {
             if (-not (Test-Path -LiteralPath $blankDir)) { New-Item -ItemType Directory -Path $blankDir -Force | Out-Null }
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
             Invoke-WebRequest -Uri $blankUrl -OutFile $blankIco -UseBasicParsing -TimeoutSec 15
         } catch {
             Write-Log "  [WARN] Не удалось скачать Blank.ico (нет интернета) — стрелки ярлыков пропущены." Yellow
@@ -2653,9 +2667,6 @@ if (-not $mm) {
 
 # 4. Задачи планировщика (NVIDIA + CEIP/WER) и службы (WSearch + телеметрия DiagTrack/dmwappushservice/WerSvc)
 Write-SectionBanner -Step 4 -Total 6 -Title 'Проверка задач планировщика и служб...'
-$nvTasks = @(Get-ScheduledTask -TaskName 'NvTm*' -ErrorAction SilentlyContinue | Where-Object {
-    $_.TaskName -like 'NvTmRep_*' -or $_.TaskName -like 'NvTmRepOnLogon*' -or $_.TaskName -like 'NvTmMon_*'
-})
 $winTelemetryTasks = @(
     @{ TaskPath = '\Microsoft\Windows\Autochk\'; TaskName = 'Proxy' },
     @{ TaskPath = '\Microsoft\Windows\Customer Experience Improvement Program\'; TaskName = 'UsbCeip' },

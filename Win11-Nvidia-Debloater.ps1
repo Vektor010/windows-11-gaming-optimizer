@@ -145,7 +145,7 @@ function Apply-NvidiaGlobalNip {
         )
         $npiExe = $npiCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
         if (-not $npiExe) {
-            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
             $rel = Invoke-WebRequest -Uri 'https://github.com/Orbmu2k/nvidiaProfileInspector/releases/latest' -UseBasicParsing -TimeoutSec 15
             $tag = $rel.BaseResponse.ResponseUri.AbsoluteUri.Split('/')[-1]
             $assets = (Invoke-WebRequest -Uri "https://github.com/Orbmu2k/nvidiaProfileInspector/releases/expanded_assets/$tag" -UseBasicParsing -TimeoutSec 15).Content
@@ -252,17 +252,17 @@ if ($CheckOnly) {
     exit 0
 }
 
-$driverPath = $null
+$resolvedDriverPath = $null
 if ($DriverPath) {
     $cand = $DriverPath.Trim('"', "'", ' ')
     if ((Test-Path -LiteralPath $cand -PathType Leaf) -and ($cand -match '\.exe$')) {
-        $driverPath = $cand
+        $resolvedDriverPath = $cand
     } else {
         throw "Указанный путь к драйверу не найден или не является .exe: $cand"
     }
 }
 
-while (-not $driverPath) {
+while (-not $resolvedDriverPath) {
     Write-Host ''
     Write-Host '  ----------------------------------------------------------------' -ForegroundColor DarkCyan
     Write-Host '  Укажите файл драйвера NVIDIA (.exe):' -ForegroundColor White
@@ -280,8 +280,8 @@ while (-not $driverPath) {
     } else {
         $cand = $ans.Trim('"', "'", ' ')
         if ((Test-Path -LiteralPath $cand -PathType Leaf) -and ($cand -match '\.exe$')) {
-            $driverPath = $cand
-            Write-Host "  [OK] Выбран файл: $driverPath" -ForegroundColor Green
+            $resolvedDriverPath = $cand
+            Write-Host "  [OK] Выбран файл: $resolvedDriverPath" -ForegroundColor Green
         } else {
             Write-Host '  [!] Файл не найден или это не .exe. Перетащите правильный файл и нажмите Enter.' -ForegroundColor Red
         }
@@ -295,7 +295,7 @@ if (Test-Path -LiteralPath $outDir) {
     Remove-Item -LiteralPath $outDir -Recurse -Force
 }
 
-& $sevenZip x $driverPath "-o$outDir" -y | Out-Null
+& $sevenZip x $resolvedDriverPath "-o$outDir" -y | Out-Null
 if ($LASTEXITCODE -ne 0) {
     throw "Ошибка распаковки 7-Zip (код $LASTEXITCODE)."
 }
@@ -338,7 +338,10 @@ Write-Host '  В окне NVIDIA выберите: Выборочная (Custom)
 $runSetup = Read-Host 'Запустить setup.exe сейчас? [Enter = Да / N = Нет]'
 if ($runSetup -notmatch '^(n|н)') {
     $setupExe = Join-Path $outDir 'setup.exe'
-    Start-Process -FilePath $setupExe -Wait
+    $setupProc = Start-Process -FilePath $setupExe -Wait -PassThru
+    if ($setupProc -and $setupProc.ExitCode -notin @(0, 3010)) {
+        throw "Установщик NVIDIA setup.exe завершился с кодом $($setupProc.ExitCode)."
+    }
     Write-Host '  [OK] Установка драйвера завершена.' -ForegroundColor Green
     Apply-NvidiaGlobalNip
     $scriptSw.Stop()
