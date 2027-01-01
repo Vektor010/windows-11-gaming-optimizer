@@ -124,7 +124,7 @@ irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/
 Тест проведён на **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`Curve Optimizer Off`) · **NVIDIA RTX 5080** (`PCIe 5.0 x16`, `NV-Global-Gaming.nip`) · **64 GB DDR5 6000 MT/s** (`CL28-36-28-40-76 1T`, `FCLK=2100`, `tRFC 384`, `tREFI 65535`, `Nitro 1/2/0`):
 
 <div align="center">
-  <img src="assets/cs2_benchmark_dashboard.ru.png" width="95%" alt="Дашборд замера CS2: 1104.5 Avg FPS, 442.3 P1, VProf и ZenTimings"/>
+  <img src="assets/cs2_1104fps_9850x3d_ru.png" width="95%" alt="Дашборд замера CS2: 1104.5 Avg FPS, 442.3 P1, VProf и ZenTimings"/>
 </div>
 
 <br/>

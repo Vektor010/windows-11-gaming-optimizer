@@ -124,7 +124,7 @@ All scripts are independent — use the interactive launcher [`Start-Optimizer.b
 Tested on **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`Curve Optimizer Off`) · **NVIDIA RTX 5080** (`PCIe 5.0 x16`, `NV-Global-Gaming.nip`) · **64 GB DDR5 6000 MT/s** (`CL28-36-28-40-76 1T`, `FCLK=2100`, `tRFC 384`, `tREFI 65535`, `Nitro 1/2/0`):
 
 <div align="center">
-  <img src="assets/cs2_benchmark_dashboard.png" width="95%" alt="CS2 Benchmark Dashboard: 1104.5 Avg FPS, 442.3 P1, VProf and ZenTimings"/>
+  <img src="assets/cs2_1104fps_9850x3d_en.png" width="95%" alt="CS2 Benchmark Dashboard: 1104.5 Avg FPS, 442.3 P1, VProf and ZenTimings"/>
 </div>
 
 <br/>
