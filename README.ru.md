@@ -119,12 +119,15 @@ irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/
 - **Точность диагностики:** проверено на 12 синтетических сценариях и живой Windows 11 Pro 26H2 (Build 26300) — **518 проверок**, `0` ошибок синтаксиса, `0` ошибок аудита.
 - **Без пустых обещаний:** итоговый FPS и задержка зависят от конкретного железа, охлаждения, движка игры и фоновой нагрузки — гарантированный процент прироста FPS для всех ПК не заявляется.
 
-<details>
-<summary><b>🏆 Пример реального замера в CS2 (1920×1440) и конфигурация стенда (RTX 5080 + Ryzen 7 9850X3D)</b></summary>
+### 🏆 Реальный замер в CS2 1920×1440 (`1104.5 Avg / 442.3 P1`)
+
+Тест проведён на **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`Curve Optimizer Off`) · **NVIDIA RTX 5080** (`PCIe 5.0 x16`, `NV-Global-Gaming.nip`) · **64 GB DDR5 6000 MT/s** (`CL28-36-28-40-76 1T`, `FCLK=2100`, `tRFC 384`, `tREFI 65535`, `Nitro 1/2/0`):
+
+<div align="center">
+  <img src="assets/cs2_benchmark_dashboard.ru.png" width="95%" alt="Дашборд замера CS2: 1104.5 Avg FPS, 442.3 P1, VProf и ZenTimings"/>
+</div>
 
 <br/>
-
-Тест проведён на **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`FMax 5650 MHz`, PBO CO `-12/-4/-14/-7/-13/-13/-18/-16`) · **NVIDIA RTX 5080** (`PCIe 5.0 x16`, `NV-Global-Gaming.nip`) · **64 GB DDR5 6000 MT/s** (`CL28-36-28-40-76 1T`, `FCLK=2100`, `tRFC 384`, `tREFI 65535`, `Nitro 1/2/0`):
 
 | Этап настройки | Средний FPS (`Avg`) | 1% Low (`P1`) | `FrameTotal` (`Avg / P99`) |
 | :--- | :---: | :---: | :---: |
@@ -132,10 +135,6 @@ irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/
 | Полный экран + Reflex Выкл + настройка движка CS2 | `1096.0` | `389.5` | `0.91 / 2.57 мс` |
 | `NV-Global-Gaming.nip` + фильтрация от игры (`FCLK 2000`, `tRP 36`) | `1122.2` | `425.0` | `0.89 / 2.35 мс` |
 | **Финал: новые тайминги ОЗУ (`FCLK 2100`, `tRP 28`, `Nitro 1/2/0`)** | **`1104.5`** | **`442.3`** | **`0.91 / 2.26 мс`** |
-
-<div align="center">
-  <img src="assets/cs2_benchmark_dashboard.ru.png" width="95%" alt="Дашборд замера CS2: 1104.5 Avg FPS, 442.3 P1, VProf и ZenTimings"/>
-</div>
 
 <details>
 <summary><b>⚙️ Полные настройки BIOS, напряжения, тайминги DDR5 и тесты стабильности (9850X3D · 64 GB DR)</b></summary>
@@ -150,8 +149,6 @@ irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/
 | **Основные тайминги** | `tCL 28` · `tRCDWR 16` · `tRCDRD 36` · `tRP 28` · `tRAS 40` · `tRC 76` · `tWR 48` · `tRFC1 384` · `tREFI 65535` |
 | **Вторичные и Turn Around** | `tRTP 12` · `tRRDL 12` · `tRRDS 8` · `tFAW 32` · `tWTRL 14` · `tWTRS 3` · `tRDRDSCL 5` · `tWRWRSCL 6` · `tRDRDSC/tWRWRSC 1/1` · `tRDRDSD/DD 8/8` · `tWRWRSD/DD 8/8` · `tWRRD 7` · `tRDWR 16` |
 | **Тесты стабильности** | **Linpack Xtreme** (`FCLK 2167`, `Nitro 1/2/0`, план без парковки ядер): `636.82 Avg / 638.31 Max GFlops` (`PASSED`) · **TM5** (`DDR5 Ryzen3D`, 4+ цикла): `0` ошибок · **AIDA64** (`FCLK 2000`): `63927 / 89154 / 63202 МБ/с`, `67.2 нс` |
-
-</details>
 
 </details>
 

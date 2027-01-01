@@ -119,12 +119,15 @@ All scripts are independent — use the interactive launcher [`Start-Optimizer.b
 - **Diagnostic Accuracy:** Verified across 12 synthetic test scenarios and live Windows 11 26H2 (Build 26300) — **518 total checks**, `0` syntax errors, `0` audit errors.
 - **No Unverified FPS Claims:** FPS and input latency improvements vary significantly by hardware, cooling, game engine, and background load. No universal FPS percentage gain is guaranteed.
 
-<details>
-<summary><b>🏆 Optional Reference Case: CS2 1920×1440 Benchmark & Test Bench Specs (RTX 5080 + Ryzen 7 9850X3D)</b></summary>
+### 🏆 CS2 1920×1440 Reference Benchmark (`1104.5 Avg / 442.3 P1`)
+
+Tested on **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`Curve Optimizer Off`) · **NVIDIA RTX 5080** (`PCIe 5.0 x16`, `NV-Global-Gaming.nip`) · **64 GB DDR5 6000 MT/s** (`CL28-36-28-40-76 1T`, `FCLK=2100`, `tRFC 384`, `tREFI 65535`, `Nitro 1/2/0`):
+
+<div align="center">
+  <img src="assets/cs2_benchmark_dashboard.png" width="95%" alt="CS2 Benchmark Dashboard: 1104.5 Avg FPS, 442.3 P1, VProf and ZenTimings"/>
+</div>
 
 <br/>
-
-Tested on **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`FMax 5650 MHz`, PBO CO `-12/-4/-14/-7/-13/-13/-18/-16`) · **NVIDIA RTX 5080** (`PCIe 5.0 x16`, `NV-Global-Gaming.nip`) · **64 GB DDR5 6000 MT/s** (`CL28-36-28-40-76 1T`, `FCLK=2100`, `tRFC 384`, `tREFI 65535`, `Nitro 1/2/0`):
 
 | Stage | Avg FPS | 1% Low (`P1`) | `FrameTotal` (`Avg / P99`) |
 | :--- | :---: | :---: | :---: |
@@ -132,10 +135,6 @@ Tested on **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`FMa
 | Exclusive Fullscreen + Reflex Off + Engine Tune | `1096.0` | `389.5` | `0.91 / 2.57 ms` |
 | `NV-Global-Gaming.nip` + App-Controlled AF (`FCLK 2000`, `tRP 36`) | `1122.2` | `425.0` | `0.89 / 2.35 ms` |
 | **Latest: Retuned RAM (`FCLK 2100`, `tRP 28`, `Nitro 1/2/0`)** | **`1104.5`** | **`442.3`** | **`0.91 / 2.26 ms`** |
-
-<div align="center">
-  <img src="assets/cs2_benchmark_dashboard.png" width="95%" alt="CS2 Benchmark Dashboard: 1104.5 Avg FPS, 442.3 P1, VProf and ZenTimings"/>
-</div>
 
 <details>
 <summary><b>⚙️ Full BIOS, Voltages, DDR5 Timings & Stability Results (9850X3D · 64 GB DR)</b></summary>
@@ -150,8 +149,6 @@ Tested on **Windows 11 Pro 26H2 (Build 26300)** · **AMD Ryzen 7 9850X3D** (`FMa
 | **Main Timings** | `tCL 28` · `tRCDWR 16` · `tRCDRD 36` · `tRP 28` · `tRAS 40` · `tRC 76` · `tWR 48` · `tRFC1 384` · `tREFI 65535` |
 | **Sub & Turn Around** | `tRTP 12` · `tRRDL 12` · `tRRDS 8` · `tFAW 32` · `tWTRL 14` · `tWTRS 3` · `tRDRDSCL 5` · `tWRWRSCL 6` · `tRDRDSC/tWRWRSC 1/1` · `tRDRDSD/DD 8/8` · `tWRWRSD/DD 8/8` · `tWRRD 7` · `tRDWR 16` |
 | **Verified Stability** | **Linpack Xtreme** (`FCLK 2167`, `Nitro 1/2/0`, no core parking): `636.82 Avg / 638.31 Max GFlops` (`PASSED`) · **TM5** (`DDR5 Ryzen3D`, 4+ cycles): `0` errors · **AIDA64** (`FCLK 2000`): `63927 / 89154 / 63202 MB/s`, `67.2 ns` |
-
-</details>
 
 </details>
 
