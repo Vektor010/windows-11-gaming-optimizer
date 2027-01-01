@@ -134,7 +134,7 @@ irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/
 | **Финал: новые тайминги ОЗУ (`FCLK 2100`, `tRP 28`, `Nitro 1/2/0`)** | **`1104.5`** | **`442.3`** | **`0.91 / 2.26 мс`** |
 
 <div align="center">
-  <img src="assets/cs2_benchmark_dashboard.png" width="95%" alt="Дашборд замера CS2: 1104.5 Avg FPS, 442.3 P1, VProf и ZenTimings"/>
+  <img src="assets/cs2_benchmark_dashboard.ru.png" width="95%" alt="Дашборд замера CS2: 1104.5 Avg FPS, 442.3 P1, VProf и ZenTimings"/>
 </div>
 
 <details>
