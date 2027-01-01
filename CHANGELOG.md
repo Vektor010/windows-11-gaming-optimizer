@@ -2,6 +2,17 @@
 
 All notable changes to **Win11 Gaming & Latency Optimizer** are documented in this file.
 
+## [1.0.3] - 2027-01-01
+
+### Added
+- **Windows 11 25H2 / 26H2 Idle CPU Loop Fix (`Win11-System-Optimizer.ps1`):** Disabled `\Microsoft\Windows\Flighting\FeatureConfig\GovernedFeatureUsageProcessing` scheduled task to prevent `taskhostw.exe` / Defender idle CPU spikes on 25H2/26H2 builds.
+- **Full Technical Audit (`NOHUTO_FULL_AUDIT.md`) & `AGENTS.md`:** Documented verification of 378 registry tweaks, 75 scheduled tasks, services, network, and NVIDIA DRS settings (`AST 0 errors`, `-Mode Audit 518 checks / 0 errors`).
+- **Updated CS2 Benchmark & BIOS Showcase (`README.md` / `README.ru.md`):** Added `1104.5 Avg / 442.3 P1` (1% Low record) dashboard (`cs2_1104fps_9850x3d_en.png` / `_ru.png`) and collapsible full DDR5 / BIOS / stability test table (`FCLK 2100–2167`, `CL28-36-28-40-76 1T`, `Nitro 1/2/0`).
+
+### Fixed & Improved
+- **Network Optimizer Hardening (`Win11-Network-Optimizer.ps1`):** Enabled `Set-StrictMode -Version Latest`, added `$LASTEXITCODE` checks for `ipconfig.exe` commands, and added **Read-Back verification** inside `-Rollback` for adapter properties, bindings, and registry DWORDs (while preserving full IPv6 disable `ms_tcpip6` + `0xFF` for RU).
+- **Restore Script Hardening (`Restore-Win11-Animations-Snap.ps1`):** Added `Set-StrictMode -Version Latest`, `$ErrorActionPreference = 'Stop'`, and Read-Back verification in `Set-RegVal`.
+
 ## [1.0.2] - 2026-12-26
 
 ### Added

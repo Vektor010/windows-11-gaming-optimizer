@@ -21,10 +21,10 @@
 
 ## 🚀 Quick Launch (One Command for Everyone)
 
-Open **PowerShell as Administrator** (`Win + X` → *Terminal (Admin)*), paste this line, and press **Enter** — it downloads **`v1.0.2`**, extracts it to your Desktop, and opens the interactive menu (`Start-Optimizer.bat`):
+Open **PowerShell as Administrator** (`Win + X` → *Terminal (Admin)*), paste this line, and press **Enter** — it downloads **`v1.0.3`**, extracts it to your Desktop, and opens the interactive menu (`Start-Optimizer.bat`):
 
 ```powershell
-irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.2/Win11-Gaming-Optimizer-v1.0.2.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
+irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.3/Win11-Gaming-Optimizer-v1.0.3.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
 ```
 
 ---
@@ -237,7 +237,7 @@ More details: **[`docs/FAQ.md`](docs/FAQ.md)** · **[`docs/TROUBLESHOOTING.md`](
 | **[`docs/ROLLBACK.md`](docs/ROLLBACK.md)** ([RU](docs/ROLLBACK.ru.md)) | Backup JSON schema, atomic `.tmp` writes & recovery lifecycle |
 | **[`docs/FAQ.md`](docs/FAQ.md)** ([RU](docs/FAQ.ru.md)) | Beginner-friendly Q&A |
 | **[`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md)** ([RU](docs/TROUBLESHOOTING.ru.md)) | Fixes for common PowerShell & Windows 11 issues |
-| **[`CHANGELOG.md`](CHANGELOG.md)** | Verified release history (`v1.0.0` – `v1.0.2`) |
+| **[`CHANGELOG.md`](CHANGELOG.md)** | Verified release history (`v1.0.0` – `v1.0.3`) |
 | **[`CONTRIBUTING.md`](CONTRIBUTING.md)** / **[`SECURITY.md`](SECURITY.md)** | Contribution guidelines & security policy |
 
 ---

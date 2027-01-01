@@ -21,10 +21,10 @@
 
 ## 🚀 Быстрый запуск одной командой
 
-Откройте **PowerShell от имени Администратора** (`Win + X` → *Терминал (Администратор)*), вставьте строчку ниже и нажмите **Enter** — она сама скачает **`v1.0.2`**, распакует на рабочий стол и откроет меню (`Start-Optimizer.bat`):
+Откройте **PowerShell от имени Администратора** (`Win + X` → *Терминал (Администратор)*), вставьте строчку ниже и нажмите **Enter** — она сама скачает **`v1.0.3`**, распакует на рабочий стол и откроет меню (`Start-Optimizer.bat`):
 
 ```powershell
-irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.2/Win11-Gaming-Optimizer-v1.0.2.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
+irm "https://github.com/Vektor010/windows-11-gaming-optimizer/releases/download/v1.0.3/Win11-Gaming-Optimizer-v1.0.3.zip" -OutFile "$env:TEMP\opt.zip"; Expand-Archive "$env:TEMP\opt.zip" "$env:USERPROFILE\Desktop\Win11-Optimizer" -Force; Start-Process "$env:USERPROFILE\Desktop\Win11-Optimizer\Start-Optimizer.bat"
 ```
 
 ---
@@ -237,7 +237,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Restore-Win11-Animatio
 | **[`docs/ROLLBACK.ru.md`](docs/ROLLBACK.ru.md)** ([EN](docs/ROLLBACK.md)) | Структура JSON-снимка, атомарная запись `.tmp` и механика отката |
 | **[`docs/FAQ.ru.md`](docs/FAQ.ru.md)** ([EN](docs/FAQ.md)) | Ответы на частые вопросы для новичков |
 | **[`docs/TROUBLESHOOTING.ru.md`](docs/TROUBLESHOOTING.ru.md)** ([EN](docs/TROUBLESHOOTING.md)) | Решения типовых ошибок PowerShell и Windows 11 |
-| **[`CHANGELOG.md`](CHANGELOG.md)** | История версий (`v1.0.0` – `v1.0.2`) |
+| **[`CHANGELOG.md`](CHANGELOG.md)** | История версий (`v1.0.0` – `v1.0.3`) |
 | **[`CONTRIBUTING.md`](CONTRIBUTING.md)** / **[`SECURITY.md`](SECURITY.md)** | Правила участия в разработке и политика безопасности |
 
 ---
